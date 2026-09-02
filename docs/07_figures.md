@@ -17,7 +17,7 @@ first (`docs/00` §1). All commands run from the repository root.
 | `01_fr_flavor/` | 32 pdf | the muon fake rate split by source-jet flavour, per era and `\|eta\|` slice — **the observation the whole study starts from** | `rot && ERA=<era>_flavor SCHEME=recoflav python3 fakerate/fakerate_flavor.py` |
 | `02_qcd_vs_tt_inputs/` | 321 png, 10 eras | two-up QCD \| tt̄ composites of all 32 `slim` inputs, gain-ordered — the difference between the panels *is* what the origin model reads | `NEURALFR_OUT=<dir> NEURALFR_V22=<store> $V fakeflavor/decks/deck_figs.py pairs <era>…` |
 | `03_closure_permuon/` | 223 png, 10 labels | per-muon closure of the QCD-measured rate applied to tt̄, no extra selection | `$V -m neuralff.closure_root --dump …`, then `--draw-cms` / `--summary` under ROOT, then `--pair` back in the venv |
-| `04_closure_qcd_self/` | 9 png, 2 eras | the QCD → QCD control. ~1.000 by construction — a pipeline check, not a result | same passes, source ntuples = QCD |
+| `04_closure_qcd_self/` | 32 png, 2 eras | the QCD → QCD control. ~1.000 by construction — a pipeline check, not a result | same passes, source ntuples = QCD |
 | `05_closure_model_AB/` | 1 png | binned vs arm A vs arm B, per-muon closure bars | `$V neuralff/deck_figs.py --features --rename sv3=A,sv6=B --refs flat --fig-stem _AB --figs closure_bars_muon` |
 | `06_fr_selection_plane/` | 1 png | every candidate input in the (information × transfer-spread) plane — how `sv3`'s inputs were chosen | `$V neuralff/deck_figs.py --fr-scan --fr-scan-replot --out neuralff/plots/deck/fr_scan` |
 | `07_flavor_importance_qcd/` | 8 files | the 4-class flavour BDT on QCD MuEnriched: AUC summary, per-cell AUC, confusion, gain importance | `NEURALFR_OUT=<dir> $V fakeflavor/decks/deck_figs.py` |
@@ -51,7 +51,8 @@ in Run 2 and `flat,sv3,sv3m` in Run 3; the Run 2 npz also carry `paper5`, which
 (cmsstyle) backend and the **signed `mu_eta`** observable; the older `--draw`
 `mu_abseta` outputs were removed rather than left beside them, since a directory
 carrying two styles and two eta conventions is exactly the kind of mismatch that
-gets read as physics.
+gets read as physics. `04` is drawn the same way, so the two are
+page-comparable as well as number-comparable.
 
 **`05_closure_model_AB` — `--rename` is display only.** Checkpoints and
 `transfer.json` are still read under the real arm names (`sv3`, `sv6`).

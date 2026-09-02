@@ -26,7 +26,8 @@ python3 -m neuralff.closure_root --draw-cms \
     --out neuralff/plots/permuon_qcdself/2016preVFP
 ```
 
-→ `figures/04_closure_qcd_self/`
+→ `figures/04_closure_qcd_self/`, same seven observables and same cmsstyle
+backend as `figures/03`.
 
 **Expect ~1.000, and read nothing into it.** The binned map returns 0.9996 here
 *by construction*. This test exists to catch a broken lookup, a mismatched era
