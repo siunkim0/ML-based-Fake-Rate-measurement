@@ -1,0 +1,194 @@
+[
+ {
+  "rank": 1,
+  "feature": "sv_dr_jet",
+  "gain": 169.182373046875,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_SVDRJet.png"
+ },
+ {
+  "rank": 2,
+  "feature": "sv_masssum",
+  "gain": 127.21576690673828,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_SVMassSum.png"
+ },
+ {
+  "rank": 3,
+  "feature": "sv_ptratio",
+  "gain": 104.21796417236328,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_SVPtRatio.png"
+ },
+ {
+  "rank": 4,
+  "feature": "mu_jetNDauCharged",
+  "gain": 95.37918853759766,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_JetNDauCharged.png"
+ },
+ {
+  "rank": 5,
+  "feature": "mu_highPurity",
+  "gain": 54.6075553894043,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_HighPurity.png"
+ },
+ {
+  "rank": 6,
+  "feature": "mu_conept",
+  "gain": 49.636474609375,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_ConePt.png"
+ },
+ {
+  "rank": 7,
+  "feature": "mu_pt",
+  "gain": 48.940521240234375,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_Pt.png"
+ },
+ {
+  "rank": 8,
+  "feature": "mu_segmentComp",
+  "gain": 46.38768768310547,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_SegmentComp.png"
+ },
+ {
+  "rank": 9,
+  "feature": "sv_pangle",
+  "gain": 45.798973083496094,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_SVPAngle.png"
+ },
+ {
+  "rank": 10,
+  "feature": "jet_nconst",
+  "gain": 45.63508605957031,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_MatchedJetNConst.png"
+ },
+ {
+  "rank": 11,
+  "feature": "mu_miniiso_neu",
+  "gain": 44.02557373046875,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_MiniIsoNeu.png"
+ },
+ {
+  "rank": 12,
+  "feature": "mu_sip3d",
+  "gain": 42.24347686767578,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_SIP3D.png"
+ },
+ {
+  "rank": 13,
+  "feature": "mu_jetRelIso",
+  "gain": 41.688743591308594,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_JetRelIso.png"
+ },
+ {
+  "rank": 14,
+  "feature": "mu_pfiso04",
+  "gain": 37.91395568847656,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_RelIso.png"
+ },
+ {
+  "rank": 15,
+  "feature": "mu_ip3d",
+  "gain": 37.64356231689453,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_IP3D.png"
+ },
+ {
+  "rank": 16,
+  "feature": "jet_dr_mu",
+  "gain": 37.49980163574219,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_MatchedJetDR.png"
+ },
+ {
+  "rank": 17,
+  "feature": "sv_mass",
+  "gain": 37.22503662109375,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_SVMass.png"
+ },
+ {
+  "rank": 18,
+  "feature": "jet_muEF",
+  "gain": 36.685150146484375,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_MatchedJetMuEF.png"
+ },
+ {
+  "rank": 19,
+  "feature": "ev_mt",
+  "gain": 36.44179153442383,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_MT.png"
+ },
+ {
+  "rank": 20,
+  "feature": "mu_nStations",
+  "gain": 36.26997756958008,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_NStations.png"
+ },
+ {
+  "rank": 21,
+  "feature": "mu_miniiso",
+  "gain": 36.20511245727539,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_MiniIso.png"
+ },
+ {
+  "rank": 22,
+  "feature": "mu_jetPtRelv2",
+  "gain": 35.94952392578125,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_JetPtRelv2.png"
+ },
+ {
+  "rank": 23,
+  "feature": "jet_nmuons",
+  "gain": 35.279781341552734,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_MatchedJetNMuons.png"
+ },
+ {
+  "rank": 24,
+  "feature": "mu_ptErr",
+  "gain": 34.29781723022461,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_PtErr.png"
+ },
+ {
+  "rank": 25,
+  "feature": "jet_abseta",
+  "gain": 32.949527740478516,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_MatchedJetAbsEta.png"
+ },
+ {
+  "rank": 26,
+  "feature": "ev_met",
+  "gain": 32.902992248535156,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_MET.png"
+ },
+ {
+  "rank": 27,
+  "feature": "sv_pt",
+  "gain": 32.864105224609375,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_SVPt.png"
+ },
+ {
+  "rank": 28,
+  "feature": "sv_dxysig",
+  "gain": 31.723743438720703,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_SVDxySig.png"
+ },
+ {
+  "rank": 29,
+  "feature": "mu_dxy",
+  "gain": 31.284305572509766,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_dXY.png"
+ },
+ {
+  "rank": 30,
+  "feature": "mu_abseta",
+  "gain": 31.252582550048828,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_Eta.png"
+ },
+ {
+  "rank": 31,
+  "feature": "sv_dlensig",
+  "gain": 28.483543395996094,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_SVDlenSig.png"
+ },
+ {
+  "rank": 32,
+  "feature": "sv_ntracks",
+  "gain": 27.88360595703125,
+  "path": "/data6/Users/snuintern2/hi/track/Tools/Plots/v22_2016/TTLJ/pfMatchedJet_fake/flavidxfake_Muon_SVNTracks.png"
+ }
+]

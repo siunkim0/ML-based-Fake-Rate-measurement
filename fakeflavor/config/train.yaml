@@ -1,0 +1,73 @@
+# Flavor BDT (b / c / uds / g) training configuration.
+
+train:
+  seed: 42
+  use_gpu: true
+  # 64 / 16 / 20. train.py splits off test_size first, then val_size OF THE
+  # REMAINDER, so 0.20 / 0.20 gives 0.20 test, 0.16 val, 0.64 train.
+  #
+  # Briefly ran at 0.25 / 0.3333333 (= 50/25/25) on 2026-08-04 to follow
+  # ref/2511.06972v2-2.pdf §3.2. Reverted the same day: it moved test AUC by
+  # -0.0002 / -0.0013 / -0.0006 on slim / no-ML / with-ML and left the
+  # train-test gap slightly WORSE (+0.008), so it bought nothing. Margins are
+  # small either way; 64/16/20 wins on both measures.
+  test_size: 0.20        # held-out test fraction
+  val_size: 0.20         # of the remaining train+val, for early stopping
+  feature_set: full      # "full" or "notag" (see fakeflavor/features.py)
+
+  # Weighting.
+  #   physical_weight: use the analyzer weight (lumi x xsec x SFs). This is the
+  #     weight the FR itself is measured with, so the training population then
+  #     matches the population the FR is applied to.
+  #   class_balance: rescale each class to the same total weight. The measured
+  #     mixture is roughly b : c : uds : g = 20 : 8 : 1 : 2 in QCD, and without
+  #     this the thin classes are never learned. It does bias the predicted
+  #     probabilities away from the physical priors — evaluate.py can undo that
+  #     with --prior-correct.
+  #   weight_clip_quantile: cap physical weights at this quantile within each
+  #     class. QCD pt-bin weights span ~6 orders of magnitude; a handful of
+  #     low-pt-bin events would otherwise dominate the loss entirely.
+  physical_weight: true
+  class_balance: true
+  weight_clip_quantile: 0.999
+
+  # Split by event id (run, lumi, evt) rather than by row. Two loose muons from
+  # the same event are correlated; splitting by row leaks between train and
+  # test. In this selection there is exactly one loose muon per event, so this
+  # is currently a no-op guard — keep it anyway, the selection may loosen.
+  split_by_event: true
+
+bdt:
+  n_estimators: 1000
+  max_depth: 6
+  learning_rate: 0.05
+  subsample: 0.8
+  colsample_bytree: 0.8
+  min_child_weight: 10
+  gamma: 0.0
+  # NOT set to the paper's 1e-5: that is AdamW weight decay on network
+  # parameters, which has no correspondence to L2 on leaf weights. Copying the
+  # number would effectively remove regularization.
+  reg_lambda: 1.0
+  eval_metric: mlogloss
+  # 40 -> 60 so the plateau schedule below has room to act before the run is
+  # cut: the first LR reduction lands at 20 stagnant rounds.
+  early_stopping_rounds: 60
+
+  # ref/2511.06972v2-2.pdf §3.2. Optional block — omit it (as direct.yaml does)
+  # and the callback is never constructed. `patience` is in boosting rounds,
+  # not epochs; see the ReduceLROnPlateau docstring in train.py.
+  lr_plateau:
+    enabled: true
+    factor: 0.5
+    patience: 20
+    min_lr: 0.005
+
+cv:
+  n_splits: 5
+
+evaluate:
+  # FR binning used by the muon fake-rate measurement — the classifier must be
+  # shown to add information *inside* these cells, not just rediscover them.
+  ptcorr_bins: [10., 12., 14., 17., 20., 30., 50., 100.]
+  abseta_bins: [0., 0.9, 1.6, 2.4]

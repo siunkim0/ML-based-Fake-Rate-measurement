@@ -1,0 +1,45 @@
+# neuralfr — one venv for the whole chain (skim, XGBoost, PyTorch, figures).
+#
+#   python3 -m venv .venv && . .venv/bin/activate
+#   pip install -r requirements.txt
+#
+# This venv CANNOT import ROOT. PyROOT comes from the LCG view instead, and the
+# two never share a process — see docs/00_setup.md §1. Every ROOT figure is a
+# two-pass job: pass 1 here writes an .npz, pass 2 under `rot` draws it.
+#
+# The CVMFS LCG_105 view is not a substitute for this file: it ships uproot
+# 4.3.7 and awkward 1.10.3 on python 3.9, while this code needs the uproot 5 /
+# awkward 2 APIs (ak.to_parquet, ak.from_parquet field access).
+#
+# On old glibc (2.17 / CentOS 7) only manylinux2014 wheels install. The lower
+# bounds below were chosen so that they do; do not raise them to chase a newer
+# release.
+
+# --- reading the analyzer ntuples
+uproot>=5.3
+awkward>=2.6
+pyarrow>=15.0
+# Not imported directly, but pyarrow's parquet reader reaches into its pandas
+# shim for the string columns (era, sample) and raises ModuleNotFoundError
+# without it.
+pandas>=2.2
+numpy>=1.26
+PyYAML>=6.0
+
+# --- models
+# xgboost's pypi wheel is CUDA-enabled; device="cuda" falls back to CPU silently
+# if no GPU is visible (src/utils.py::detect_gpu probes for it).
+xgboost>=2.0
+scikit-learn>=1.4
+# Installing torch here downgrades only nvidia-nccl-cu12, which xgboost uses for
+# multi-GPU and nothing in this repository needs.
+torch>=2.4
+
+# --- figures and decks
+matplotlib>=3.8
+python-pptx>=1.0
+
+# Versions this study actually ran with, for reference:
+#   uproot 5.6.9   awkward 2.8.12   pyarrow 21.0.0   pandas 2.3.3
+#   numpy 2.0.2    xgboost 2.1.4    scikit-learn 1.6.1
+#   torch 2.4.1    matplotlib 3.9.4  python-pptx 1.0.2  PyYAML 6.0.3

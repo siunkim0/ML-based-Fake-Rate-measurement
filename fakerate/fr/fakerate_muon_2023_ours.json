@@ -1,0 +1,76 @@
+{
+  "schema_version": 2,
+  "corrections": [
+    {
+      "name": "fakerate_muon_QCD_MuEnriched",
+      "description": "Measured in this study from QCD_MuEnriched with a correctly typed jet-multiplicity read; replaces the official Run 3 map, which is built on corrupted jet IDs.",
+      "version": 1,
+      "inputs": [
+        {
+          "name": "absEta",
+          "type": "real",
+          "description": "Absolute pseudorapidity"
+        },
+        {
+          "name": "ptCorr",
+          "type": "real",
+          "description": "Corrected transverse momentum [GeV]"
+        }
+      ],
+      "output": {
+        "name": "out",
+        "type": "real",
+        "description": "out"
+      },
+      "data": {
+        "nodetype": "multibinning",
+        "inputs": [
+          "absEta",
+          "ptCorr"
+        ],
+        "edges": [
+          [
+            0.0,
+            0.9,
+            1.6,
+            2.4
+          ],
+          [
+            10.0,
+            12.0,
+            14.0,
+            17.0,
+            20.0,
+            30.0,
+            50.0,
+            100.0
+          ]
+        ],
+        "content": [
+          0.41123785553759284,
+          0.26604843915092297,
+          0.22991112465656455,
+          0.2012163036953673,
+          0.15504105948779184,
+          0.10347124394402767,
+          0.08013874750462593,
+          0.407233038331306,
+          0.27064221150323414,
+          0.23797643377959038,
+          0.20470792862806028,
+          0.16918725538715837,
+          0.11669728637835408,
+          0.0971336326755346,
+          0.42007893283035247,
+          0.29027451553976413,
+          0.25205798564958715,
+          0.22904575168239513,
+          0.19449724593303627,
+          0.1572447251172945,
+          0.13051588354238655
+        ],
+        "flow": "clamp"
+      }
+    }
+  ]
+}

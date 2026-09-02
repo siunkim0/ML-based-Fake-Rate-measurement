@@ -1,0 +1,1061 @@
+% Non-prompt background estimation with a neural fake factor.
+%
+% Written against plain `article` because jheppub.sty is not installed here.
+% JHEP's style is a package layered on article, so submitting means adding
+%     \usepackage{jheppub}
+% below and deleting the \title/\author/\date block; nothing in the body moves.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xspace}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+
+\newcommand{\pt}{\ensuremath{p_{\mathrm{T}}}\xspace}
+\newcommand{\ptcorr}{\ensuremath{p_{\mathrm{T}}^{\mathrm{corr}}}\xspace}
+\newcommand{\GeV}{\ensuremath{\,\mathrm{GeV}}\xspace}
+\newcommand{\TeV}{\ensuremath{\,\mathrm{TeV}}\xspace}
+\newcommand{\fbinv}{\ensuremath{\,\mathrm{fb}^{-1}}\xspace}
+\newcommand{\ttbar}{\ensuremath{\mathrm{t}\bar{\mathrm{t}}}\xspace}
+\newcommand{\MET}{\ensuremath{p_{\mathrm{T}}^{\mathrm{miss}}}\xspace}
+\newcommand{\MT}{\ensuremath{M_{\mathrm{T}}}\xspace}
+\newcommand{\svmass}{\texttt{sv\_masssum}\xspace}
+\newcommand{\nconst}{\ensuremath{N_{\mathrm{const}}}\xspace}
+\newcommand{\dxy}{\ensuremath{d_{xy}}\xspace}
+\newcommand{\sipd}{\ensuremath{\mathrm{SIP}_{\mathrm{3D}}}\xspace}
+\newcommand{\miniiso}{\ensuremath{I_{\mathrm{mini}}}\xspace}
+\newcommand{\arm}[1]{\texttt{#1}}
+
+\title{\bf Non-prompt lepton background estimation with a neural fake
+factor:\\ physically motivated input selection}
+\author{Siun Kim}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Non-prompt leptons are estimated in most multilepton analyses with the fake
+factor or matrix method, in which a fake rate $f$ measured in a QCD-enriched
+control region is applied in the analysis region. The method is unbiased only if
+$f$ is the \emph{same function} of its arguments in both regions. In current
+practice $f$ is a two-dimensional binned map in cone-corrected transverse
+momentum and pseudorapidity, and the resulting QCD${}\to{}$\ttbar\ non-closure
+--- which we measure at $+11.7\%$ --- is assigned as a systematic uncertainty,
+frequently the leading one in non-prompt-dominated analyses. Replacing the
+binned map with an unbinned neural fake factor has recently been proposed. We
+find that doing so with the previously proposed observable set makes the
+extrapolation dramatically \emph{worse}, over-predicting the non-prompt yield by
+a factor of $11.5$ in a trilepton closure test. We show that the failure is not
+a property of the neural approach but of the inputs, and that input selection
+by classifier importance --- the natural choice --- is the wrong criterion,
+because it ranks how much the input \emph{distributions} differ between the two
+regions rather than whether the fake rate is the same function of them. We
+propose four selection rules that are fixed before any model is trained and
+that follow from the requirement on $f$: exclude functions of the working-point
+variables, admit only quantities local to the muon and its source jet, rank the
+survivors by two quantities computed directly from simulation, and retain one
+observable per production mechanism. The rules select the cone-corrected \pt,
+$|\eta|$, the scalar sum of secondary-vertex masses, and the jet constituent
+multiplicity. On $138\fbinv$ of Run~2 simulation the resulting estimator reduces
+the trilepton closure deviation from $+11.7\%$ to $+1.3\%$, and the ordering of
+eleven ablation arms reproduces every prediction the rules make in advance. The
+result is validated on an independent, fully standard muon working point.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+\label{sec:intro}
+
+Analyses with two or more leptons in the final state are frequently limited by
+backgrounds in which one or more of the reconstructed leptons does not come from
+the hard scatter. These \emph{non-prompt} or \emph{fake} leptons arise
+predominantly from semileptonic decays of heavy-flavour hadrons inside jets, and
+to a lesser extent from in-flight decays of light hadrons, hadronic punch-through,
+and photon conversions. Simulation describes them poorly: the rate depends on the
+detailed interplay of fragmentation, decay and detector response, and the
+relevant phase space is populated by processes with cross sections large enough
+that the available simulated samples are statistically thin exactly where they
+are needed.
+
+The standard response is a data-driven estimate. In the fake factor or matrix
+method one defines a \emph{loose} lepton selection that a signal (\emph{tight})
+lepton always satisfies, measures the probability
+\begin{equation}
+  f \;=\; \frac{N_{\mathrm{tight}}}{N_{\mathrm{loose}}}
+\end{equation}
+that a non-prompt loose lepton also passes the tight selection, and uses it to
+predict the tight yield from the observed loose-not-tight sample:
+\begin{equation}
+  N^{\mathrm{pass}}_{f} \;=\; f\,N_{f}
+  \;=\; \frac{f}{1-f}\,N^{\mathrm{fail}}_{f}
+  \;\equiv\; F\,N^{\mathrm{fail}}_{f},
+  \label{eq:matrix}
+\end{equation}
+where $F = f/(1-f)$ is the fake factor. The rate $f$ is measured in a control
+region enriched in QCD multijet production and applied in the analysis region,
+which is typically dominated by a very different process.
+
+This extrapolation is the method's weak point, and it is worth being precise
+about the condition under which it is valid. Writing $x$ for the set of
+observables on which $f$ is parametrised, the estimate of
+Eq.~\eqref{eq:matrix} is unbiased if and only if
+\begin{equation}
+  f_{\mathrm{measure}}(x) \;=\; f_{\mathrm{apply}}(x)
+  \qquad\text{for all } x,
+  \label{eq:condition}
+\end{equation}
+that is, if $f$ is the \emph{same function} in the two regions. Nothing is
+required of the distributions $p(x)$ themselves: they may differ arbitrarily
+between the regions, and in general they do. This distinction --- between the
+function $f(x)$ and the population $p(x)$ --- is the organising idea of this
+paper, and Sec.~\ref{sec:selection} argues that overlooking it is what makes the
+obvious approach to input selection fail.
+
+In current practice $x = (\ptcorr, |\eta|)$, a two-dimensional binned map. The
+residual disagreement when the map measured in QCD is applied to a simulated
+\ttbar\ sample --- the \emph{closure test} --- is then assigned as a systematic
+uncertainty on the non-prompt yield. We measure that non-closure at $+11.7\%$
+(Sec.~\ref{sec:results}). In analyses where non-prompt production is the
+dominant background this uncertainty propagates directly into the final result,
+and it is often the largest single systematic.
+
+Recently, Gavranovi\v{c} et al.~\cite{Gavranovic:2025nff} proposed replacing the
+binned map by a neural network trained as a ratio classifier, giving a
+continuous, unbinned fake factor evaluated per event and defined over a
+higher-dimensional feature space. That work establishes the feasibility of the
+approach on LHC open data and demonstrates that it removes binning artefacts and
+extrapolates more smoothly than a histogram.
+
+The present paper addresses the question that arises immediately afterwards and
+that is not settled by feasibility: \emph{which} observables should the network
+be given. We find that this choice dominates everything else. Trained on the
+five observables of Ref.~\cite{Gavranovic:2025nff} --- cone-corrected \pt,
+$|\eta|$, \MET, \MT\ and the jet multiplicity --- the neural fake factor is not
+merely no better than the binned map but far worse, over-predicting the
+non-prompt yield by a factor of $11.5$ in a trilepton closure test where the
+binned map over-predicts by $12\%$. Adding information made the estimate worse
+by two orders of magnitude.
+
+We show that this is not a defect of the neural approach, and that the natural
+remedy --- ranking candidate inputs by their importance in a classifier trained
+to separate the two regions --- is the wrong criterion, for a reason that
+follows directly from Eq.~\eqref{eq:condition}. We then give four rules, fixed
+before any fake-rate model is trained, that select inputs from first principles;
+apply them; and test them against eleven ablation arms and an independent muon
+working point. Our contribution is therefore complementary to
+Ref.~\cite{Gavranovic:2025nff}: that work shows the unbinned estimator is
+possible, this one shows what has to be fed to it.
+
+Section~\ref{sec:method} sets out the estimator, Sec.~\ref{sec:samples} the
+samples and selections, and Sec.~\ref{sec:problem} the failure that motivates
+the rest. Section~\ref{sec:selection} is the core of the paper.
+Sections~\ref{sec:results} and~\ref{sec:robustness} give the results and their
+robustness, and Sec.~\ref{sec:limitations} states the limitations plainly.
+
+\section{The estimator}
+\label{sec:method}
+
+\subsection{Binned fake rate}
+
+The reference estimator is a two-dimensional map of $f$ in bins of the
+cone-corrected transverse momentum
+\begin{equation}
+  \ptcorr \;=\; \pt \left[\,1 + \max\!\left(0,\ \miniiso - I_{0}\right)\right],
+  \label{eq:conept}
+\end{equation}
+with \miniiso\ the mini particle-flow relative isolation and $I_{0}$ the tight
+isolation threshold, and of $|\eta|$. The cone correction makes the measured
+rate approximately independent of the isolation spectrum of the control region.
+The bin edges are $\ptcorr \in \{10, 12, 14, 17, 20, 30, 50, 100\}\GeV$ and
+$|\eta| \in \{0, 0.9, 1.6, 2.4\}$, giving $21$ cells, measured separately for
+each data-taking era.
+
+\subsection{Neural fake factor}
+
+Following Ref.~\cite{Gavranovic:2025nff}, the unbinned estimator is a classifier
+trained to separate tight from loose-not-tight non-prompt muons; the density
+ratio it learns is the fake factor, and its output before the sigmoid is
+$q = \log[f/(1-f)]$, so that $F = e^{q}$ is obtained directly without a division
+that can diverge numerically.
+
+Each input is embedded into a $32$-dimensional space --- continuous features by
+a linear layer after standardisation, categorical features by a lookup table ---
+and the embeddings are mean-pooled and passed through four residual
+blocks~\cite{He:2015wf} of width $128$. Batch normalisation was found not to
+help and is not used. Training uses Adam~\cite{Kingma:2014vow} with a learning
+rate of $3\times10^{-4}$, weight decay $10^{-5}$, batches of $1024$, up to $100$
+epochs with early stopping after $15$ epochs without improvement, implemented in
+PyTorch~\cite{Paszke:2019xhz}. Events are split $50/25/25$ into training,
+validation and test sets \emph{by event}, so that no two muons from the same
+event are separated. Continuous inputs are winsorised at the $99.9\%$ quantile
+of the training split before standardisation.
+
+Two deliberate departures from Ref.~\cite{Gavranovic:2025nff} should be
+recorded. First, that reference includes a quadratic penalty on the classifier
+logit with coefficient $\lambda = 0.01$; the penalty shrinks $|q|$ towards zero,
+i.e.\ $f$ towards $0.5$, which biases upward a fake rate that in our measurement
+region sits at $f \simeq 0.26$. We therefore set $\lambda = 0$ throughout, and
+every arm compared in this paper uses the same value, so the comparisons are
+internally consistent. Second, we train a single model across all four
+data-taking eras with the era as a categorical input, rather than one model per
+era, which allows the eras to share statistics while retaining a per-era rate.
+
+Data-taking era is an input to every arm considered here and is not counted when
+we refer to the number of features.
+
+\subsection{Missing values}
+\label{sec:nan}
+
+Several of the inputs considered below are properties of a secondary vertex or
+of the muon's source jet and are undefined when no such object exists: no jet is
+matched for $2.3\%$ of loose muons, and no secondary vertex is reconstructed
+inside the jet cone for $64.1\%$. These are not missing measurements to be
+imputed away. ``This jet contains no reconstructed secondary vertex'' is itself
+the heavy-flavour handle, and the fake rate in those rows differs sharply from
+the rest. Each affected input is therefore imputed to its training-set mean and
+accompanied by a binary indicator, so that the network sees the undefined state
+as its own category. The indicators are counted as categorical inputs.
+
+\section{Samples and selections}
+\label{sec:samples}
+
+\subsection{Simulated samples}
+
+All results use CMS Run~2 simulation at $\sqrt{s} = 13\TeV$ for the four
+data-taking eras 2016preVFP, 2016postVFP, 2017 and 2018, corresponding to
+integrated luminosities of $19.52$, $16.81$, $41.48$ and $59.83\fbinv$,
+respectively, and $137.6\fbinv$ in total. Samples are processed from
+NanoAOD~\cite{CMS:2020nano}. Jets are clustered with the anti-$k_{\mathrm{T}}$
+algorithm~\cite{Cacciari:2008gp} with distance parameter $0.4$ from
+particle-flow candidates~\cite{CMS:2017yfk}; muons are reconstructed as
+described in Ref.~\cite{CMS:2018rym}.
+
+The fake rate is measured on a muon-enriched QCD multijet sample, and applied to
+two statistically and kinematically independent \ttbar\ samples: a
+semileptonically decaying sample for the per-muon test and a dileptonic sample
+for the per-event test. Only muons failing the generator-level prompt
+requirement enter any of the measurements, so the fake rate is a genuine
+non-prompt rate and no prompt subtraction is required. This is the one respect in
+which a simulation-only study is simpler than the corresponding measurement in
+data, where Ref.~\cite{Gavranovic:2025nff}'s two subtraction classifiers, or an
+equivalent, would be needed.
+
+\subsection{Muon working points}
+\label{sec:wp}
+
+The loose and tight selections are those of the analysis this study was
+developed for. Both require the standard medium muon
+identification~\cite{CMS:2018rym}, $|d_{z}| < 0.1\,\mathrm{cm}$ and a tracker
+relative isolation below $0.4$; they differ in
+\begin{align}
+  \text{loose:}&\quad |\sipd| < 5,\quad \miniiso < 0.6, \\
+  \text{tight:}&\quad |\sipd| < 3,\quad \miniiso < 0.1,
+\end{align}
+where \sipd\ is the three-dimensional impact parameter significance. The tight
+threshold $I_{0} = 0.1$ is the one entering Eq.~\eqref{eq:conept}.
+
+It follows that, within the loose sample, the tight decision is an exact
+function of two variables,
+\begin{equation}
+  \texttt{isTight} \;\equiv\; \bigl(|\sipd| < 3\bigr)
+                    \;\wedge\; \bigl(\miniiso < 0.1\bigr),
+  \label{eq:label}
+\end{equation}
+which we have verified holds with zero exceptions in all $13\,572\,470$ loose
+muons of the measurement sample. Equation~\eqref{eq:label} is the basis of the
+first selection rule in Sec.~\ref{sec:rule1}. Section~\ref{sec:pogwp} repeats
+the entire study with a different, fully standard tight definition to
+demonstrate that nothing depends on this particular choice.
+
+\subsection{Measurement region}
+
+The fake rate is measured in events collected by prescaled single-muon triggers
+with tracker-isolation requirements at thresholds of $8$ and $17\GeV$, stitched
+at $\ptcorr = 30\GeV$. Exactly one loose muon and no loose electron are
+required, with $\pt > 10\,(20)\GeV$ and $\ptcorr > 10\,(30)\GeV$ for the lower
+(upper) trigger. At least one \emph{away jet} with $\pt > 40\GeV$ and
+$\Delta R > 0.7$ from the muon is required, so that the muon is recoiling
+against jet activity as it would in the analysis region. No requirement is
+placed on \MET\ or \MT. After this selection the measurement sample contains
+$13\,572\,470$ loose non-prompt muons with an inclusive fake rate of $f = 0.265$.
+
+\subsection{The two closure tests}
+\label{sec:closure}
+
+The estimator is tested twice, and the two tests are deliberately independent.
+
+\paragraph{Per-muon.} The QCD-measured estimator is applied to
+$3\,693\,791$ loose non-prompt muons in semileptonic \ttbar, selected exactly as
+in the measurement region. The prediction is the matrix sum of
+Eq.~\eqref{eq:matrix} over loose-not-tight muons; the truth is the weighted count
+of tight muons, $26\,107$. This test has very large statistics and separates
+estimators differing by $0.005$, but it lives in the same kind of event the rate
+was fitted in, so agreement is necessary and not sufficient.
+
+\paragraph{Per-event.} The estimator is applied to a trilepton selection ---
+three muons, at least two jets, at least one b-tagged jet~\cite{CMS:2017wtu} ---
+in dileptonic \ttbar, where a third muon can only be non-prompt. The signal
+region is the all-tight sample, $389.2$ weighted events; the prediction is
+obtained from the disjoint sideband of $71\,033$ events with at least one
+non-tight muon, weighted by the alternating product
+$(-1)^{N_{\mathrm{fail}}+1}\prod F$ over the failing muons. This is the
+selection in which a real analysis would use the estimate.
+
+The two tests share no events and no observables. The per-muon test measures
+whether the estimator has learned the rate; the per-event test measures whether
+it extrapolates to a selection with a different jet multiplicity, flavour
+composition and lepton environment. An estimator that passes only the first has
+not been shown to be useful.
+
+\section{The problem}
+\label{sec:problem}
+
+Table~\ref{tab:problem} states the failure that motivates the rest of the paper.
+
+\begin{table}[htbp]
+\centering
+\caption{The binned map and the neural fake factor trained on the observables of
+Ref.~\cite{Gavranovic:2025nff}, compared on the two closure tests. Uncertainties
+on the per-event column are the simulation statistical uncertainties of the
+signal region and sideband combined in quadrature; the per-muon test has
+negligible statistical uncertainty at this precision. ``Clamped'' counts muon
+evaluations where $f$ left the range in which $F$ is numerically usable.}
+\label{tab:problem}
+\begin{tabular}{lccc}
+\toprule
+estimator & per muon & per event & clamped \\
+\midrule
+binned map, $(\ptcorr,|\eta|)$ & $1.107$ & $1.1168 \pm 0.0131$ & $0$ \\
+neural, $(\ptcorr,|\eta|,\MET,\MT,N_{\mathrm{jet}})$
+  & $1.298$ & $11.49 \pm 4.52$ & $27$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The binned map over-predicts by $11$--$12\%$ in both tests, which is the
+non-closure normally carried as a systematic uncertainty. The neural estimator
+built on the five observables of Ref.~\cite{Gavranovic:2025nff} is worse in the
+per-muon test and catastrophically worse in the per-event test, over-predicting
+the non-prompt yield by more than an order of magnitude with an uncertainty as
+large as the central value. Its failure mode is visible in the last column: for
+$27$ muon evaluations the network returns $f$ so close to unity that
+$F = f/(1-f)$ diverges, and because the trilepton prediction is an alternating
+product over failing muons, a single such evaluation can dominate the sum.
+
+Two things follow. First, the extra dimensions are not harmless: an estimator
+with strictly more information than the binned map performed two orders of
+magnitude worse on the test that matters. Second, whatever is wrong cannot be
+diagnosed by looking at how well the network classifies, because by that measure
+it is doing its job. The next section identifies what to look at instead.
+
+\section{Input selection}
+\label{sec:selection}
+
+\subsection{Classifier importance is the wrong criterion}
+\label{sec:pxfx}
+
+Faced with the failure of Sec.~\ref{sec:problem}, the natural diagnostic is to
+ask which variables distinguish the measurement region from the application
+region, and to prefer inputs that do not. We trained boosted decision
+trees~\cite{Chen:2016xgb} to separate QCD from \ttbar\ within fixed
+$(\ptcorr,|\eta|)$ cells and within fixed source-jet flavour, and the ranking is
+informative --- but it cannot be used to select inputs, and the reason is
+Eq.~\eqref{eq:condition}.
+
+Such a classifier ranks variables by how much $p(x)$ differs between the two
+regions. The fake-factor method requires that $f(x)$ be the same function. These
+are independent questions, and conflating them gives the wrong answer in both
+directions.
+
+\begin{table}[htbp]
+\centering
+\caption{The fake rate and the population in bins of the jet constituent
+multiplicity and of \MT, in the measurement (QCD) and application (\ttbar)
+samples, for $\ptcorr > 20\GeV$ so that the two samples' \ptcorr\ spectra do not
+enter the comparison. \nconst\ has the same steep dependence in both samples
+with a strongly shifted population; \MT\ has almost no dependence in either, and
+a \ttbar\ tail where QCD has essentially no events.}
+\label{tab:fxpx}
+\begin{tabular}{lcccc}
+\toprule
+bin & $f$(QCD) & $f$(\ttbar) & pop.\ QCD & pop.\ \ttbar \\
+\midrule
+\multicolumn{5}{l}{\emph{jet constituent multiplicity} \nconst} \\
+$[0,13)$    & $0.213$ & $0.185$ & $32.9\%$ & $20.8\%$ \\
+$[13,19)$   & $0.111$ & $0.096$ & $41.7\%$ & $39.8\%$ \\
+$[19,25)$   & $0.071$ & $0.060$ & $19.4\%$ & $26.7\%$ \\
+$[25,\infty)$ & $0.049$ & $0.041$ & $6.0\%$  & $12.8\%$ \\
+\midrule
+\multicolumn{5}{l}{\emph{transverse mass} \MT} \\
+$[0,30)\GeV$    & $0.130$ & $0.098$ & $71.3\%$ & $23.7\%$ \\
+$[30,60)\GeV$   & $0.139$ & $0.097$ & $23.6\%$ & $28.1\%$ \\
+$[60,90)\GeV$   & $0.148$ & $0.099$ & $4.4\%$  & $26.0\%$ \\
+$[90,\infty)$   & $0.134$ & $0.097$ & $0.8\%$  & $22.3\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:fxpx} and Fig.~\ref{fig:whynconst} make the point with the two
+variables that matter most. The jet constituent multiplicity \nconst\ is the
+single most discriminating variable between QCD and \ttbar\ among non-prompt
+muons in b jets at fixed $(\ptcorr,|\eta|)$ --- by the classifier-importance
+criterion it is exactly the variable one would refuse to use. Yet the fake rate
+falls by a factor $4.4$ across it in QCD and $4.5$ in \ttbar: it is the
+\emph{same function}, and Eq.~\eqref{eq:condition} is satisfied. What differs is
+the population, and that difference is precisely the bias the binned map
+commits: averaging over \nconst\ inside a $(\ptcorr,|\eta|)$ cell bakes in the
+QCD mixture, and applying the result to \ttbar, whose jets sit at higher \nconst\
+where the rate is lower, over-predicts. Giving the network \nconst\ lets it
+evaluate $f$ at each muon's own value and the bias disappears. \emph{The variable
+helps because its distribution differs; the size of the population shift is the
+size of the bias it removes.}
+
+\MT\ is the mirror image. It is the top-ranked variable separating QCD from
+\ttbar\ in c jets, and it fails on both counts that matter: $f$ is nearly flat in
+it within each sample, so there is little genuine rate information to carry, and
+$22\%$ of the \ttbar\ sample lies above $90\GeV$ where QCD has $0.8\%$. The
+network fits the shape of QCD's nearly empty tail and extrapolates it over a
+quarter of the target sample. The same holds for \MET, where $20\%$ of \ttbar\
+lies in bins carrying under $1\%$ of the QCD weight.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/F_why_nconst.png}
+\caption{Top: the fake rate as a function of the jet constituent multiplicity,
+\MT\ and \MET, measured separately in QCD and \ttbar. Bottom: the corresponding
+normalised populations. Both after $\ptcorr > 20\GeV$. The annotation gives the
+fraction of the \ttbar\ sample lying in bins that carry less than $1\%$ of the
+QCD weight. \nconst\ shows the same steep function in both samples with a
+shifted population; \MT\ and \MET\ show a flat function and a \ttbar\ tail
+outside the support of the measurement sample.}
+\label{fig:whynconst}
+\end{figure}
+
+The conclusion is not that classifier importance is uninformative. It measures
+how far apart the two populations are, which is exactly how biased an estimator
+that averages over them must be --- it quantifies the problem. It simply cannot
+select the solution.
+
+\subsection{Rule 1: no input may be a function of the working-point variables}
+\label{sec:rule1}
+
+By Eq.~\eqref{eq:label} the tight decision is an exact function of \sipd\ and
+\miniiso. An input that reconstructs either drives $f$ to $0$ or $1$, at which
+point $F = f/(1-f)$ diverges and Eq.~\eqref{eq:matrix} ceases to be a
+measurement. This is a requirement of the method, not a modelling preference.
+
+Excluded outright are \sipd\ and \miniiso; the charged and neutral components of
+\miniiso, whose sum reproduces it to $3\times10^{-8}$; and \pt\ alongside
+\ptcorr, since by Eq.~\eqref{eq:conept} the pair determines \miniiso\ exactly on
+the $70.7\%$ of muons with $\ptcorr > \pt$. Also excluded are variables that
+reconstruct a working-point variable well enough to matter in practice, which we
+identify by their correlation with $|\sipd|$ and \miniiso.
+
+Two of these deserve to be recorded, because the naive check passes them:
+\begin{itemize}
+\item The three-dimensional impact parameter has correlation $0.62$ with
+      $|\sipd|$, unsurprisingly, since \sipd\ is its significance.
+\item $|\dxy|$ has correlation $0.54$ with $|\sipd|$, while the \emph{signed}
+      \dxy\ has correlation $-0.001$. The same sign trap is more severe for the
+      transverse and longitudinal impact-parameter significances: each alone is
+      uncorrelated with $|\sipd|$ at the $10^{-3}$ level, while their quadrature
+      sum reaches $0.946$. A network will find this; a scan of one-dimensional
+      correlations will not.
+\end{itemize}
+Section~\ref{sec:ablations} demonstrates that Rule~1 is a real constraint rather
+than bookkeeping.
+
+\subsection{Rule 2: inputs must be local to the muon and its source jet}
+\label{sec:rule2}
+
+The fake rate is a property of the muon and the jet that produced it, not of the
+event. A b jet of given transverse momentum, secondary-vertex mass and
+constituent multiplicity yields a muon passing the tight selection with the same
+probability whether the jet came from gluon splitting in a QCD event or from a
+top quark decay. That is a statement about fragmentation, hadron decay and
+detector response, and it is local to the jet.
+
+Event-level variables are not properties of that system, and their correlation
+with the fake rate is \emph{mediated by the production process}. In QCD, large
+\MET\ is by construction a mismeasured jet, so it tags an event containing a
+badly measured jet and the fake rate rises with it. In \ttbar, \MET\ is
+dominated by the neutrino from the leptonically decaying W boson and carries no
+information about the jet that produced the non-prompt muon. The same variable
+means different things in the two regions, so $f(x)$ differs and
+Eq.~\eqref{eq:condition} is violated.
+
+Rule~2 therefore excludes \MET, \MT\ and the jet multiplicity. This is a
+prediction made before any training, and Sec.~\ref{sec:problem} has already
+confirmed it: the arm built on those three is the worst in the study.
+
+\subsection{Rule 3: rank the survivors on two quantities computed from simulation}
+\label{sec:rule3}
+
+Rules~1 and~2 leave a set of jet-local candidates. To order them we use two
+numbers, both computed directly from the simulated samples \emph{without training
+any fake-rate model}, so that the ranking is reproducible and can be checked
+independently of everything that follows.
+
+\paragraph{Information.} The population-weighted root-mean-square of $f(x)$
+about the inclusive rate, normalised to it,
+\begin{equation}
+  \mathcal{I}[x] \;=\;
+  \frac{1}{\bar f}\sqrt{\int \! p(x)\,\bigl[f(x)-\bar f\bigr]^{2}\,\mathrm{d}x },
+  \label{eq:info}
+\end{equation}
+evaluated in the measurement sample. This measures how much the variable
+actually moves the fake rate \emph{for muons that exist}. The distinction from a
+simple dynamic range is not academic: the number of matched muon stations spans a
+factor $48$ in $f$ and is worthless, because the extreme bin holds $0.000\%$ of
+the weight and across the populated values $f$ runs only from $0.250$ to
+$0.289$. Rows in which the variable is undefined (Sec.~\ref{sec:nan}) enter
+Eq.~\eqref{eq:info} as one further bin.
+
+\paragraph{Transfer spread.} The ratio $f_{\ttbar}(x)/f_{\mathrm{QCD}}(x)$,
+taken as the maximum over the minimum across populated bins. A flat ratio means
+$f$ is the same function up to a normalisation, which is what
+Eq.~\eqref{eq:condition} demands; an overall normalisation difference divides
+out and is not a transfer problem.
+
+The \ttbar\ sample is reweighted to the QCD population in the
+$(\ptcorr,|\eta|)$ cells of the binned map before this ratio is formed. The
+correction is essential rather than cosmetic. Without it, any variable
+correlated with \ptcorr\ inherits the two samples' very different \ptcorr\
+spectra: \nconst\ then reads $1.56$ and appears untransferable, while after cell
+matching it reads $1.12$. Matching on the map's own cells is the right control
+precisely because $(\ptcorr,|\eta|)$ is what the deployed estimator already
+handles, so what survives is the information a new input adds \emph{on top of}
+the map.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figs/F_selection_plane.png}
+\caption{The input selection plane. Horizontal: transfer spread, the maximum
+over minimum of $f_{\ttbar}(x)/f_{\mathrm{QCD}}(x)$ after matching the \ttbar\
+sample to the QCD population in the $(\ptcorr,|\eta|)$ cells of the binned map;
+$1$ means the fake rate is the same function of the variable in both samples.
+Vertical: the information of Eq.~\eqref{eq:info}. A useful input lies high and
+to the left. Both coordinates are computed from simulation alone, before any
+fake-rate model is trained.}
+\label{fig:selplane}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{The jet-local candidates surviving Rules~1 and~2, ordered by the
+information of Eq.~\eqref{eq:info}, together with the two axes of the deployed
+binned map and, for contrast, the three event-level variables Rule~2 removes.
+Transfer spread is quoted for Run~2 and, as a stability check, for Run~3
+simulation.}
+\label{tab:rule3}
+\begin{tabular}{lccc}
+\toprule
+variable & information & spread (Run 2) & spread (Run 3) \\
+\midrule
+\multicolumn{4}{l}{\emph{jet-local candidates}} \\
+\texttt{jet\_nconst}  & $41.5\%$ & $1.12$ & $1.30$ \\
+\texttt{sv\_masssum}  & $32.0\%$ & $1.12$ & $1.10$ \\
+\texttt{jet\_dr\_mu}  & $30.0\%$ & $1.07$ & $1.09$ \\
+\texttt{jet\_abseta}  & $27.5\%$ & $1.08$ & $1.50$ \\
+\texttt{jet\_nmuons}  & $26.9\%$ & $1.19$ & $1.20$ \\
+\texttt{sv\_ptratio}  & $23.0\%$ & $1.07$ & $1.09$ \\
+\texttt{sv\_pt}       & $22.5\%$ & $1.14$ & $1.13$ \\
+\texttt{sv\_dr\_jet}  & $22.2\%$ & $1.03$ & $1.05$ \\
+\texttt{sv\_dxysig}   & $21.7\%$ & $1.12$ & $1.16$ \\
+\texttt{sv\_dlensig}  & $21.6\%$ & $1.11$ & $1.15$ \\
+\texttt{sv\_ntracks}  & $21.2\%$ & $1.06$ & $1.04$ \\
+\texttt{sv\_mass}     & $21.1\%$ & $1.16$ & $1.14$ \\
+\texttt{sv\_pangle}   & $20.9\%$ & $1.08$ & $1.07$ \\
+\midrule
+\multicolumn{4}{l}{\emph{axes of the deployed map, retained}} \\
+\ptcorr               & $53.7\%$ & $1.12$ & $1.14$ \\
+$|\eta|$              & $9.5\%$  & $1.02$ & $1.04$ \\
+\midrule
+\multicolumn{4}{l}{\emph{removed by Rule 2}} \\
+\MT                   & $4.5\%$  & $1.08$ & $1.09$ \\
+$N_{\mathrm{jet}}$    & $2.0\%$  & $1.14$ & $1.10$ \\
+\MET                  & $1.9\%$  & $1.13$ & $1.14$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rule3} and Fig.~\ref{fig:selplane} give the result. Two features
+of it are worth stating explicitly.
+
+First, the two highest-information jet-local variables are the jet constituent
+multiplicity and the scalar sum of secondary-vertex masses, and both transfer
+acceptably. Second, the three variables Rule~2 has already removed on physical
+grounds sit at the very bottom of the information ranking, at $1.9$--$4.5\%$
+against $41.5\%$ for \nconst. The two rules were derived independently and agree.
+The five-observable arm of Ref.~\cite{Gavranovic:2025nff} is built on exactly
+those three least-informative variables, together with the two map axes, which is
+a compact statement of why it fails.
+
+Figure~\ref{fig:frscan} shows the underlying fake-rate curves for six
+representative variables; the full set for every era is given in
+Appendix~\ref{app:scan}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/FR_Run2_body.png}
+\caption{The fake rate against six representative inputs in QCD (circles) and
+\ttbar\ (filled circles), with the \ttbar\ sample also shown reweighted to the
+QCD population in the $(\ptcorr,|\eta|)$ cells of the binned map (triangles).
+Open squares to the left of each axis are the rows in which the variable is
+undefined. Panel titles give the transfer spread of Sec.~\ref{sec:rule3}.}
+\label{fig:frscan}
+\end{figure}
+
+\subsection{Rule 4: one observable per production mechanism}
+\label{sec:rule4}
+
+Rule~3 orders the candidates but does not say where to stop, and the ordering
+alone does not stop at two: the distance between the muon and the jet axis
+follows at $30.0\%$, close behind the $32.0\%$ of \svmass. \emph{The stopping
+rule is physical and is stated here rather than derived from the closure.}
+
+A jet produces a muon passing the tight selection by two distinct mechanisms.
+
+\begin{enumerate}
+\item \textbf{Heavy-flavour decay.} A genuine muon from the semileptonic decay
+      of a b or c hadron, displaced from the primary vertex and reconstructed
+      inside the jet. Whether the mechanism is available at all is set by
+      whether the jet contains a heavy-flavour decay vertex and by how heavy it
+      is --- B hadrons give a vertex mass near $5\GeV$, C hadrons near $2\GeV$
+      --- so the direct observable is the scalar sum of secondary-vertex masses.
+\item \textbf{Light-hadron punch-through and decay in flight.} A charged pion or
+      kaon that decays before the muon system or survives the calorimeters. The
+      rate is set by how many such hadrons the jet contains, that is by the
+      constituent multiplicity and the associated quark or gluon character of
+      the jet. The same quantity governs whether the muon carries a large enough
+      fraction of the jet momentum to satisfy an isolation-based tight
+      selection.
+\end{enumerate}
+
+One mechanism, one observable. Every candidate below \svmass\ in
+Table~\ref{tab:rule3} --- the vertex flight direction, pointing angle, momentum
+fraction, track multiplicity, mass and flight significances --- describes the
+\emph{geometry of a vertex whose existence \svmass\ has already established}.
+They refine a mechanism rather than adding one, and are excluded a priori.
+
+This is also where classifier importance has a legitimate role. It cannot select
+the inputs, but it is good evidence for \emph{which observable best measures a
+given mechanism}: \svmass\ ranks first in a four-class jet-flavour classifier
+trained on QCD, which is a direct argument that it is the best single measure of
+whether a heavy-flavour decay is present. That the vertex--jet distance ranks
+first in the same classifier trained on \ttbar\ is an argument about
+discriminating b from c, which is not the question the fake rate asks.
+
+\subsection{The selected inputs}
+
+The four rules select
+\begin{equation}
+  x \;=\; \bigl(\ptcorr,\ |\eta|,\ \svmass,\ \nconst\bigr)
+  \ \ \text{and the data-taking era},
+\end{equation}
+referred to below as \arm{sv3}. The two map axes are retained: $|\eta|$ carries
+little information (Table~\ref{tab:rule3}) and Sec.~\ref{sec:eta} shows that
+removing it changes nothing measurable, but keeping it preserves the
+correspondence with the deployed binned estimator at no cost.
+
+\section{Results}
+\label{sec:results}
+
+\begin{table}[htbp]
+\centering
+\caption{Closure of the binned map, of the arm of Ref.~\cite{Gavranovic:2025nff}
+and of the selected arm, on both tests. The area under the classifier ROC curve
+on the test split of the measurement sample is given for reference and, as
+Sec.~\ref{sec:ablations} shows, must not be used to choose between arms.}
+\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+estimator & inputs & AUC & per muon & per event \\
+\midrule
+binned map & $\ptcorr,|\eta|$ & --- & $1.107$ & $1.1168 \pm 0.0131$ \\
+\arm{paper5} & ${}+\MET,\MT,N_{\mathrm{jet}}$ & $0.718$ & $1.298$ & $11.49 \pm 4.52$ \\
+\textbf{\arm{sv3}} & ${}+\svmass,\nconst$
+  & $0.734$ & $\mathbf{0.995}$ & $\mathbf{1.0127 \pm 0.0134}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:main} is the main result. The selected arm reduces the per-event
+closure deviation from $+11.7\%$ to $+1.3\%$, and the per-muon deviation from
+$+10.7\%$ to $-0.5\%$. Figures~\ref{fig:barsmuon} and~\ref{fig:barsevent} place
+these numbers among all arms considered.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/F_closure_bars_muon.png}
+\caption{Per-muon closure. Predicted over true tight non-prompt yield in
+semileptonic \ttbar, using the matrix form of Eq.~\eqref{eq:matrix}. Red is the
+binned map, grey the arm of Ref.~\cite{Gavranovic:2025nff}, dark blue the
+jet-local arms and pale blue the same arms with the jet multiplicity added.}
+\label{fig:barsmuon}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/F_closure_bars_event.png}
+\caption{Per-event closure in the trilepton selection of
+Sec.~\ref{sec:closure}, which shares no events and no observables with
+Fig.~\ref{fig:barsmuon}. The arms carrying the jet multiplicity are far worse
+here than in the per-muon test: that selection requires at least two jets while
+$89\%$ of the measurement sample has exactly one, an extrapolation the per-muon
+test cannot expose.}
+\label{fig:barsevent}
+\end{figure}
+
+Figure~\ref{fig:grid} shows that the improvement is differential and not a
+normalisation coincidence: the binned map's excess is present in every
+observable of the trilepton selection, and the selected arm removes it in all of
+them simultaneously.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{figs/grid_flat.png}
+  \caption{binned map}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{figs/grid_sv3.png}
+  \caption{neural, selected inputs}
+\end{subfigure}
+\caption{Observed and predicted distributions in the trilepton closure test, for
+the binned map (left) and the selected neural arm (right), over the full Run~2
+sample. The hatched band is the simulation statistical uncertainty of the
+prediction; the lower panel of each pad is the ratio.}
+\label{fig:grid}
+\end{figure}
+
+\subsection{Era dependence}
+
+The per-event closure is repeated separately in each data-taking era in
+Table~\ref{tab:era}. This is a necessary check rather than a decoration: the era
+is a model input, so the network is free to learn a different rate per era, and
+an aggregate agreement of $1.01$ would be equally consistent with four eras at
+$1.01$ and with two at $0.85$ and two at $1.15$.
+
+\begin{table}[htbp]
+\centering
+\caption{Per-event closure by data-taking era. Uncertainties are the simulation
+statistical uncertainties of the signal region and sideband, which are disjoint
+event sets, combined in quadrature.}
+\label{tab:era}
+\begin{tabular}{lccc}
+\toprule
+era & observed & binned map & neural, selected \\
+\midrule
+2016preVFP  & $63.97 \pm 1.72$  & $1.1313 \pm 0.0366$ & $1.0070 \pm 0.0396$ \\
+2016postVFP & $53.29 \pm 1.40$  & $1.1576 \pm 0.0363$ & $1.0649 \pm 0.0361$ \\
+2017        & $104.69 \pm 1.89$ & $1.1049 \pm 0.0237$ & $0.9997 \pm 0.0241$ \\
+2018        & $167.29 \pm 2.47$ & $1.1057 \pm 0.0194$ & $1.0064 \pm 0.0198$ \\
+\midrule
+total       & $389.23 \pm 3.82$ & $1.1168 \pm 0.0131$ & $1.0127 \pm 0.0134$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The binned map's bias is uniform across eras --- $1.131$, $1.158$, $1.105$,
+$1.106$ against uncertainties of $0.02$--$0.04$ --- so the over-prediction is a
+property of the method, reproduced independently four times, and not one badly
+modelled era pulling an average. The selected arm is consistent with unity in
+three eras within a fraction of a standard deviation and high by $1.8$ standard
+deviations in 2016postVFP, which for four measurements is unremarkable.
+
+\subsection{Impact on the systematic uncertainty}
+
+In the analyses this method serves, the non-closure of Table~\ref{tab:era} is
+taken as a normalisation systematic on the non-prompt yield. On that convention
+the uncertainty falls from $11.7\%$ to $1.3\%$. We state this as the measured
+closure deviation, not as a fitted uncertainty: a complete treatment would also
+propagate the estimator's own statistical uncertainty, which we do not do here
+(Sec.~\ref{sec:limitations}). For a non-prompt-dominated analysis the difference
+between an $11.7\%$ and a $1.3\%$ normalisation uncertainty on the dominant
+background is nonetheless the difference between a leading systematic and a
+negligible one.
+
+\section{Robustness}
+\label{sec:robustness}
+
+\subsection{The ablations as tests of the rules}
+\label{sec:ablations}
+
+Each arm in Table~\ref{tab:ablation} corresponds to a prediction the rules make
+in advance. They were trained under identical conditions --- same $13\,572\,470$
+muons, same split, same seed, same hyperparameters, $\lambda = 0$ --- so the only
+difference between any two rows is the input set.
+
+\begin{table}[htbp]
+\centering
+\caption{Ablation arms, each testing one prediction of Sec.~\ref{sec:selection}.
+``Clamped'' and ``top $1\%$'' are the leak diagnostics of
+Sec.~\ref{sec:problem}; the latter is the fraction of the predicted yield
+carried by the largest $1\%$ of fake factors.}
+\label{tab:ablation}
+\begin{tabular}{llcccc}
+\toprule
+prediction & arm & AUC & per muon & per event & clamped \\
+\midrule
+event variables do not transfer
+  & \arm{paper5} & $0.718$ & $1.298$ & $11.49 \pm 4.52$ & $27$ \\
+map axes reproduce the map
+  & \arm{sv0} & $0.703$ & $1.094$ & $1.1070 \pm 0.0131$ & $0$ \\
+\textbf{both mechanisms}
+  & \textbf{\arm{sv3}} & $0.734$ & $\mathbf{0.995}$ & $\mathbf{1.0127 \pm 0.0134}$ & $0$ \\
+heavy flavour alone is not enough
+  & \arm{sv1} & $0.711$ & $1.060$ & $1.0645 \pm 0.0129$ & $0$ \\
+multiplicity alone is not enough
+  & \arm{sv5} & $0.728$ & $1.016$ & $1.0412 \pm 0.0143$ & $6$ \\
+vertex geometry is redundant
+  & \arm{sv6} & $0.736$ & $0.995$ & $1.0135 \pm 0.0135$ & $0$ \\
+  & \arm{sv7} & $0.713$ & $1.061$ & $1.0665 \pm 0.0129$ & $2$ \\
+  & \arm{sv2} & $0.717$ & $1.065$ & $1.0732 \pm 0.0131$ & $1$ \\
+  & \arm{sv4} & $0.740$ & $1.005$ & $1.0254 \pm 0.0136$ & $0$ \\
+a third jet-local input adds nothing
+  & \arm{sv10} & $\mathit{0.741}$ & $1.010$ & $1.0332 \pm 0.0156$ & $12$ \\
+Rule 1 is a real constraint
+  & \arm{sv9} & $\mathit{0.972}$ & $21409$ & --- & $3764$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three rows carry conclusions in their own right.
+
+\paragraph{The vertex--jet distance does nothing (\arm{sv6}, \arm{sv7}).} It is
+the top-ranked feature of the jet-flavour classifier trained on \ttbar\ and the
+flattest-transferring variable in the entire scan, at a spread of $1.03$. Added
+to the selected arm it moves the per-muon closure by $0.0009$ and the per-event
+closure by $0.0008$; added to the heavy-flavour-only arm it moves them by
+$0.0013$ and $0.0020$. Every one of these is far inside the per-event
+uncertainty of $0.013$, and the per-muon test resolves $0.005$ at best. Rule~4
+predicted exactly this, and it is the answer to why a variable ranked first by
+one of our own classifiers is not an input.
+
+\paragraph{Classifier performance is the wrong figure of merit (\arm{sv10}).}
+Taking the two highest-information jet-local variables not already used --- the
+muon--jet distance and the vertex momentum fraction, both transferring
+\emph{better} than the selected pair --- gives the best classifier in the study,
+with an AUC of $0.741$ exceeding the selected arm's $0.734$, and a
+\emph{worse} fake rate on both tests, with the clamped count rising from $0$ to
+$12$. \arm{sv4} shows the same inversion. Arms must be ranked by closure, never
+by AUC.
+
+\paragraph{Rule 1 is not bookkeeping (\arm{sv9}).} Trained on the $32$ features
+of the jet-flavour classifier with only the three \emph{exact} leaks of
+Sec.~\ref{sec:rule1} removed, this arm reaches an AUC of $0.972$ while its
+self-closure on the measurement sample remains at $1.011$ --- the signature of a
+network that has learned the \emph{selection} rather than the \emph{rate}. The
+largest $1\%$ of fake factors carry $100\%$ of the predicted yield, $3764$
+evaluations clamp, and the per-muon closure lands at $21409$. The near-proxies
+identified in Sec.~\ref{sec:rule1} are the cause. We emphasise that this is
+\emph{not} evidence that more inputs are worse in general; that question is
+untested, and answering it would require the same arm with those proxies
+removed.
+
+\subsection{An independent working point}
+\label{sec:pogwp}
+
+The entire study rests on one tight definition, so the obvious concern is that
+the selected inputs are tuned to it. We repeat the measurement with the tight
+selection replaced by the standard tight muon identification of
+Ref.~\cite{CMS:2018rym} together with the standard tight particle-flow isolation
+--- a definition with nothing bespoke in it, and one that replaces mini-isolation
+by cone isolation, so that both working-point variables of
+Eq.~\eqref{eq:label} change. The loose selection is unchanged, so the two
+measurements are made on the same muons. The inclusive fake rate becomes
+$0.207$ in the measurement sample and $0.148$ in the application sample, against
+$0.265$ and $0.160$ for the original definition, comfortably away from the
+$f \to 1$ regime that breaks Eq.~\eqref{eq:matrix}. No published binned map
+exists for this working point, so the reference map is measured from the same
+sample with the same cell definitions.
+
+\begin{table}[htbp]
+\centering
+\caption{Per-muon closure under the original and the standard working point.
+Ordering, not absolute value, is the quantity of interest: the two working
+points have different fake rates and different binned-map baselines.}
+\label{tab:pog}
+\begin{tabular}{lccc}
+\toprule
+estimator & AUC (standard WP) & standard WP & original WP \\
+\midrule
+binned map    & ---     & $1.133$ & $1.107$ \\
+\arm{paper5}  & $0.648$ & $1.188$ & $1.298$ \\
+\arm{sv0}     & $0.634$ & $1.113$ & $1.094$ \\
+\arm{sv1}     & $0.665$ & $1.082$ & $1.060$ \\
+\arm{sv2}     & $0.671$ & $1.082$ & $1.065$ \\
+\textbf{\arm{sv3}} & $0.710$ & $\mathbf{1.005}$ & $\mathbf{0.995}$ \\
+\arm{sv4}     & $0.713$ & $0.980$ & $1.005$ \\
+\arm{sv5}     & $0.703$ & $1.011$ & $1.016$ \\
+\arm{sv6}     & $0.713$ & $1.007$ & $0.995$ \\
+\arm{sv7}     & $0.670$ & $1.092$ & $1.061$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:pog} shows that the ordering survives. The arm of
+Ref.~\cite{Gavranovic:2025nff} is worse than the binned map under both working
+points; the selected arm is the best under both; the control arm reproduces the
+binned map to $1.8\%$, the same level it achieved against the published map
+under the original working point. The instability of the vertex pointing angle
+is also independent of the working point: \arm{sv4} undershoots by as much under
+the standard definition as it overshoots under the original one.
+
+The trilepton closure cannot be repeated for this working point because the
+event-level samples do not carry the required muon variables, so this validation
+is per-muon only.
+
+\subsection{Pseudorapidity is redundant}
+\label{sec:eta}
+
+The selected arm retains $|\eta|$ from the deployed map. Removing it gives an
+arm with three continuous inputs, and Table~\ref{tab:eta} shows what that costs.
+
+\begin{table}[htbp]
+\centering
+\caption{The selected arm with and without $|\eta|$.}
+\label{tab:eta}
+\begin{tabular}{lccc}
+\toprule
+arm & AUC & per muon & per event \\
+\midrule
+\arm{sv3}, with $|\eta|$   & $0.7336$ & $0.9954$ & $1.0127 \pm 0.0134$ \\
+\arm{sv8}, without         & $0.7333$ & $1.0007$ & $1.0213 \pm 0.0138$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Removing an entire input moves the classifier AUC in the fourth decimal. The two
+closure numbers move in \emph{opposite} directions --- without $|\eta|$ the
+per-muon test improves and the per-event test degrades --- and both moves are
+inside the uncertainties. The per-event difference is $0.0085$ against an
+uncertainty of $0.0131$, that is $0.65$ standard deviations, and that figure is
+an upper bound because the two estimators are evaluated on the same sideband
+events, so their statistical uncertainties are almost fully correlated. The
+per-muon difference of $0.006$ sits at the resolution the test can separate at
+all. Two differences of opposite sign, both inside uncertainties, is what
+statistical fluctuation looks like.
+
+Rule~3 anticipated this: $|\eta|$ carries $9.5\%$ information against $41.5\%$
+for the constituent multiplicity. It transfers essentially perfectly, with the
+flattest spread in the study at $1.02$, and has almost nothing left to say once
+the jet is described. We retain it for continuity with the deployed estimator
+rather than for performance, and record the redundancy as a result in its own
+right: it is a direct statement that the second axis of the standard binned map
+is superseded by jet-local information.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{Simulation only.} Every number in this paper is measured in
+simulation. In particular, the two selected jet-local inputs have not been
+validated against data. Secondary-vertex mass and jet constituent multiplicity
+are precisely the kind of observable for which simulation is least trusted, and
+a mismodelling of either would bias the estimate in a way this study cannot
+detect. A data-to-simulation comparison of both distributions in the measurement
+region, and a corresponding uncertainty, is required before the method is used
+in a published measurement. We regard this as the principal outstanding item.
+
+\paragraph{The estimator's own uncertainty is not propagated.} The uncertainties
+quoted throughout are the statistical uncertainties of the simulated samples.
+The network's parametric uncertainty --- from the finite training sample and
+from the training itself --- is not propagated into the non-prompt yield. An
+ensemble over training seeds and bootstrapped training samples would give it and
+would be a natural extension.
+
+\paragraph{One transfer.} The rules are argued from the physics of non-prompt
+muon production and are therefore expected to hold generally, but they are tested
+on a single measurement process and a single application process. A second
+application region with a different flavour composition would strengthen the
+claim considerably.
+
+\paragraph{Muons only, Run 2 only.} The corresponding electron measurement is
+prepared but not trained; the extension to Run~3 conditions exists and is
+deferred to a future publication, where an additional pair of jet multiplicity
+observables available only in the later data format also enters.
+
+\paragraph{Reproducibility.} The results here use simulated samples that are not
+public. A reproduction on CMS open data~\cite{CMS:opendata} is intended, and the
+selection rules of Sec.~\ref{sec:selection} are stated so that they can be
+applied and checked independently of it: both coordinates of
+Fig.~\ref{fig:selplane} are computable from any simulated sample without
+training a model.
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+Replacing the binned fake-rate map with an unbinned neural fake factor does not
+by itself improve the estimate of non-prompt lepton backgrounds. Trained on the
+previously proposed observable set, the neural estimator over-predicts the
+non-prompt yield in a trilepton closure test by a factor of $11.5$, against
+$12\%$ for the binned map it replaces. The choice of inputs, not the choice of
+estimator, dominates.
+
+The requirement that makes the method work is that the fake rate be the same
+\emph{function} of its inputs in the region where it is measured and the region
+where it is applied. This is not the same as requiring that the input
+distributions be similar, and ranking candidate inputs by their power to
+separate the two regions --- the natural procedure --- selects exactly the wrong
+variables. The jet constituent multiplicity is the most discriminating variable
+between the two regions among non-prompt muons in b jets, and it is the single
+most valuable input, because the fake rate depends on it identically in both and
+the population shift is the bias the binned map was making.
+
+We gave four rules that follow from that requirement, fixed before any model is
+trained: exclude functions of the working-point variables; admit only quantities
+local to the muon and its source jet; rank the survivors by their
+population-weighted influence on the fake rate and by the flatness of the
+transfer ratio, both computable from simulation without training; and retain one
+observable per production mechanism. The rules select the cone-corrected
+transverse momentum, the pseudorapidity, the scalar sum of secondary-vertex
+masses and the jet constituent multiplicity, and the resulting estimator reduces
+the trilepton closure deviation from $+11.7\%$ to $+1.3\%$ over $138\fbinv$ of
+Run~2 simulation, uniformly across the four data-taking eras and differentially
+across every observable of the selection.
+
+Eleven ablation arms reproduce the rules' predictions, including the two that
+would otherwise look arbitrary: the vertex--jet distance, ranked first by one of
+our own classifiers, changes the closure by less than a tenth of its
+uncertainty, and the arm with the best classifier performance in the entire study
+has a worse fake rate than the one we select. The ordering of arms is unchanged
+under an independent, fully standard muon working point in which both
+working-point variables are replaced.
+
+For analyses in which non-prompt production is the dominant background, a
+normalisation uncertainty falling from $11.7\%$ to $1.3\%$ removes what is often
+the leading systematic. The outstanding requirement before that gain can be
+claimed in a measurement is a validation of the two selected jet-local inputs
+against data.
+
+\appendix
+
+\section{Fake rate against every candidate input}
+\label{app:scan}
+
+Figure~\ref{fig:frscan} shows six representative variables. The complete set of
+$33$ candidates, for each of the four Run~2 data-taking eras and for the Run~2
+total, together with the corresponding Run~3 pages used for the stability check
+in Table~\ref{tab:rule3}, is available in the supplementary material. Each panel
+carries the QCD measurement, the \ttbar\ measurement, the \ttbar\ measurement
+reweighted to the QCD population in the cells of the binned map, and the rate in
+rows where the variable is undefined.
+
+% JHEP.bst is not installed here; unsrt matches JHEP's numeric ordering closely
+% enough for a draft. Swap to \bibliographystyle{JHEP} at submission.
+\bibliographystyle{unsrt}
+\bibliography{refs}
+
+\end{document}

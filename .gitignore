@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Data — never commit. Regenerate with docs/03_skim.md.
+*.parquet
+*.root
+fakeflavor/data/
+neuralff/data/
+
+# Model checkpoints — ~150 MB each, 6.5 GB for the full set.
+# Not shipped by design: docs/05 gives the training commands and
+# results/neuralff_RESULTS.md the numbers each retrain must reproduce.
+*.pt
+*.onnx
+
+# Working outputs. figures/ IS committed — it is the curated set.
+neuralff/plots/
+fakeflavor/plots/
+fakerate/plots/
+fakerate/yes/
+
+# LaTeX build products
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc

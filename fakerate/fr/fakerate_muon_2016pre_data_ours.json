@@ -1,0 +1,76 @@
+{
+ "schema_version": 2,
+ "corrections": [
+  {
+   "name": "fakerate_muon_Central",
+   "description": "Prompt-subtracted muon fake rate measured on DoubleMuon in MeasReg (MET<25, MT<25) by Tools/fakerate_data_{pre,post}.py: data - scale*prompt(DY+WJets), scale = N_data(Z)/N_MC(Z) per trigger path, Mu8|Mu17 stitched at ptCorr 30. Overflow is CLIPPED into the last ptCorr bin, as fake.cc fills it (min(ptCorr, 99.9)). This is OUR measurement; the fakerate_muon_Central in fakerate_muon_<tag>.json is a different map and disagrees by up to 25% in the last bin.",
+   "version": 1,
+   "inputs": [
+    {
+     "name": "absEta",
+     "type": "real",
+     "description": "Absolute pseudorapidity"
+    },
+    {
+     "name": "ptCorr",
+     "type": "real",
+     "description": "Corrected transverse momentum [GeV]"
+    }
+   ],
+   "output": {
+    "name": "out",
+    "type": "real",
+    "description": "out"
+   },
+   "data": {
+    "nodetype": "multibinning",
+    "inputs": [
+     "absEta",
+     "ptCorr"
+    ],
+    "edges": [
+     [
+      0.0,
+      0.8999999761581421,
+      1.600000023841858,
+      2.4000000953674316
+     ],
+     [
+      10.0,
+      12.0,
+      14.0,
+      17.0,
+      20.0,
+      30.0,
+      50.0,
+      100.0
+     ]
+    ],
+    "content": [
+     0.5169950093445963,
+     0.3040662729190016,
+     0.2078756334296355,
+     0.17704608329679128,
+     0.12543708453808924,
+     0.07648503235558564,
+     0.057355106171290145,
+     0.5271401433257545,
+     0.32125429354017176,
+     0.2333841232754814,
+     0.19184045039139555,
+     0.14626112184181828,
+     0.09509595691616726,
+     0.09537791250592612,
+     0.5554051843375143,
+     0.36685768637375227,
+     0.2710859540677632,
+     0.23597330907282968,
+     0.19334994087268997,
+     0.12388429429877776,
+     0.13518696735017627
+    ],
+    "flow": "clamp"
+   }
+  }
+ ]
+}
