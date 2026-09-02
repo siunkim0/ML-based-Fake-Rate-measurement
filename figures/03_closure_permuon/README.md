@@ -16,13 +16,19 @@ One directory per label: eight eras (`2016preVFP`, `2016postVFP`, `2017`,
 | `closure_<arm>_<observable>.png` | Observed vs Expected with the ratio pad, one arm |
 | `pair_<observable>.png` | the `flat` \| neural two-up |
 | `summary_ratio_all.png` | the Obs/Exp grid over every observable |
-| `summary_ratio_pt_conept_abseta.png` | the same grid narrowed to the three muon variables |
+| `summary_ratio_pt_conept_eta.png` | the same grid narrowed to the three muon variables |
 
-Observables: `mu_pt`, `mu_conept`, `mu_abseta`, `ev_met`, `ev_mt`, `ev_njet40`,
+Observables: `mu_pt`, `mu_conept`, `mu_eta`, `ev_met`, `ev_mt`, `ev_njet40`,
 `ev_awayjet_pt`.
 
-Arms present: Run 2 directories carry `flat` + `paper5` (+ `sv3`); Run 3
-carries `flat` + `sv3m` (+ `sv3`). `flat` is the deployed binned map.
+`mu_eta` is **signed**, −2.4 to 2.4, as AN Fig. 50/51 plot it. The map and every
+arm are functions of `|eta|`, so the folded and unfolded versions carry
+identical information and the estimator is symmetric about 0 by construction —
+it costs half the events per bin and buys a left/right asymmetry check.
+
+Arms drawn: `flat,sv3` in Run 2, `flat,sv3,sv3m` in Run 3. The Run 2 npz also
+carry `paper5`, which `--only-arms` keeps off the page. `flat` is the deployed
+binned map.
 
 For Run 3, `flat` is **our own** map, not the published one — the official Run 3
 muon FR map is built on corrupted jet multiplicities (`docs/08` §1).
@@ -34,28 +40,45 @@ muon FR map is built on corrupted jet multiplicities (`docs/08` §1).
   era-independent (per-muon errors ~0.005, so ~20σ). Three explanations were
   measured and killed; the cause is **unknown**. Do not attribute it.
 
-## Ratio ranges — deliberate, not defaults
+## Style
 
-`[0, 2]` for `mu_pt` / `mu_conept` / `mu_abseta`, `[0.5, 1.5]` for the event
-observables, `[0, 2]` everywhere on the summary grids. `--ratio-range`
-overrides. See `docs/06` "Figure conventions".
+These are the **`--draw-cms`** backend (`plotter.py::StackedCanvas`, cmsstyle) —
+the AN-25-154 Fig. 51 look, not the older `Plotter.py::ComparisonCanvas` that
+`--draw` and the deck still use. Same npz, same numbers, different page.
+
+The ratio pad is `[0, 2]` (`--ratio-range` overrides), `yMax` is computed once
+across the estimators so a `flat` | neural pair shares one y axis, and the era
+name rides **inside** the lumi string — cmsstyle assembles
+`"<lumi> fb^{-1} (<energy> TeV)"`, so the header reads `Run2, 138 fb^-1
+(13 TeV)` with no separate era label. See `docs/06` "Figure conventions".
 
 ## Rebuild
 
 ```bash
-# pass 1 (venv)
-$V -m neuralff.closure_root --dump --era 2018 --source qcd --arms sv3 \
+# pass 1 — dump (venv)
+$V -m neuralff.closure_root --dump --era 2018 --source qcd --arms paper5,sv3 \
     --ntuples fakeflavor/data/ntuples_nff/TTLJ.parquet \
     --npz neuralff/plots/permuon/2018.npz
-# pass 2 (rot) — --draw, --pair, --summary all read the same npz
-rot && python3 -m neuralff.closure_root --draw --only-arms flat,sv3 \
+
+# pass 2 — draw (ROOT + cmsstyle, i.e. the container; docs/00 §1)
+python3 -m neuralff.closure_root --draw-cms --only-arms flat,sv3 \
     --npz neuralff/plots/permuon/2018.npz --out neuralff/plots/permuon/2018
+python3 -m neuralff.closure_root --summary --only-arms flat,sv3 \
+    --npz neuralff/plots/permuon/2018.npz --out neuralff/plots/permuon/2018
+python3 -m neuralff.closure_root --summary --only-arms flat,sv3 \
+    --only-vars mu_pt,mu_conept,mu_eta \
+    --npz neuralff/plots/permuon/2018.npz --out neuralff/plots/permuon/2018
+
+# pass 3 — pair (venv; PIL, not ROOT). Aggregates + one era per run period.
+$V -m neuralff.closure_root --pair --pair-arms flat,sv3 \
+    --npz neuralff/plots/permuon/Run2.npz --out neuralff/plots/permuon/Run2
 ```
 
 Omit `--era` for an aggregate and pass `--label Run3`, or the panel header and
-the lumi string silently say "Run2 138 fb⁻¹". **Do not launch one `rot` per
-era** — `docs/00` §1.
+the lumi string silently say "Run2 138 fb⁻¹". **Do not launch one ROOT process
+per era** — `docs/00` §1.
 
-`summary_ratio_conept_pt_abseta.png` is intentionally not shipped: it is
-superseded by `summary_ratio_pt_conept_abseta.png`, the same grid in the
-intended variable order.
+**Changing the observable set means re-dumping, not redrawing.** `vars_for()`
+intersects `VARS` with what the npz actually holds, so an npz written before
+`mu_abseta` became signed `mu_eta` still draws — with that panel simply absent,
+and no error.

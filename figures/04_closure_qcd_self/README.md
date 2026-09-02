@@ -23,6 +23,12 @@ This test exists to do two things:
 
 Files are the three muon observables per arm: `closure_<arm>_mu_{pt,conept,abseta}.png`.
 
+> **These are still the older `--draw` backend** (`Plotter.py::ComparisonCanvas`)
+> and the folded `mu_abseta`, while `figures/03` has been redrawn with
+> `--draw-cms` and signed `mu_eta`. The two sets are therefore not
+> page-comparable, only number-comparable. Redrawing 04 to match needs a
+> re-dump, not just a redraw — see `figures/03/README.md`.
+
 ## Rebuild
 
 Same two passes as `figures/03`, with the source and target ntuples both QCD:

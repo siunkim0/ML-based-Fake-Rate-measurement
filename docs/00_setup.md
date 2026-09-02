@@ -15,16 +15,34 @@ venv built against the system Python. Loading both in one process fails.
 | you need | interpreter |
 |---|---|
 | torch, xgboost, awkward, uproot, pyarrow, matplotlib, python-pptx | the venv — `.venv/bin/python`, written `$V` below |
-| ROOT / PyROOT | `source <LCG view>/setup.sh && python3`, written `rot &&` below |
+| ROOT / PyROOT (+ cmsstyle) | an LCG view (`rot`) **or** the analysis container |
 
-At CERN/SNU the LCG view is
+There are two ways to get ROOT, and which one you have decides how pass 2 is
+launched.
+
+**(a) An LCG view.** At CERN/SNU:
 
 ```bash
 alias rot='source /cvmfs/sft.cern.ch/lcg/views/LCG_105/x86_64-centos7-gcc11-opt/setup.sh'
 ```
 
-Put that in your shell profile. Everywhere in these manuals, `rot &&` means
+Put that in your shell profile. Everywhere in these manuals `rot &&` means
 "source the LCG view first" and `$V` means the venv Python.
+
+**(b) The container**, which is what the current figures were drawn with. The
+LCG_105 CentOS 7 view wants `libssl.so.10` and will not load on an EL9 host, and
+it does not carry `cmsstyle`, which the `--draw-cms` backend needs:
+
+```bash
+singularity exec /path/to/el9.sif bash -c '
+  export MAMBA_ROOT_PREFIX=/opt/conda
+  eval "$(/opt/conda/bin/micromamba shell hook -s bash)"
+  micromamba activate Nano
+  cd /path/to/neuralfr && python <driver>.py'
+```
+
+Prefer (b). `figures/03` and `04` are drawn with `--draw-cms`, which needs
+`cmsstyle`; only the older `--draw` backend runs under a bare LCG view.
 
 ### The consequence: every ROOT figure is a two-pass job
 
@@ -34,9 +52,13 @@ draws it. Both `neuralff/closure_root.py` and `neuralff/compare.py` are built
 this way:
 
 ```
-closure_root.py --dump   (venv)  →  <name>.npz  →  --draw / --pair / --summary   (rot)
-compare.py      --npz-dir (venv) →  <name>.npz  →  --draw-root <npz>             (rot)
+closure_root.py --dump   (venv)  →  <name>.npz  →  --draw-cms / --summary   (ROOT)
+                                              →  --pair                   (venv, PIL)
+compare.py      --npz-dir (venv) →  <name>.npz  →  --draw-root <npz>      (ROOT)
 ```
+
+`--pair` is the exception: it stitches finished PNGs with PIL, so it runs in the
+venv beside the dump, and it refuses to build from PNGs older than the npz.
 
 **The `.npz` is the contract.** A figure and a table that disagree were built
 from different `.npz` files — check `ls -l` on the npz before you debug the
@@ -46,21 +68,22 @@ physics.
 reason. Do not hoist that import to module scope or the ROOT pass stops
 importing.
 
-### `rot` is slow — do not launch it per era
+### ROOT is slow to start — do not launch it per era
 
 Sourcing the LCG view off CVMFS takes 1–12 minutes before the first line of
 Python runs, and it has wedged in a FUSE call more than once. Never write a loop
-that starts one `rot` process per era. Write a driver that sets `sys.argv` and
-calls `main()` repeatedly, so ROOT loads once:
+that starts one ROOT process per era. Write a driver that sets `sys.argv` and
+calls `main()` repeatedly, so ROOT loads once — the current figure set is 30
+draw jobs in a single process:
 
 ```python
-# scratch/redraw_all.py — run under rot, not in the repo
+# scratch/redraw_all.py — run under ROOT (a) or (b); keep it out of the repo
 import sys
 sys.path.insert(0, "/path/to/neuralfr")
 from neuralff import closure_root
 for era in ("2016preVFP", "2016postVFP", "2017", "2018",
             "2022", "2022EE", "2023", "2023BPix", "Run2", "Run3"):
-    sys.argv = ["closure_root.py", "--draw",
+    sys.argv = ["closure_root.py", "--draw-cms", "--only-arms", "flat,sv3",
                 "--npz", f"neuralff/plots/permuon/{era}.npz",
                 "--out", f"neuralff/plots/permuon/{era}"]
     closure_root.main()
@@ -131,9 +154,11 @@ $ python -c "import torch, xgboost, awkward, pyarrow; print('venv ok')"
 venv ok
 $ python -c "import fakeflavor.skim, neuralff.train, neuralff.compare; print('pkg ok')"
 pkg ok
-$ rot && python3 -c "import ROOT; import neuralff.closure_root; print('root ok')"
+$ <ROOT env> python3 -c "import ROOT, cmsstyle; import neuralff.closure_root, neuralff.plotter; print('root ok')"
 root ok
 ```
 
 If the third one prints a torch-related traceback you have sourced the LCG view
-into a shell that still has the venv active. Start a clean shell.
+into a shell that still has the venv active — start a clean shell. If it fails
+on `libssl.so.10`, that view cannot run on this host; use the container. If it
+fails only on `cmsstyle`, `--draw` will work and `--draw-cms` will not.

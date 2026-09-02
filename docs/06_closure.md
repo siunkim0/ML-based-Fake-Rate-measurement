@@ -8,7 +8,7 @@ run period.
 This repository runs four, in increasing order of how much they can tell you.
 
 All of them are **two-pass** jobs: pass 1 in the venv writes an `.npz`, pass 2
-under `rot` draws it (`docs/00` §1). The `.npz` is the contract between them.
+under ROOT draws it (`docs/00` §1). The `.npz` is the contract between them.
 
 ---
 
@@ -20,8 +20,8 @@ python -m neuralff.closure_root --dump --era 2016preVFP --source qcd --arms sv3 
     --ntuples fakeflavor/data/ntuples_nff/QCD_MuEnriched.parquet \
     --npz neuralff/plots/permuon_qcdself/2016preVFP.npz
 
-# pass 2 (rot)
-rot && python3 -m neuralff.closure_root --draw \
+# pass 2 (container)
+python3 -m neuralff.closure_root --draw-cms \
     --npz neuralff/plots/permuon_qcdself/2016preVFP.npz \
     --out neuralff/plots/permuon_qcdself/2016preVFP
 ```
@@ -48,26 +48,48 @@ python -m neuralff.closure_root --dump --era 2022EE --source qcd3 --arms sv3,sv3
     --ntuples fakeflavor/data/ntuples_nff3/TTLJ.parquet \
     --npz neuralff/plots/permuon/2022EE.npz
 
-# pass 2 (rot) — three views of the same npz
-rot && python3 -m neuralff.closure_root --draw --only-arms flat,sv3 \
+# pass 2 (container; ROOT + cmsstyle) — three views of the same npz
+python3 -m neuralff.closure_root --draw-cms --only-arms flat,sv3 \
     --npz neuralff/plots/permuon/2018.npz --out neuralff/plots/permuon/2018
-#   --pair                     the flat | neural two-up
 #   --summary                  the Obs/Exp grid   (--only-vars narrows it)
 #   --era-table                collate several npz into one markdown table
+
+# pass 3 (venv; PIL, not ROOT) — the flat | neural two-up
+python -m neuralff.closure_root --pair --pair-arms flat,sv3 \
+    --npz neuralff/plots/permuon/2018.npz --out neuralff/plots/permuon/2018
 ```
+
+**`--draw-cms`, not `--draw`.** `--draw` is the older backend
+(`Plotter.py::ComparisonCanvas`) and still drives the deck and the `RESULTS.md`
+figures. `--draw-cms` is the AN-25-154 Fig. 51 look
+(`plotter.py::StackedCanvas`, cmsstyle) and is what `figures/03` and `04` ship.
+**Same npz, same numbers, different page** — the two are interchangeable and
+neither recomputes anything.
+
+`--pair` needs only PIL, so it runs in the venv beside the dump, and it refuses
+to build from PNGs older than the npz.
 
 → `figures/03_closure_permuon/`, ten labels: eight eras plus `Run2` and `Run3`.
 
 The FR is measured on QCD and applied to TTLJ, per muon, with **no selection
 beyond the measurement region**. Seven observables per arm — `mu_pt`,
-`mu_conept`, `mu_abseta`, `ev_met`, `ev_mt`, `ev_njet40`, `ev_awayjet_pt` — plus
-the `summary_ratio_*` grids.
+`mu_conept`, **`mu_eta`**, `ev_met`, `ev_mt`, `ev_njet40`, `ev_awayjet_pt` —
+plus the `summary_ratio_*` grids.
+
+`mu_eta` is **signed**, −2.4 to 2.4 in the same 0.2-wide bins `|eta|` used, as
+AN Fig. 50/51 plot it. The map and every arm are functions of `|eta|`, so the
+folded and unfolded versions carry identical information and the estimator is
+symmetric about 0 by construction: this is a display choice that costs half the
+events per bin and buys a left/right asymmetry check. It replaced `mu_abseta`,
+so an npz dumped before the switch draws six panels rather than seven —
+`vars_for()` intersects `VARS` with what the npz actually holds, silently.
+**Re-dump rather than redraw when the observable set changes.**
 
 Run 2 summaries carry `flat + paper5`; Run 3 carries `flat + sv3m`.
 
-> Do not run one `rot` process per era. Write a driver that loops over
-> `main()` — `docs/00` §1 has the pattern; past sessions did 22 jobs in one
-> process this way.
+> Do not run one ROOT process per era. Write a driver that loops over `main()`
+> — `docs/00` §1 has the pattern; the current figure set is 30 draw jobs in a
+> single process.
 
 ## 3. Model comparison: binned vs A vs B
 
@@ -100,7 +122,7 @@ AN-25-154 Fig. 50.
 ```bash
 python -m neuralff.closure_root --dump --trilepton --era 2018 --source qcd --arms sv3 \
     --npz neuralff/plots/deck/features/trilep_2018.npz
-rot && python3 -m neuralff.closure_root --draw --npz .../trilep_2018.npz --out <dir>
+python3 -m neuralff.closure_root --draw --npz .../trilep_2018.npz --out <dir>
 ```
 
 It reads the **`closnff` trees**, not the parquet. `closnff.cc` reproduces
@@ -171,12 +193,39 @@ Three things the aggregate alone could not say:
 
 ## Figure conventions — settled, do not silently change
 
-Anyone redrawing these will hit every one of these:
+Anyone redrawing these will hit every one of these.
+
+### `--draw-cms` (cmsstyle `StackedCanvas`) — what `figures/03` and `04` use
+
+Everything adjustable lives in the `config` dict `StackedCanvas` takes, and each
+key defaults to the old hardcoded value, so other callers are unaffected. Four
+that are easy to get wrong:
+
+- **The era name rides inside the lumi string.** cmsstyle assembles
+  `"<lumi> fb^{-1} (<energy> TeV)"`, so `lumi="Run2, 138"` is what produces AN
+  Fig. 51's `Run2, 138 fb^-1 (13 TeV)`. `draw_cms` builds it from `LUMI_FB` and
+  flips the energy to 13.6 for the Run 3 eras. There is no separate era label.
+- **`xRange` must have exactly two entries.** Three or more means "rebin to
+  these edges", and the histograms are already in their final binning.
+- **Call `Sumw2()` before `SetBinError`.** `StackedCanvas` calls `Sumw2()`
+  itself; on an already-filled histogram that would replace every error with
+  sqrt(N). Once the structure exists the second call is a no-op (it warns) and
+  the errors survive.
+- **The ratio pad is not `Divide()`.** The band sits *at 1* carrying the
+  prediction's relative error; the points carry the observed error only. A band
+  that travelled with the points would tell you nothing.
+
+`yMax` is computed once across the estimators, so a `flat` | neural pair shares
+one y axis — auto-scaling is per canvas and would otherwise give the two panels
+different axes. The ratio pad is `[0, 2]`, `--ratio-range` overrides. Y labels
+are capped at 3 digits (`SetMaxDigits(3)`): 4 digits collide with the axis title
+on a square pad.
+
+### `--draw` (`Plotter.py::ComparisonCanvas`) — the deck and RESULTS.md figures
 
 - **Obs/Exp ranges.** Trilepton `[0, 2]`, Fig. 50's own. Per-muon `[0, 2]` for
-  `mu_pt` / `mu_conept` / `mu_abseta`, `[0.5, 1.5]` for the event observables
-  (`ratio_for()` in `draw()`). `--summary` is `[0, 2]` everywhere.
-  `--ratio-range` overrides all of it.
+  the muon observables, `[0.5, 1.5]` for the event ones (`ratio_for()` in
+  `draw()`). `--summary` is `[0, 2]` everywhere. `--ratio-range` overrides.
 - **The y-axis title is `Events`** in both families.
 - **The lumi string is right-aligned** on the frame's right edge
   (`SetTextAlign(31)`, `x = 1 − padUp.GetRightMargin()`) so its *end* lines up
@@ -199,15 +248,17 @@ Anyone redrawing these will hit every one of these:
 - Per-era `lumiInfo` is read off the framework's `Trigger/HLT_Path.json`
   (19.52 / 16.81 / 41.48 / 59.83 fb⁻¹), never typed in.
 
-`Plotter.py` is a local copy of the CMS-style `ComparisonCanvas`. **Only
-`closure_root.py` uses it**, so it is safe to edit.
+Two plotting modules, and the capitalisation is the only thing telling them
+apart: **`Plotter.py`** is the local copy of `ComparisonCanvas` (`--draw`), and
+**`plotter.py`** is the cmsstyle `StackedCanvas` (`--draw-cms`). Only
+`closure_root.py` imports either, so both are safe to edit.
 
 ---
 
 ## You should see
 
 ```bash
-$ rot && python3 -m neuralff.closure_root --era-table \
+$ <ROOT env> python3 -m neuralff.closure_root --era-table \
       --npz 'neuralff/plots/permuon/*.npz'
 era            Observed   flat     sv3
 2016preVFP     63.97      1.1313   1.0070

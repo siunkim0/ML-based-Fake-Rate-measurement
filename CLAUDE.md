@@ -40,23 +40,37 @@ Nothing here can import torch and ROOT at once.
 | need | interpreter |
 |---|---|
 | torch, xgboost, awkward, parquet, matplotlib, python-pptx | the venv |
-| ROOT / PyROOT | the LCG view (`rot`) |
+| ROOT / PyROOT + cmsstyle | the container (see below), or an LCG view |
 
 Every ROOT figure is therefore **two passes**: pass 1 in the venv writes an
-`.npz`, pass 2 under `rot` draws it. **The npz is the contract** — if a figure
-and a table disagree, check mtimes before debugging physics.
+`.npz`, pass 2 under ROOT draws it. **The npz is the contract** — if a figure
+and a table disagree, check mtimes before debugging physics. `--pair` is the
+exception: PIL only, so it runs in the venv.
 
 `compare.py` imports `FakeFactor` **inside `main()`** for exactly this reason;
 do not hoist it to module scope or the ROOT pass stops importing.
 
-`rot` is slow (1–12 min) and has wedged in FUSE. **Never launch one `rot`
+ROOT is slow to start and `rot` has wedged in FUSE. **Never launch one ROOT
 process per era** — write a driver that sets `sys.argv` and calls `main()` in a
 loop, in the scratchpad, not in the repo.
 
-> On the current host, PyROOT does not load at all: the LCG_105 CentOS 7 view
-> needs `libssl.so.10` and this box has 1.1/3. It fails identically against the
-> working copy, so it is the machine, not this tree. ROOT-side modules can only
-> be syntax-checked here (`python3 -m py_compile`).
+> **`rot` is dead on this host** — the LCG_105 CentOS 7 view needs
+> `libssl.so.10` and this box has 1.1/3, and it fails identically against the
+> working copy, so it is the machine, not this tree. It also has no `cmsstyle`,
+> which `--draw-cms` needs. Use the container:
+>
+> ```bash
+> singularity exec /data6/Users/snuintern2/private-el9.sif bash -c '
+>   export MAMBA_ROOT_PREFIX=/opt/conda
+>   eval "$(/opt/conda/bin/micromamba shell hook -s bash)"
+>   micromamba activate Nano
+>   python <driver>.py'
+> ```
+
+**Two plotting modules, distinguished only by capitalisation.** `Plotter.py` is
+`ComparisonCanvas` (`--draw`, still drives the deck and the RESULTS.md figures);
+`plotter.py` is the cmsstyle `StackedCanvas` (`--draw-cms`, the AN Fig. 51 look,
+what `figures/03` and `04` ship). Only `closure_root.py` imports either.
 
 ## Where the numbers live
 
@@ -76,3 +90,7 @@ bug.
 - Claude may read anything here and run the venv-side Python. Nothing in this
   tree writes to the working copies.
 - Local git only, no remote (as of 2026-09-02).
+- When regenerating figures, do it in the **working copy** first
+  (`BDT/neuralff/plots/…`) and then rsync here, so the two do not drift. Back
+  the old outputs up to the scratchpad first; they are regenerable but the npz
+  are the contract everything else is checked against.

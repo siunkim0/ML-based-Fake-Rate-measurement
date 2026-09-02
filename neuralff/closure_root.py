@@ -41,7 +41,12 @@ VARS = {
     # in the isolation correction applied on top of it.
     "mu_pt": (np.array([10, 12, 14, 17, 20, 25, 30, 40, 50, 70, 100, 200.]),
               "p_{T}(#mu^{fake}) [GeV]"),
-    "mu_abseta": (np.linspace(0, 2.4, 13), "|#eta(#mu^{fake})|"),
+    # SIGNED eta, as AN-25-154 Fig. 50/51 plot it, in the same 0.2-wide bins
+    # |eta| used. The map and every arm are functions of |eta|, so the folded
+    # and unfolded versions carry identical information and the estimator is
+    # symmetric about 0 by construction; this is a display choice that costs
+    # half the events per bin and buys a left/right asymmetry check.
+    "mu_eta": (np.linspace(-2.4, 2.4, 25), "#eta(#mu^{fake})"),
     "ev_met": (np.array([0, 10, 20, 30, 40, 50, 60, 80, 100, 130, 170, 400.]),
                "PUPPI E_{T}^{miss} [GeV]"),
     "ev_mt": (np.array([0, 10, 20, 30, 40, 50, 60, 80, 100, 130, 170, 400.]),
@@ -215,7 +220,11 @@ def vars_for(d) -> dict:
     3Mu npz can never be drawn with the e-mu-mu row's three panels.
     """
     if "trilepton" not in d.files:
-        return VARS
+        # Filter to what this file actually carries: VARS grows over time
+        # (mu_eta was added after the first per-muon npz were written) and a
+        # missing key would raise deep inside the histogram loop instead of
+        # simply not drawing a panel that was never dumped.
+        return {k: v for k, v in VARS.items() if f"{k}__edges" in d.files}
     # Older trilepton npz files predate the channel key and are all 3Mu.
     chan = str(d["channel"][0]) if "channel" in d.files else "3mu"
     return CHANNEL_VARS[chan]
@@ -245,6 +254,18 @@ def dump(args) -> None:
 
     log = get_logger("neuralff.closure_root")
     cfg = load_yaml(args.config)
+    # --select is ANDed into the config's own block rather than replacing it,
+    # so a config that already declares a region (nff_data.yaml's MeasReg) keeps
+    # it. data.select_columns() then loads the columns and apply_select() logs
+    # the kept fraction — nothing else here has to know about the cut.
+    if getattr(args, "select", None):
+        triples = [t.split() for t in args.select.split(",") if t.strip()]
+        if any(len(t) != 3 for t in triples):
+            raise SystemExit(f"--select: expected 'col op val' triples, got "
+                             f"{args.select!r}")
+        cfg.setdefault("select", {}).setdefault("all", []).extend(
+            [[c, o, float(v)] for c, o, v in triples])
+        log.info("Extra select: %s", cfg["select"]["all"])
     ests = estimators(args)
     arms = ests[1:]
 
@@ -1184,7 +1205,7 @@ def draw(args) -> None:
     # The three muon kinematic panels are the ones read against the AN's own
     # figures, so they take the AN's [0, 2] even in the per-muon set; the event
     # observables keep the tighter range their errors justify.
-    WIDE_RATIO = {"mu_pt", "mu_conept", "mu_abseta"}
+    WIDE_RATIO = {"mu_pt", "mu_conept", "mu_abseta", "mu_eta"}
 
     def ratio_for(var):
         if args.ratio_range:
@@ -1455,6 +1476,79 @@ def summary(args) -> None:
     dest = outdir / f"summary_ratio_{stem}.png"
     cvs.SaveAs(str(dest))
     print(f"[saved] {dest}")
+
+
+def draw_cms(args) -> None:
+    """Pass 2, alternative backend: the AN-25-154 Fig. 51 look.
+
+    Same npz, same numbers, different page. `draw()` uses Plotter.py's
+    ComparisonCanvas; this uses plotter.py's cmsstyle `StackedCanvas`, which is
+    what the AN's own figures are drawn with. Both are kept because the deck
+    and RESULTS.md still reference the ComparisonCanvas figures.
+
+    Needs ROOT and cmsstyle, i.e. the container, exactly like --draw.
+    """
+    import ROOT
+    import cmsstyle as CMS
+    from .plotter import StackedCanvas
+
+    d = np.load(args.npz)
+    ests = ests_in(d, args)
+    V = vars_for(d)
+    outdir = Path(args.out)
+    outdir.mkdir(parents=True, exist_ok=True)
+
+    lab = str(d["era_label"][0]) if "era_label" in d.files else "Run2"
+    # cmsstyle assembles "<lumi> fb^{-1} (<energy> TeV)" (SetLumi), so the era
+    # name has to travel inside the lumi string. AN Fig. 51: "Run2, 138 fb^-1".
+    lu = LUMI_FB.get(lab)
+    lumi = lab if lu is None else "%s, %s" % (
+        lab, ("%.0f" % lu) if lu >= 100 else ("%.1f" % lu))
+    energy = 13.6 if lab in RUN3_ERAS else 13
+
+    def th1(name, edges, y, ye):
+        h = ROOT.TH1D(name, "", len(edges) - 1, edges)
+        # Before SetBinError: StackedCanvas calls Sumw2() itself, which is a
+        # no-op once the structure exists and therefore leaves these errors
+        # alone instead of replacing them with sqrt(N).
+        h.Sumw2()
+        for i, (c, e) in enumerate(zip(y, ye), 1):
+            h.SetBinContent(i, float(c))
+            h.SetBinError(i, float(e))
+        return h
+
+    for var, (_, xtitle) in V.items():
+        edges = np.asarray(d[f"{var}__edges"], dtype="float64")
+        # One y range across the estimators, or a flat|neural pair cannot be
+        # compared by eye.
+        ymax = 2.0 * max([float(np.max(d[f"{var}__obs"]))] +
+                         [float(np.max(d[f"{var}__exp_{e}"])) for e in ests])
+        for est in ests:
+            obs = th1(f"obs_{est}_{var}", edges,
+                      d[f"{var}__obs"], d[f"{var}__obs_err"])
+            exp = th1(f"exp_{est}_{var}", edges,
+                      d[f"{var}__exp_{est}"], d[f"{var}__exp_{est}_err"])
+            cfg = {
+                # Two entries only: three or more means "rebin to these edges",
+                # and the histogram is already in its final binning.
+                "xRange": [float(edges[0]), float(edges[-1])],
+                "yRange": [0.0, 2.0], "yMax": ymax,
+                "xTitle": xtitle, "yTitle": "Events",
+                "ratioTitle": "Obs / Exp",
+                "energy": energy, "lumi": lumi,
+                "extraText": "Work in progress",
+                "dataLabel": "Observed", "systLabel": "stat",
+            }
+            if args.ratio_range:
+                cfg["yRange"] = [float(v) for v in args.ratio_range.split(",")]
+            cv = StackedCanvas(obs, {"Expected": exp}, cfg)
+            cv.drawPadUp()
+            # 4-digit y labels collide with the axis title on a square pad.
+            CMS.GetcmsCanvasHist(cv.canv.GetPad(1)).GetYaxis().SetMaxDigits(3)
+            cv.drawPadDown()
+            dest = outdir / f"closure_{est}_{var}.png"
+            cv.canv.SaveAs(str(dest))
+            print(f"[saved] {dest}")
 
 
 def pair(args) -> None:
@@ -1990,6 +2084,11 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--dump", action="store_true", help="pass 1, needs the venv")
     p.add_argument("--draw", action="store_true", help="pass 2, needs ROOT")
+    p.add_argument("--draw-cms", action="store_true",
+                   help="pass 2 in the AN-25-154 Fig. 51 style (plotter.py's "
+                        "cmsstyle StackedCanvas) instead of Plotter.py's "
+                        "ComparisonCanvas. Same npz, same numbers. Needs ROOT "
+                        "and cmsstyle, i.e. the container.")
     p.add_argument("--fr-scan-draw", action="store_true",
                    help="pass 2 for the input scan: redraw deck_figs' "
                         "fr_scan.npz with ROOT. Needs ROOT, so it runs in the "
@@ -2050,6 +2149,13 @@ def main() -> None:
                         "default, matching the AN's Skim_TriLep_TTLL_powheg; "
                         "'*_clos/TT*_powheg.root' adds TTLJ back")
     p.add_argument("--config", default="neuralff/config/nff.yaml")
+    p.add_argument("--select", default=None,
+                   help="extra row cut ANDed with the config's own `select:` "
+                        "block, as comma-separated 'col op val' triples, e.g. "
+                        "'ev_nawayjetb40 == 1'. The DY+b closure region is a "
+                        "subset of the DY parquet rather than a sample of its "
+                        "own, and copying nff.yaml to add two lines is worse "
+                        "than a flag. --dump only.")
     p.add_argument("--ntuples",
                    default="fakeflavor/data/ntuples_nff/TTLJ.parquet")
     p.add_argument("--models", default="neuralff/data/models")
@@ -2140,6 +2246,8 @@ def main() -> None:
         dump_trilepton(args) if args.trilepton else dump(args)
     elif args.draw:
         draw(args)
+    elif args.draw_cms:
+        draw_cms(args)
     elif args.fr_scan_draw:
         fr_scan_draw(args)
     elif args.pair:
