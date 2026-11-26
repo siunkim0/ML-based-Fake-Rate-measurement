@@ -416,8 +416,7 @@ if MUID4:
         lat.SetTextAlign(31)
         lat.DrawLatexNDC(1.0 - cvs.GetRightMargin(), 0.91, LUMISTR)
         lat.SetTextAlign(11)
-        lat.SetTextFont(61); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.17, 0.85, "CMS")
-        lat.SetTextFont(52); lat.SetTextSize(0.033); lat.DrawLatexNDC(0.17, 0.80, "Work in progress")
+        lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.17, 0.85, "CMS #scale[0.76]{#font[52]{Simulation}}")
         lat.SetTextFont(42); lat.SetTextSize(0.03)
         lat.DrawLatexNDC(0.17, 0.75, SAMPLE_TITLE)
 
@@ -628,9 +627,7 @@ if CORR2D:
             lat.SetTextAlign(31)
             lat.DrawLatexNDC(1.0 - cvs.GetRightMargin(), 0.91, LUMISTR)
             lat.SetTextAlign(11)
-            lat.SetTextFont(61); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.15, 0.85, "CMS")
-            lat.SetTextFont(52); lat.SetTextSize(0.032)
-            lat.DrawLatexNDC(0.15, 0.80, "Work in progress")
+            lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.15, 0.85, "CMS #scale[0.76]{#font[52]{Simulation}}")
             lat.SetTextFont(42); lat.SetTextSize(0.029)
             lat.DrawLatexNDC(0.15, 0.75, SAMPLE_TITLE + (" fake #mu" if FAKEONLY else " #mu"))
 
@@ -845,8 +842,7 @@ if SIP3DX:
         prof.SetMarkerColor(ROOT.kWhite); prof.SetLineColor(ROOT.kWhite); prof.Draw("PZ same")
         lat = ROOT.TLatex(); lat.SetTextFont(42); lat.SetTextSize(0.03); lat.SetTextAlign(31)
         lat.DrawLatexNDC(1.0 - cvs.GetRightMargin(), 0.91, LUMISTR)
-        lat.SetTextAlign(11); lat.SetTextFont(61); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.15, 0.85, "CMS")
-        lat.SetTextFont(52); lat.SetTextSize(0.032); lat.DrawLatexNDC(0.15, 0.80, "Work in progress")
+        lat.SetTextAlign(11); lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.15, 0.85, "CMS #scale[0.76]{#font[52]{Simulation}}")
         lat.SetTextFont(42); lat.SetTextSize(0.029)
         lat.DrawLatexNDC(0.15, 0.75, SAMPLE_TITLE + (" fake #mu" if FAKEONLY else " #mu")
                          + (f" ({FLAVOUR}-flavour)" if FLAVOUR else "") + ", FR region")
@@ -943,10 +939,8 @@ if FR:
         lat = ROOT.TLatex(); lat.SetTextFont(42); lat.SetTextSize(0.033)
         lat.SetTextAlign(31); lat.DrawLatexNDC(1.0 - cvs.GetRightMargin(), 0.925, LUMISTR)
         lat.SetTextAlign(11)
-        lat.SetTextFont(61); lat.SetTextSize(0.042)
-        lat.DrawLatexNDC(cvs.GetLeftMargin(), 0.925, "CMS")
-        lat.SetTextFont(52); lat.SetTextSize(0.032)
-        lat.DrawLatexNDC(cvs.GetLeftMargin() + 0.09, 0.925, "Work in progress")
+        lat.SetTextFont(62); lat.SetTextSize(0.042)
+        lat.DrawLatexNDC(cvs.GetLeftMargin(), 0.925, "CMS #scale[0.76]{#font[52]{Simulation}}")
         # sample 이름은 범례 머리말로, 범례 % 의 뜻은 범례 바로 아래에 (그 자리는
         # 어느 곡선도 지나가지 않는다 — 오른쪽 절반의 FR 은 0.5 아래다).
         lat.SetTextFont(42); lat.SetTextSize(0.026)
@@ -1096,8 +1090,7 @@ for var, (_branch, xTitle, binning, logy, _cut) in VARS.items():
     lat.SetTextAlign(31)
     lat.DrawLatexNDC(1.0 - cvs.GetRightMargin(), 0.91, LUMISTR)
     lat.SetTextAlign(11)
-    lat.SetTextFont(61); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.17, 0.85, "CMS")
-    lat.SetTextFont(52); lat.SetTextSize(0.033); lat.DrawLatexNDC(0.17, 0.80, "Work in progress")
+    lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.17, 0.85, "CMS #scale[0.76]{#font[52]{Simulation}}")
     lat.SetTextFont(42); lat.SetTextSize(0.03)
     # selection / 매칭 / prompt 제거 설명 세 줄은 유저 요청으로 뺐다 (deck 본문에
     # 이미 적혀 있고, 범례와 세로로 겹쳐 읽기 어려웠다). 남는 건 sample 이름뿐.
@@ -1152,9 +1145,7 @@ if TWOD:
     lat.SetTextAlign(31)
     lat.DrawLatexNDC(1.0 - c2.GetRightMargin(), 0.91, LUMISTR)
     lat.SetTextAlign(11)
-    lat.SetTextFont(61); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.16, 0.85, "CMS")
-    lat.SetTextFont(52); lat.SetTextSize(0.033)
-    lat.DrawLatexNDC(0.16, 0.80, "Work in progress")
+    lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.16, 0.85, "CMS #scale[0.76]{#font[52]{Simulation}}")
     lat.SetTextFont(42); lat.SetTextSize(0.03)
     lat.DrawLatexNDC(0.16, 0.75, SAMPLE_TITLE)
 
@@ -1253,8 +1244,7 @@ def draw_profile(p2d, edges, xtitle, xmax, fit_min, outname, cname):
     lat.SetTextAlign(31)                   # 1D 오버레이와 같은 규칙 (프레임 오른쪽 끝)
     lat.DrawLatexNDC(1.0 - cvs.GetRightMargin(), 0.91, LUMISTR)
     lat.SetTextAlign(11)
-    lat.SetTextFont(61); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.15, 0.85, "CMS")
-    lat.SetTextFont(52); lat.SetTextSize(0.033); lat.DrawLatexNDC(0.15, 0.80, "Work in progress")
+    lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.15, 0.85, "CMS #scale[0.76]{#font[52]{Simulation}}")
     lat.SetTextFont(42); lat.SetTextSize(0.03)
     lat.DrawLatexNDC(0.15, 0.75, SAMPLE_TITLE + ", #mu-matched jet")
     lat.DrawLatexNDC(0.15, 0.71, ("closnff.cc 3#mu selection" if TRILEP

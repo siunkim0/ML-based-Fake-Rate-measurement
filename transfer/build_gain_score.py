@@ -44,6 +44,10 @@ MODELS = [("qcd", "gain_qcd", "QCD-trained flavour BDT", ""),
             "2024": "ttbar model stopped at round 54 on ~60k rows (QCD: 207): gain ranks below ~10 are noisy"}[RUN])]
 W, H = 13.333, 7.5
 
+
+def cms_label(ax):   # "CMS Simulation" above the top-left corner of the frame, as on the ROOT figures
+    ax.text(0.0, 1.003, r"$\mathbf{CMS}\ \mathit{Simulation}$", transform=ax.transAxes, fontsize=10.5, ha="left", va="bottom")
+
 # ---- merge: CvM x-name -> branch (SIP3DX_VARS) -> BDT gain -------------------------------------------
 src = open(f"{TOOLS}/fakesel_overlay.py").read()
 x2br = dict(re.findall(r'^\s*"(\w+)":\s*\("(\w+)",', src, re.M))
@@ -142,6 +146,7 @@ def page(pdf, n, tag, gkey, mlabel, note, zoom, linx=False, zpage=None):
                if UNDEF else f"y: factor by which conditioning on X shrinks the QCD-vs-ttbar {YNAME} difference (CvM, stat. floor removed) · {POP}, {NXB} x bins")),
              fontsize=8.6, style="italic", ha="left", va="center", color="#555555")
     ax = fig.add_axes([0.065, 0.10, 0.76, 0.76])
+    cms_label(ax)
     yr = y.max() - y.min(); ax.set_ylim(y.min() - 0.06 * yr, y.max() + 0.08 * yr)
     if zoom:
         ax.set_xlim(z0, z1)
@@ -219,6 +224,8 @@ def rank_page(pdf):
              ha="left", va="center", color="#555555")
     for c in range(2):
         ax = fig.add_axes([0.2 + c * 0.48, 0.115, 0.27, 0.745])
+        if c == 0:
+            cms_label(ax)
         ch = o[c * per:(c + 1) * per]
         for i, r in enumerate(ch):
             col = COL.get(r["group"], "#777")
@@ -333,6 +340,7 @@ with PdfPages(OUTPDF) as pdf:
         fig.text(0.047, 0.895, "continuous features: x bins doubled (integer features unchanged, on the diagonal by construction) · "
                  "points far from the diagonal = score not converged in the binning", fontsize=8.6, style="italic", ha="left", va="center", color="#555555")
         ax = fig.add_axes([0.08, 0.10, 0.62, 0.76])
+        cms_label(ax)
         x5 = np.array([p[1] for p in pts]); x10 = np.array([p[0]["ys"] for p in pts])
         lo_, hi_ = min(x5.min(), x10.min()) - 0.05, max(x5.max(), x10.max()) + 0.05
         ax.plot([lo_, hi_], [lo_, hi_], color="#888", lw=0.8, ls="--"); ax.set_xlim(lo_, hi_); ax.set_ylim(lo_, hi_)
