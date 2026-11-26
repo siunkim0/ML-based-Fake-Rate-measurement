@@ -1,0 +1,225 @@
+diff --git a/config/config.default b/config/config.default
+index 3c8a9cb..03b2e77 100644
+--- a/config/config.default
++++ b/config/config.default
+@@ -2,3 +2,4 @@
+ [TOKEN_TELEGRAMBOT]
+ [USER_CHATID]
+ [SINGULARITY_IMAGE]
++[CONDA_ENV] Nano
+diff --git a/data/Run3_v15_Run2_v15/2024/Sample/CommonSampleInfo.json b/data/Run3_v15_Run2_v15/2024/Sample/CommonSampleInfo.json
+index ba60532..3a7c4af 100644
+--- a/data/Run3_v15_Run2_v15/2024/Sample/CommonSampleInfo.json
++++ b/data/Run3_v15_Run2_v15/2024/Sample/CommonSampleInfo.json
+@@ -378,6 +378,7 @@
+     "TTLJ_powheg": {
+         "isMC": 1,
+         "PD": "TTtoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8",
++        "path_glob": "2024/TTtoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8/crab_MC_2024_TTtoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8/**/*.root",
+         "xsec_formula": "923.6*2*3*0.1086*0.6741",
+         "nmc": 484475057.0,
+         "sumsign": 480548627.0,
+@@ -936,5 +937,113 @@
+             132385461.0,
+             130952897.0
+         ]
++    },
++    "QCD_Pt-15to20_MuEnriched": {
++        "isMC": 1,
++        "PD": "QCD_Bin-PT-15to20_Fil-MuEnriched_TuneCP5_13p6TeV_pythia8",
++        "xsec": 2982000.0,
++        "nmc": 124873343.0,
++        "sumsign": 124873343.0,
++        "sumW": 124897491.3920327,
++        "ref": "xsec: XSDB Run3Summer23 QCD_PT-15to20_MuEnrichedPt5 (provisional, replace with Summer24 XSDB value)"
++    },
++    "QCD_Pt-20to30_MuEnriched": {
++        "isMC": 1,
++        "PD": "QCD_Bin-PT-20to30_Fil-MuEnriched_TuneCP5_13p6TeV_pythia8",
++        "xsec": 2679000.0,
++        "nmc": 93246015.0,
++        "sumsign": 93246015.0,
++        "sumW": 93247345.93743399,
++        "ref": "xsec: XSDB Run3Summer23 QCD_PT-20to30_MuEnrichedPt5 (provisional, replace with Summer24 XSDB value)"
++    },
++    "QCD_Pt-30to50_MuEnriched": {
++        "isMC": 1,
++        "PD": "QCD_Bin-PT-30to50_Fil-MuEnriched_TuneCP5_13p6TeV_pythia8",
++        "xsec": 1497000.0,
++        "nmc": 95229839.0,
++        "sumsign": 95229839.0,
++        "sumW": 95229839.0,
++        "ref": "xsec: XSDB Run3Summer23 QCD_PT-30to50_MuEnrichedPt5 (provisional, replace with Summer24 XSDB value)"
++    },
++    "QCD_Pt-50to80_MuEnriched": {
++        "isMC": 1,
++        "PD": "QCD_Bin-PT-50to80_Fil-MuEnriched_TuneCP5_13p6TeV_pythia8",
++        "xsec": 402900.0,
++        "nmc": 107361868.0,
++        "sumsign": 107361868.0,
++        "sumW": 107361868.0,
++        "ref": "xsec: XSDB Run3Summer23 QCD_PT-50to80_MuEnrichedPt5 (provisional, replace with Summer24 XSDB value)"
++    },
++    "QCD_Pt-80to120_MuEnriched": {
++        "isMC": 1,
++        "PD": "QCD_Bin-PT-80to120_Fil-MuEnriched_TuneCP5_13p6TeV_pythia8",
++        "xsec": 96200.0,
++        "nmc": 94158748.0,
++        "sumsign": 94158748.0,
++        "sumW": 94168237.57771163,
++        "ref": "xsec: XSDB Run3Summer23 QCD_PT-80to120_MuEnrichedPt5 (provisional, replace with Summer24 XSDB value)"
++    },
++    "QCD_Pt-120to170_MuEnriched": {
++        "isMC": 1,
++        "PD": "QCD_Bin-PT-120to170_Fil-MuEnriched_TuneCP5_13p6TeV_pythia8",
++        "xsec": 22980.0,
++        "nmc": 99977764.0,
++        "sumsign": 99977764.0,
++        "sumW": 99980371.21540241,
++        "ref": "xsec: XSDB Run3Summer23 QCD_PT-120to170_MuEnrichedPt5 (provisional, replace with Summer24 XSDB value)"
++    },
++    "QCD_Pt-170to300_MuEnriched": {
++        "isMC": 1,
++        "PD": "QCD_Bin-PT-170to300_Fil-MuEnriched_TuneCP5_13p6TeV_pythia8",
++        "xsec": 7763.0,
++        "nmc": 94354003.0,
++        "sumsign": 94354003.0,
++        "sumW": 94354003.0,
++        "ref": "xsec: XSDB Run3Summer23 QCD_PT-170to300_MuEnrichedPt5 (provisional, replace with Summer24 XSDB value)"
++    },
++    "QCD_Pt-300to470_MuEnriched": {
++        "isMC": 1,
++        "PD": "QCD_Bin-PT-300to470_Fil-MuEnriched_TuneCP5_13p6TeV_pythia8",
++        "xsec": 699.1,
++        "nmc": 79686379.0,
++        "sumsign": 79686379.0,
++        "sumW": 79686387.02028194,
++        "ref": "xsec: XSDB Run3Summer23 QCD_PT-300to470_MuEnrichedPt5 (provisional, replace with Summer24 XSDB value)"
++    },
++    "QCD_Pt-470to600_MuEnriched": {
++        "isMC": 1,
++        "PD": "QCD_Bin-PT-470to600_Fil-MuEnriched_TuneCP5_13p6TeV_pythia8",
++        "xsec": 68.24,
++        "nmc": 71842009.0,
++        "sumsign": 71842009.0,
++        "sumW": 71842010.44133182,
++        "ref": "xsec: XSDB Run3Summer23 QCD_PT-470to600_MuEnrichedPt5 (provisional, replace with Summer24 XSDB value)"
++    },
++    "QCD_Pt-600to800_MuEnriched": {
++        "isMC": 1,
++        "PD": "QCD_Bin-PT-600to800_Fil-MuEnriched_TuneCP5_13p6TeV_pythia8",
++        "xsec": 21.37,
++        "nmc": 85759452.0,
++        "sumsign": 85759452.0,
++        "sumW": 85759452.0,
++        "ref": "xsec: XSDB Run3Summer23 QCD_PT-600to800_MuEnrichedPt5 (provisional, replace with Summer24 XSDB value)"
++    },
++    "QCD_Pt-800to1000_MuEnriched": {
++        "isMC": 1,
++        "PD": "QCD_Bin-PT-800to1000_Fil-MuEnriched_TuneCP5_13p6TeV_pythia8",
++        "xsec": 3.913,
++        "nmc": 81633640.0,
++        "sumsign": 81633640.0,
++        "sumW": 81633640.0,
++        "ref": "xsec: XSDB Run3Summer23 QCD_PT-800to1000_MuEnrichedPt5 (provisional, replace with Summer24 XSDB value)"
++    },
++    "QCD_Pt-1000toInf_MuEnriched": {
++        "isMC": 1,
++        "PD": "QCD_Bin-PT-1000_Fil-MuEnriched_TuneCP5_13p6TeV_pythia8",
++        "xsec": 1.323,
++        "nmc": 87267908.0,
++        "sumsign": 87267908.0,
++        "sumW": 87267908.0,
++        "ref": "xsec: XSDB Run3Summer23 QCD_PT-1000_MuEnrichedPt5 (provisional, replace with Summer24 XSDB value)"
+     }
+ }
+diff --git a/python/SKNano.py b/python/SKNano.py
+index 9c76c4a..522588b 100755
+--- a/python/SKNano.py
++++ b/python/SKNano.py
+@@ -684,7 +684,12 @@ def getInputSampleList(inputArguments):
+             InputSampleList = f.readlines()
+     else:
+         InputSampleList = inputArguments.split(",")
+-    InputSampleList = [x.replace("\n","").replace(" ","") for x in InputSampleList if not x.startswith("#") or not x.startswith("\n")]
++    # The old filter was `not x.startswith("#") or not x.startswith("\n")`,
++    # which is always true -- no line can start with both -- so comment and
++    # blank lines in a .txt list were passed through as sample names and only
++    # showed up later as an unresolvable sample.
++    InputSampleList = [x.replace("\n","").replace(" ","") for x in InputSampleList]
++    InputSampleList = [x for x in InputSampleList if x and not x.startswith("#")]
+     return InputSampleList
+             
+ def jobFileDivider(files,ngroup):
+diff --git a/setup.sh b/setup.sh
+index 8b33570..4f36f03 100644
+--- a/setup.sh
++++ b/setup.sh
+@@ -54,12 +54,21 @@ if [ -f "${CONFIG_FILE}" ]; then
+     if grep -q '\[SKNANO_INPUT_ROOT\]' "${CONFIG_FILE}"; then
+         export SKNANO_INPUT_ROOT=$(grep '\[SKNANO_INPUT_ROOT\]' "${CONFIG_FILE}" | cut -d' ' -f2)
+     fi
++    if grep -q '\[CONDA_ENV\]' "${CONFIG_FILE}"; then
++        export SKNANO_CONDA_ENV=$(grep '\[CONDA_ENV\]' "${CONFIG_FILE}" | cut -d' ' -f2)
++    fi
+ else
+     echo -e "\033[31m@@@@ Configuration file $CONFIG_FILE not found\033[0m"
+     echo -e "\033[3m@@@@ Please create a configuration file in config/ with your username\033[0m"
+ fi
++# Name of the conda/mamba environment holding the ROOT 6.40 toolchain. The
++# shared cluster environment is called Nano; set [CONDA_ENV] in config.$USER to
++# point at a differently named local environment.
++: "${SKNANO_CONDA_ENV:=Nano}"
++export SKNANO_CONDA_ENV
+ echo "@@@@ System:  $SYSTEM"
+ echo "@@@@ Package: $PACKAGE"
++echo "@@@@ Environment: $SKNANO_CONDA_ENV"
+ if [[ -n "$TOKEN_TELEGRAMBOT" && -n "$USER_CHATID" ]]; then
+     echo "@@@@ Telegram reporting: configured"
+ else
+@@ -81,7 +90,7 @@ if [ $PACKAGE = "conda" ]; then
+         conda activate torch
+     else
+         source ~/.conda-activate
+-        conda activate nano
++        conda activate "$SKNANO_CONDA_ENV"
+     fi
+ elif [ $PACKAGE = "mamba" ]; then
+     echo -e "\033[32m@@@@ Primary environment using mamba\033[0m"
+@@ -101,13 +110,20 @@ elif [ $PACKAGE = "mamba" ]; then
+         fi
+     fi
+ 
+-    # micromamba shell hook should only be run once per session
++    # micromamba shell hook should only be run once per session. The hook is
++    # shell-specific, so emit it for the shell that is actually sourcing this
++    # file; zsh syntax evaluated under bash aborts the whole setup.
+     if [[ -z "$__MAMBA_SETUP_DONE" ]]; then
+         unalias mamba 2>/dev/null
+-        eval "$(micromamba shell hook -s zsh)"
++        if [[ -n "${ZSH_VERSION:-}" ]]; then
++            MAMBA_HOOK_SHELL="zsh"
++        else
++            MAMBA_HOOK_SHELL="bash"
++        fi
++        eval "$(micromamba shell hook -s $MAMBA_HOOK_SHELL)"
+         export __MAMBA_SETUP_DONE=1
+     fi
+-    micromamba activate Nano
++    micromamba activate "$SKNANO_CONDA_ENV"
+     # from this point on, we can follow conda version of setup
+     PACKAGE="conda"
+     alias conda="micromamba"
+@@ -144,8 +160,10 @@ export SKNANO_RUN2_NANOAODPATH="/gv0/DATA/SKNano/NanoAODv15/"
+ export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$SKNANO_LIB
+ export DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH:$SKNANO_LIB
+ 
+-# setting LHAPDFs
+-if [[ ! -d "external/lhapdf/$SYSTEM" ]]; then
++# setting LHAPDFs. Test for the built library rather than the directory: a
++# configure/make failure leaves the directory behind, and testing -d would then
++# skip the retry forever and hand CMake an LHAPDF_LIBRARY-NOTFOUND.
++if ! ls external/lhapdf/$SYSTEM/lib/libLHAPDF.* > /dev/null 2>&1; then
+     echo -e "\033[32m@@@@ Installing LHAPDF for conda environment\033[0m"
+     ./scripts/install_lhapdf.sh
+     if [ $? -ne 0 ]; then

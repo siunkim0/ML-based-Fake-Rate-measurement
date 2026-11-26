@@ -40,6 +40,11 @@ from fakeflavor.closure import (FR_CLAMP_HI, FR_CLAMP_LO, forms, logit,
 from . import data as D
 from .compare import cell_conept, official_fr
 from .fakefactor import FakeFactor
+# SCALE_VARS lives in closure_root because that module is the one that has to
+# stay importable under ROOT (stdlib + numpy only, no torch), and both halves of
+# the study must decode LHEScaleWeight the same way. closure_root imports THIS
+# module from inside dump(), never at module scope, so there is no cycle.
+from .closure_root import SCALE_VARS
 
 log = get_logger("neuralff.transfer")
 
@@ -83,6 +88,18 @@ def flat_fake_rate(cols: dict, cfg: dict, source_sample: str,
     ix = np.clip(np.searchsorted(ptb, cp, side="right") - 1, 0, len(ptb) - 2)
     iy = np.clip(np.searchsorted(etab, ae, side="right") - 1, 0, len(etab) - 2)
 
+    # A NaN axis has no cell, and searchsorted would silently file it in the
+    # LAST bin. It only happens for a map binned in something a row can lack --
+    # nff_jet.yaml's jet_pt, NaN for a muon with no source jet -- and there the
+    # config says what the binned method predicts for such a row:
+    # `missing_axis: zero` = nothing (f = 0, F = 0). Every other config is
+    # left exactly as it was: its axis (conePt) is never NaN.
+    missing = ~np.isfinite(cp)
+    zero_missing = cfg["binning"].get("missing_axis") == "zero"
+    if missing.any():
+        log.info("flat map: %d of %d rows have no %s (%s)", int(missing.sum()),
+                 n, axes[0], "f = 0" if zero_missing else "not handled")
+
     # `official_json: null` means there is no published map for this working
     # point — nff_pog.yaml measures POG Tight ID + PFIsoTight, which nobody has
     # ever published a fake-rate map for. Then the `flat` reference has to be
@@ -107,6 +124,8 @@ def flat_fake_rate(cols: dict, cfg: dict, source_sample: str,
                 raise ValueError(
                     f"official binning for {e} differs from the config")
             f[m] = table[ix[m], iy[m]]
+    if zero_missing:
+        f[missing] = 0.0
     if not np.isfinite(f).all():
         raise ValueError("flat map lookup left NaNs")
     return f
@@ -200,6 +219,12 @@ def main() -> None:
                    help="only needed when compare.official_json is null, i.e. "
                         "when the flat map has to be measured rather than read")
     p.add_argument("--out", default="neuralff/plots/transfer")
+    p.add_argument("--weight-vars", default=None,
+                   help="comma list of theory variations of the TARGET sample, "
+                        f"from {sorted(SCALE_VARS)}. One transfer_<var>.json "
+                        "and one report per variation; the estimators are "
+                        "measured on the source and never move. Needs the "
+                        "`nffs` tag's parquet.")
     args = p.parse_args()
 
     cfg = load_yaml(args.config)
@@ -208,80 +233,112 @@ def main() -> None:
     ntuples = Path(args.ntuples or
                    f"fakeflavor/data/ntuples_nff/{args.target}.parquet")
 
+    wvars = ["nom"]
+    if args.weight_vars:
+        wvars = [v for v in args.weight_vars.split(",") if v]
+        unknown = [v for v in wvars if v not in SCALE_VARS]
+        if unknown:
+            raise SystemExit(f"--weight-vars: unknown {unknown}; known are "
+                             f"{sorted(SCALE_VARS)}")
+    wcols = [SCALE_VARS[v] for v in wvars if SCALE_VARS[v]]
+
     model = Path(args.models) / f"nff_{args.source}_{args.arm}.pt"
     ff = FakeFactor(model)
-    cols = D.load(ntuples, cfg, ff.feature_set, extra=EXTRA_COLUMNS)
+    cols = D.load(ntuples, cfg, ff.feature_set,
+                  extra=EXTRA_COLUMNS + wcols)
 
-    w = np.asarray(cols["weight"], dtype=np.float64)
+    w_nom = np.asarray(cols["weight"], dtype=np.float64)
     is_tight = np.asarray(cols["isTight"]).astype(bool)
-    truth = float((w * is_tight).sum())
-    log.info("Target %s: %d rows, truth N(tight) = %.1f (sum w)",
-             args.target, len(w), truth)
 
     # How much of the target sits above the map's last edge.
     ptb = np.asarray(cfg["binning"]["ptcorr"], dtype=np.float64)
     over = np.asarray(cols[D.axis_cols(cfg)[0]], dtype=np.float64) >= ptb[-1]
     log.info("conePt >= %g: %d rows (%.3f%% of weight) — clamped into the last "
              "bin for `flat`, handled natively by `neural`",
-             ptb[-1], int(over.sum()), 100 * w[over].sum() / w.sum())
+             ptb[-1], int(over.sum()), 100 * w_nom[over].sum() / w_nom.sum())
 
-    results = {"source": args.source, "target": args.target, "arm": args.arm,
-               "model": str(model), "ntuples": str(ntuples),
-               "n_rows": int(len(w)), "truth": truth,
-               "overflow_weight_frac": float(w[over].sum() / w.sum()),
-               "estimators": {}, "differential": {}}
-
-    # ---- flat: the original binned map, measured on the source sample --------
+    # ---- the two fake rates, computed once ----------------------------------
+    # Neither depends on the event weight, so a theory variation of the target
+    # only rescales the sums below. flat: the original binned map, measured on
+    # the source sample.
     src = None
     if cfg["compare"].get("official_json") is None:
         src = D.load(Path(args.source_ntuples), cfg, ff.feature_set)
     f_flat = flat_fake_rate(cols, cfg, args.source_sample, src)
     del src
     q_flat = logit(f_flat)
-    results["estimators"]["flat"] = summarize(w, f_flat, is_tight, q=q_flat,
-                                              truth=truth)
-    results["differential"]["flat"] = differential(w, f_flat, is_tight, q_flat,
-                                                   is_tight, cols, cfg)
-
-    # ---- neural: the same question, unbinned --------------------------------
-    # The exact logit, not f: errors in q are multiplicative in F, which is what
-    # the matrix sum is linear in.
+    # neural: the same question, unbinned. The exact logit, not f: errors in q
+    # are multiplicative in F, which is what the matrix sum is linear in.
     q_nn = ff.logit({k: v for k, v in cols.items()}).astype(np.float64)
     f_nn = 1.0 / (1.0 + np.exp(-q_nn))
-    results["estimators"]["neural"] = summarize(w, f_nn, is_tight, q=q_nn,
-                                                truth=truth)
-    results["differential"]["neural"] = differential(w, f_nn, is_tight, q_nn,
-                                                     is_tight, cols, cfg)
 
-    results["matrix_calibration_neural"] = [
-        dict(zip(["q_lo", "q_hi", "sumw", "f_meas", "f_pred", "F_meas", "F_pred"],
-                 map(float, r)))
-        for r in matrix_calibration(w, q_nn, is_tight)]
+    for wvar in wvars:
+        wcol = SCALE_VARS[wvar]
+        if wcol is None:
+            w = w_nom
+        else:
+            s = np.asarray(cols[wcol], dtype=np.float64)
+            log.info("%s: weight x %s  mean %.4f  range [%.3f, %.3f]",
+                     wvar, wcol, s.mean(), s.min(), s.max())
+            w = w_nom * s
 
-    # ---- report --------------------------------------------------------------
-    print(f"\n=== {args.source} -> {args.target}   truth N(tight) = {truth:.1f} ===")
-    print(f"{'estimator':>10} {'rate':>12} {'rate/truth':>11} {'matrix':>12} "
-          f"{'matrix/truth':>13} {'clamped/truth':>14} {'n_clamp':>8} {'top1%':>7}")
-    for name in ("flat", "neural"):
-        d = results["estimators"][name]
-        print(f"{name:>10} {d['rate']:12.1f} {d['rate_ratio']:11.4f} "
-              f"{d['matrix']:12.1f} {d['matrix_ratio']:13.4f} "
-              f"{d['matrix_clamped_ratio']:14.4f} {d['n_clamp']:8d} "
-              f"{100*d['top1pct']:6.2f}%")
+        truth = float((w * is_tight).sum())
+        log.info("Target %s [%s]: %d rows, truth N(tight) = %.1f (sum w)",
+                 args.target, wvar, len(w), truth)
 
-    for key, lab in (("ptcorr", "conePt"), ("abseta", "|eta|"), ("era", "era")):
-        print(f"\n-- differential rate/truth and matrix/truth by {lab} --")
-        rows = results["differential"]["flat"][key]
-        print(f"{'bin':>16} {'flat rate':>10} {'nn rate':>9} "
-              f"{'flat matrix':>12} {'nn matrix':>10}")
-        for i, rf in enumerate(rows):
-            rn = results["differential"]["neural"][key][i]
-            tag = rf.get("era") or f"[{rf['edges'][0]:g},{rf['edges'][1]:g}]"
-            print(f"{tag:>16} {rf['rate_ratio']:10.4f} {rn['rate_ratio']:9.4f} "
-                  f"{rf['matrix_ratio']:12.4f} {rn['matrix_ratio']:10.4f}")
+        results = {"source": args.source, "target": args.target,
+                   "arm": args.arm, "weight_var": wvar,
+                   "weight_col": wcol, "model": str(model),
+                   "ntuples": str(ntuples), "n_rows": int(len(w)),
+                   "truth": truth,
+                   "overflow_weight_frac": float(w[over].sum() / w.sum()),
+                   "estimators": {}, "differential": {}}
 
-    (out / "transfer.json").write_text(json.dumps(results, indent=2))
-    log.info("Wrote %s", out / "transfer.json")
+        results["estimators"]["flat"] = summarize(w, f_flat, is_tight, q=q_flat,
+                                                  truth=truth)
+        results["differential"]["flat"] = differential(
+            w, f_flat, is_tight, q_flat, is_tight, cols, cfg)
+        results["estimators"]["neural"] = summarize(w, f_nn, is_tight, q=q_nn,
+                                                    truth=truth)
+        results["differential"]["neural"] = differential(
+            w, f_nn, is_tight, q_nn, is_tight, cols, cfg)
+
+        results["matrix_calibration_neural"] = [
+            dict(zip(["q_lo", "q_hi", "sumw", "f_meas", "f_pred",
+                      "F_meas", "F_pred"], map(float, r)))
+            for r in matrix_calibration(w, q_nn, is_tight)]
+
+        # ---- report ---------------------------------------------------------
+        print(f"\n=== {args.source} -> {args.target} [{wvar}]   "
+              f"truth N(tight) = {truth:.1f} ===")
+        print(f"{'estimator':>10} {'rate':>12} {'rate/truth':>11} "
+              f"{'matrix':>12} {'matrix/truth':>13} {'clamped/truth':>14} "
+              f"{'n_clamp':>8} {'top1%':>7}")
+        for name in ("flat", "neural"):
+            d = results["estimators"][name]
+            print(f"{name:>10} {d['rate']:12.1f} {d['rate_ratio']:11.4f} "
+                  f"{d['matrix']:12.1f} {d['matrix_ratio']:13.4f} "
+                  f"{d['matrix_clamped_ratio']:14.4f} {d['n_clamp']:8d} "
+                  f"{100*d['top1pct']:6.2f}%")
+
+        for key, lab in (("ptcorr", "conePt"), ("abseta", "|eta|"),
+                         ("era", "era")):
+            print(f"\n-- differential rate/truth and matrix/truth by {lab} --")
+            rows = results["differential"]["flat"][key]
+            print(f"{'bin':>16} {'flat rate':>10} {'nn rate':>9} "
+                  f"{'flat matrix':>12} {'nn matrix':>10}")
+            for i, rf in enumerate(rows):
+                rn = results["differential"]["neural"][key][i]
+                tag = rf.get("era") or f"[{rf['edges'][0]:g},{rf['edges'][1]:g}]"
+                print(f"{tag:>16} {rf['rate_ratio']:10.4f} "
+                      f"{rn['rate_ratio']:9.4f} {rf['matrix_ratio']:12.4f} "
+                      f"{rn['matrix_ratio']:10.4f}")
+
+        # transfer.json keeps its name for the nominal run, so every existing
+        # reader and every path quoted in RESULTS.md still resolves.
+        name = "transfer.json" if wvar == "nom" else f"transfer_{wvar}.json"
+        (out / name).write_text(json.dumps(results, indent=2))
+        log.info("Wrote %s", out / name)
 
 
 if __name__ == "__main__":

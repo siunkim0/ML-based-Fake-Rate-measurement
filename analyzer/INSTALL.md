@@ -1,111 +1,60 @@
-# Installing the analyzers into SKNanoAnalyzer
+# The `fake` analyzer (SKNano 2.0, NanoAODv15, 2024)
 
-These four analyzers are drop-ins for an existing
-[SKNanoAnalyzer](https://github.com/CMSSNU/SKNanoAnalyzer) checkout. They are
-not standalone — they need the framework's `AnalyzerCore`, `DataFormats` and
-`MyCorrection`.
+`fake` selects the muon fake-rate measurement region and writes one row per measured muon into a flat `mu`
+dataset (`--userflags MakeTree`). Every figure of the analysis note starts from that dataset.
 
-| file | what it does |
+| file | what |
 |---|---|
-| `src/fake.cc`, `include/fake.h` | **the fake-rate measurement.** Fills the `(conePt, \|eta\|)` loose/tight histograms in two prescaled trigger paths, the Z-enriched normalization region, and — under `--userflags MakeTree` — the flat per-muon tree that every ML step in this repository consumes |
-| `src/bkg.cc`, `include/bkg.h` | **applies** a fake rate: the matrix method in the tt̄ OS-dimuon selection |
-| `src/closnff.cc`, `include/closnff.h` | the trilepton (AN-25-154 Fig. 50) closure trees, 3μ and 1e2μ |
-| `src/elecfake.cc`, `include/elecfake.h` | the electron twin of `fake.cc` |
+| `siunkim_Analyzers/` | the analysis module: `fake` (this study) and `DY` (an unrelated analyzer that shares the module and its LinkDef) |
+| `sknano_v15.patch` | the changes to the upstream checkout the production used: 12 QCD MuEnriched samples and the TTLJ `path_glob` in the 2024 sample DB, the `SKNano.py` sample-list fix, and the `setup.sh` / `config.default` environment-name option |
+| `fake.sh` | the submission commands, with the date and runlog of every production |
 
-> The in-source comments are in Korean. The English description of every region,
-> cut and branch is in `docs/01_analyzer.md`; nothing in the code is documented
-> only in the comments.
+## Install
 
-## 1. Copy the files in
+Base: [CMSSNU/SKNanoAnalyzer](https://github.com/CMSSNU/SKNanoAnalyzer) `main` at `e0e68b2`
+("Merge pull request #67 from kyj519/NanoAODv15").
 
 ```bash
-SK=/path/to/SKNanoAnalyzer
-cp analyzer/src/*.cc     $SK/Analyzers/src/
-cp analyzer/include/*.h  $SK/Analyzers/include/
+git clone https://github.com/CMSSNU/SKNanoAnalyzer.git && cd SKNanoAnalyzer
+git checkout e0e68b2
+git apply /path/to/neuralfr/analyzer/sknano_v15.patch
+cp -r /path/to/neuralfr/analyzer/siunkim_Analyzers .        # CMake builds every top-level *_Analyzers/ directory
+cp /path/to/neuralfr/analyzer/fake.sh scripts/submission/
+source setup.sh && ./scripts/build.sh                       # then ./scripts/rebuild.sh after edits
 ```
 
-## 2. Register the classes
+At SNU the checkout is `/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer`. It builds outside the
+container with the ROOT 6.40 toolchain in `/data9/Users/snuintern2/envs/Nano640`, and the jobs run in
+`private-el9-root640.sif`. Submit from tamsa2.
 
-Add the four lines of `LinkDef.snippet.hpp` to
-`$SK/Analyzers/include/AnalyzersLinkDef.hpp`, inside the existing
-`#pragma link` block.
-
-## 3. Build
-
-`rebuild.sh` is enough — these are `Analyzers/` changes only. Use `build.sh`
-only if you also touched `DataFormats/` or the LinkDef in a way that needs
-`rootcling` regenerated.
-
-Building non-interactively from inside the container (the plain
-`source setup.sh && ./scripts/build.sh` fails because the container's zsh
-profile is not loaded):
+## Produce
 
 ```bash
-cd $SK && singularity exec /path/to/el9.sif zsh -c '
-  export PATH=/opt/conda/bin:$PATH; export MAMBA_ROOT_PREFIX=/opt/conda
-  cd '"$SK"'; source setup.sh >/dev/null 2>&1
-  unset PYTHONHOME PYTHONPATH GIT_EXEC_PATH
-  export CORRECTION_INCLUDE_DIR=$(correction config --incdir)
-  export CORRECTION_LIB_DIR=$(correction config --libdir)
-  ./scripts/rebuild.sh 2>&1 | tail -25; echo BUILD_EXIT=${pipestatus[1]}'
+bash scripts/submission/fake.sh      # the uncommented lines: QCD (12 pT bins), TTLJ_powheg, DYto2Mu (2 mass bins)
 ```
 
-Why each line: zsh because the mamba hook is zsh-only; micromamba on `PATH`
-because this is not a login shell; `unset PYTHONHOME/PYTHONPATH` or the LCG
-Python 3.9 dies with `ModuleNotFoundError: encodings`; `unset GIT_EXEC_PATH`
-because the LCG git has no `git-remote-https`; and `CORRECTION_*_DIR` must be
-re-exported **after** the unset, or `rootcling` reports `'correction.h' not
-found`.
+The files land in `$SKNANO_OUTPUT/fake/MakeTree_MatchWP_KS/2024/<sample>.root`. The userflags give the directory
+name. `MatchWP` sets the loose WP of ID case 2, and `KS` has no effect except naming the directory.
 
-To syntax-check a single file without a full build:
+- **loose:** POG Medium, |dZ| < 0.1 cm, TkRelIso < 0.4, |SIP3D| < 5, miniIso < 0.4.
+- **tight:** loose plus |SIP3D| < 3 and miniIso < 0.1. The tree stores it as `isTight`.
+- **one row per event** with exactly one loose muon and no veto electron.
+- **triggers:** HLT_Mu8_TrkIsoVVL (conePt 10–30 GeV) or HLT_Mu17_TrkIsoVVL (conePt > 30 GeV, muon pT > 20 GeV).
+- **away jet:** one with pT > 30 GeV at ΔR > 0.7. MET, M_T and the 40 GeV away-jet cut are applied offline.
+- **conePt** = pT · (1 + max(0, miniIso − 0.1)).
 
-```bash
-source <LCG view>/setup.sh
-g++ -fsyntax-only -std=c++17 $(root-config --cflags) \
-    -IAnalyzers/include -IAnalyzerTools/include -IDataFormats/include \
-    -Iexternal/KinematicFitter/include -Iexternal/RoccoR \
-    Analyzers/src/fake.cc
-```
+The files are RNTuples, which uproot 5.6 cannot read. `neuralff/context/session_2026-11/v15_to_ttree.py`
+(ROOT ≥ 6.34, container) rewrites the `mu` dataset as a TTree, unchanged, before the skim.
 
-## 4. Submit
+## Check a production
 
-`jobs/submit_fake.sh` and `jobs/submit_bkg.sh` are cleaned-up, runnable versions
-of the batch lists this study actually used. Run them **from the SKNanoAnalyzer
-root**, not from this repository:
+`tools/check_production_equiv.py <old dir> <new dir>` passes when the new production has the same rows as the
+old one and every old column is byte-identical; only added columns may differ. The 2026-11-26 production
+(`MakeTree_MatchWP_KS`) was checked against the 2026-11-16 one (`MakeTree_MatchWP`, which the 2024 neural fake
+factors were trained on). It is the same analyzer plus 17 branches for the flavour BDT.
 
-```bash
-cd $SK && source setup.sh >/dev/null 2>&1 && bash /path/to/neuralfr/analyzer/jobs/submit_fake.sh
-```
-
-`jobs/fake.asrun.sh` and `jobs/bkg.asrun.sh` are the original working files,
-kept verbatim for provenance: every submission the study made, in order, with
-the session notes attached. Read them when you need to know what was actually
-run; run the `submit_*.sh` pair.
-
-**A DAG with zero nodes means the `-i` pattern matched nothing in the sample
-database** (`data/<ver>/<era>/Sample/CommonSampleInfo.json` plus
-`ForSNU/<sample>_<period>.json`). Register the sample there; do not loosen the
-pattern until it matches something else.
-
-## 5. Adding samples needs no rebuild
-
-The analyzer is unchanged when you add an MC sample — only the sample DB is.
-Rebuild only when a `.cc` or `.h` here changes.
-
-## You should see
-
-After a successful `fake` run with `--userflags MakeTree --tag nff`:
-
-```
-$SKNANO_OUT/fake/MakeTree/<era>_nff/QCD_Pt-*_MuEnriched.root   # tree "mu"
-$SKNANO_OUT/fake/<era>_QCD/QCD_Pt-*_MuEnriched.root            # the histograms
-```
-
-and inside the histogram file:
-
-```
-Mu8/MeasReg/Central/{loose,tight}/fake_ptcorr_abseta
-Mu17/MeasReg/Central/{loose,tight}/fake_ptcorr_abseta
-Mu8/Inclusive/{loose,tight}/fake_ptcorr_abseta
-Mu8/ZEnriched/mll
-```
+Known limitations:
+- **`evt` is a 32-bit int:** large event numbers wrap negative. Match to NanoAOD with `(int)event`.
+- **`ev_nPV` is `PV_npvs`.** The v13 analyzer's branch of the same name held `Pileup_nPU`.
+- **`Muon_mvaTTH` and `Jet_qgl` do not exist in NanoAODv15.** `jet_puIdDisc` stays at −999 because PUPPI jets have no pileup ID.
+- **The 2024 QCD MuEnriched cross sections are provisional:** taken from the Run3Summer23 XSDB entries.

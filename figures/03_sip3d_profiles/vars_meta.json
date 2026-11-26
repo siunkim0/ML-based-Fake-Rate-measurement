@@ -1,0 +1,437 @@
+[
+ [
+  "MuPt",
+  "Muon p_{T} [GeV]",
+  "muon"
+ ],
+ [
+  "ConePt",
+  "cone-corrected p_{T}^{#mu} [GeV]",
+  "muon"
+ ],
+ [
+  "MuEta",
+  "Muon #eta",
+  "muon"
+ ],
+ [
+  "MuPhi",
+  "Muon #phi",
+  "muon"
+ ],
+ [
+  "dXY",
+  "Muon d_{xy} [cm]",
+  "muon"
+ ],
+ [
+  "dXYerr",
+  "Muon #sigma(d_{xy}) [cm]",
+  "muon"
+ ],
+ [
+  "dXYsig",
+  "Muon d_{xy}/#sigma(d_{xy})",
+  "muon"
+ ],
+ [
+  "dZ",
+  "Muon d_{z} [cm]",
+  "muon"
+ ],
+ [
+  "dZerr",
+  "Muon #sigma(d_{z}) [cm]",
+  "muon"
+ ],
+ [
+  "dZsig",
+  "Muon d_{z}/#sigma(d_{z})",
+  "muon"
+ ],
+ [
+  "IP3D",
+  "Muon IP_{3D} [cm]",
+  "muon"
+ ],
+ [
+  "IP3DErr",
+  "#sigma(IP3D) [cm]",
+  "muon"
+ ],
+ [
+  "InvIP3DErr",
+  "1/#sigma(IP3D) [cm^{-1}]",
+  "muon"
+ ],
+ [
+  "MiniIso",
+  "Muon miniPFRelIso",
+  "muon"
+ ],
+ [
+  "PfRelIso03",
+  "Muon pfRelIso03",
+  "muon"
+ ],
+ [
+  "PfRelIso03Chg",
+  "Muon pfRelIso03 (charged)",
+  "muon"
+ ],
+ [
+  "PfRelIso04",
+  "Muon pfRelIso04",
+  "muon"
+ ],
+ [
+  "TkRelIso",
+  "Muon tkRelIso",
+  "muon"
+ ],
+ [
+  "PtErr",
+  "Muon #sigma(p_{T}) [GeV]",
+  "muon"
+ ],
+ [
+  "PtErrRel",
+  "Muon #sigma(p_{T})/p_{T}",
+  "muon"
+ ],
+ [
+  "SegmentComp",
+  "Muon segment compatibility",
+  "muon"
+ ],
+ [
+  "NStations",
+  "Muon N_{stations}",
+  "muon"
+ ],
+ [
+  "NTrkLayers",
+  "Muon N_{tracker layers}",
+  "muon"
+ ],
+ [
+  "MvaLowPt",
+  "Muon mvaLowPt",
+  "muon"
+ ],
+ [
+  "SoftMva",
+  "Muon softMva",
+  "muon"
+ ],
+ [
+  "JetPtRelv2",
+  "Muon jetPtRelv2 [GeV]",
+  "muon"
+ ],
+ [
+  "JetRelIso",
+  "Muon jetRelIso",
+  "muon"
+ ],
+ [
+  "JetNDauCharged",
+  "Muon jetNDauCharged",
+  "muon"
+ ],
+ [
+  "JetPt",
+  "PF-matched jet p_{T} [GeV]",
+  "jet"
+ ],
+ [
+  "JetRawPt",
+  "PF-matched jet raw p_{T} [GeV]",
+  "jet"
+ ],
+ [
+  "JetEta",
+  "PF-matched jet #eta",
+  "jet"
+ ],
+ [
+  "JetMass",
+  "PF-matched jet mass [GeV]",
+  "jet"
+ ],
+ [
+  "JetArea",
+  "PF-matched jet area",
+  "jet"
+ ],
+ [
+  "JetDRMu",
+  "#DeltaR(#mu, PF-matched jet)",
+  "jet"
+ ],
+ [
+  "JetPtRatio",
+  "p_{T}(#mu)/p_{T}(jet)",
+  "jet"
+ ],
+ [
+  "JetPtRel",
+  "p_{T}^{rel} to (jet - #mu) axis [GeV]",
+  "jet"
+ ],
+ [
+  "JetChHEF",
+  "jet charged hadron E fraction",
+  "jet"
+ ],
+ [
+  "JetNeHEF",
+  "jet neutral hadron E fraction",
+  "jet"
+ ],
+ [
+  "JetChEmEF",
+  "jet charged EM E fraction",
+  "jet"
+ ],
+ [
+  "JetNeEmEF",
+  "jet neutral EM E fraction",
+  "jet"
+ ],
+ [
+  "JetMuEF",
+  "jet muon E fraction",
+  "jet"
+ ],
+ [
+  "JetMuonSubtr",
+  "jet muon-subtracted fraction",
+  "jet"
+ ],
+ [
+  "JetNConst",
+  "jet N_{constituents}",
+  "jet"
+ ],
+ [
+  "JetNMuons",
+  "jet N_{muons}",
+  "jet"
+ ],
+ [
+  "JetNElectrons",
+  "jet N_{electrons}",
+  "jet"
+ ],
+ [
+  "DeepJetB",
+  "DeepJet b-tag score",
+  "tagger"
+ ],
+ [
+  "DeepJetCvB",
+  "DeepJet CvB score",
+  "tagger"
+ ],
+ [
+  "DeepJetCvL",
+  "DeepJet CvL score",
+  "tagger"
+ ],
+ [
+  "DeepJetQG",
+  "DeepJet QvG score",
+  "tagger"
+ ],
+ [
+  "SVN",
+  "N_{SV} (#DeltaR < 0.4 of jet)",
+  "SV"
+ ],
+ [
+  "SVMass",
+  "SV mass [GeV]",
+  "SV"
+ ],
+ [
+  "SVMassSum",
+  "#Sigma SV mass [GeV]",
+  "SV"
+ ],
+ [
+  "SVPt",
+  "SV p_{T} [GeV]",
+  "SV"
+ ],
+ [
+  "SVPtRatio",
+  "SV p_{T} / jet p_{T}",
+  "SV"
+ ],
+ [
+  "SVDlenSig",
+  "SV d_{len} significance",
+  "SV"
+ ],
+ [
+  "SVDxySig",
+  "SV d_{xy} significance",
+  "SV"
+ ],
+ [
+  "SVPAngle",
+  "SV pointing angle",
+  "SV"
+ ],
+ [
+  "SVChi2",
+  "SV #chi^{2}",
+  "SV"
+ ],
+ [
+  "SVNTracks",
+  "SV N_{tracks}",
+  "SV"
+ ],
+ [
+  "SVDRJet",
+  "#DeltaR(SV, jet)",
+  "SV"
+ ],
+ [
+  "SVDRMu",
+  "#DeltaR(SV, #mu)",
+  "SV"
+ ],
+ [
+  "SVCharge",
+  "SV charge",
+  "SV"
+ ],
+ [
+  "SVNdof",
+  "SV N_{dof}",
+  "SV"
+ ],
+ [
+  "SVDlen",
+  "SV d_{len} [cm]",
+  "SV"
+ ],
+ [
+  "SVDxy",
+  "SV d_{xy} [cm]",
+  "SV"
+ ],
+ [
+  "SVEta",
+  "SV #eta",
+  "SV"
+ ],
+ [
+  "SVPhi",
+  "SV #phi",
+  "SV"
+ ],
+ [
+  "SVX",
+  "SV x [cm]",
+  "SV"
+ ],
+ [
+  "SVY",
+  "SV y [cm]",
+  "SV"
+ ],
+ [
+  "SVZ",
+  "SV z [cm]",
+  "SV"
+ ],
+ [
+  "MET",
+  "PUPPI MET [GeV]",
+  "event"
+ ],
+ [
+  "MT",
+  "M_{T}(#mu, MET) [GeV]",
+  "event"
+ ],
+ [
+  "DPhiMuMET",
+  "#Delta#phi(#mu, MET)",
+  "event"
+ ],
+ [
+  "HT",
+  "H_{T} [GeV]",
+  "event"
+ ],
+ [
+  "NJet25",
+  "N_{jet} (p_{T}>25)",
+  "event"
+ ],
+ [
+  "NJet30",
+  "N_{jet} (p_{T}>30)",
+  "event"
+ ],
+ [
+  "NJet40",
+  "N_{jet} (p_{T}>40)",
+  "event"
+ ],
+ [
+  "NJet60",
+  "N_{jet} (p_{T}>60)",
+  "event"
+ ],
+ [
+  "AwayJetPt",
+  "away-jet p_{T} [GeV]",
+  "event"
+ ],
+ [
+  "AwayJetDR",
+  "#DeltaR(#mu, away jet)",
+  "event"
+ ],
+ [
+  "AwayJetDPhi",
+  "#Delta#phi(#mu, away jet)",
+  "event"
+ ],
+ [
+  "NAwayJet40",
+  "N_{away jet} (p_{T}>40)",
+  "event"
+ ],
+ [
+  "NAwayJetB40",
+  "N_{away b-jet} (p_{T}>40)",
+  "event"
+ ],
+ [
+  "NPV",
+  "N_{PV}",
+  "event"
+ ],
+ [
+  "NPVsGood",
+  "N_{PV} (good)",
+  "event"
+ ],
+ [
+  "Rho",
+  "#rho [GeV]",
+  "event"
+ ],
+ [
+  "NTrueInt",
+  "N_{true} pileup interactions",
+  "event"
+ ]
+]

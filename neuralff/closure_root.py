@@ -25,12 +25,13 @@ passes over the same file:
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 
-PLOTTER_DIR = "/data6/Users/snuintern2/BDT/neuralff/"
+PLOTTER_DIR = str(Path(__file__).resolve().parent)
 
 # Observable -> (bin edges, x-axis title). Same six as the matplotlib version.
 VARS = {
@@ -41,6 +42,12 @@ VARS = {
     # in the isolation correction applied on top of it.
     "mu_pt": (np.array([10, 12, 14, 17, 20, 25, 30, 40, 50, 70, 100, 200.]),
               "p_{T}(#mu^{fake}) [GeV]"),
+    # The pT of the muon's SOURCE jet (Muon_jetIdx -> the pre-cleaning Jet
+    # collection, fake.cc), which is the pt axis of nff_jet.yaml's binned map.
+    # NaN for a jet-less muon, and np.histogram drops NaN, so this panel covers
+    # only the muons that HAVE a jet -- on both sides, so it still closes.
+    "jet_pt": (np.array([10, 12, 14, 17, 20, 25, 30, 40, 50, 70, 100, 200.]),
+               "p_{T}(jet^{#mu, fake}) [GeV]"),
     # SIGNED eta, as AN-25-154 Fig. 50/51 plot it, in the same 0.2-wide bins
     # |eta| used. The map and every arm are functions of |eta|, so the folded
     # and unfolded versions carry identical information and the estimator is
@@ -55,6 +62,68 @@ VARS = {
     "ev_awayjet_pt": (np.array([40, 50, 60, 70, 85, 100, 120, 150, 200, 300, 600.]),
                       "p_{T}(away jet) [GeV]"),
 }
+
+# Theory variations of the APPLICATION sample -> the parquet column that carries
+# w_var / w_nominal for it. `--weight-vars` selects from this; `nom` is the
+# unreweighted run and is what every figure outside plots/scale/ uses.
+#
+# The measurement side cannot be varied and does not need to be: QCD_MuEnriched
+# is pythia8 and has no LHEScaleWeight branch at all (nPSWeight == 1 as well),
+# so both the binned map and the network are frozen while the sample they are
+# applied to moves. That is exactly how a data-measured fake rate behaves.
+#
+# The index map is NanoAOD's own 9-entry ordering, verified from the branch doc
+# string in all eight eras (nominal at [4], mean exactly 1.0):
+#   [0] R.5 F.5  [1] R.5 F1  [2] R.5 F2  [3] R1 F.5  [4] R1 F1 (nominal)
+#   [5] R1  F2   [6] R2  F.5 [7] R2  F1  [8] R2 F2
+# fake.cc writes the raw vector under these names rather than calling
+# AnalyzerCore::GetScaleVariation(), which assumes the 8-entry convention and is
+# off by one for every "up" on these files.
+SCALE_VARS = {
+    "nom":   None,
+    "mufup": "w_scale5",        # renscfact 1,   facscfact 2
+    "mufdown": "w_scale3",        # renscfact 1,   facscfact 0.5
+    "murup": "w_scale7",        # renscfact 2,   facscfact 1
+    "murdown": "w_scale1",        # renscfact 0.5, facscfact 1
+    "isrup": "w_isr_up",
+    "isrdown": "w_isr_dn",
+    "fsrup": "w_fsr_up",
+    "fsrdown": "w_fsr_dn",
+}
+
+# How a variation is named on a ROOT page. TLatex, so no en-dashes and no
+# unicode multiplication sign — see the figure conventions in CLAUDE.md.
+SCALE_TITLE = {
+    "nom": "", "mufup": "#mu_{F}#times2", "mufdown": "#mu_{F}/2",
+    "murup": "#mu_{R}#times2", "murdown": "#mu_{R}/2",
+    "isrup": "ISR#times2", "isrdown": "ISR/2",
+    "fsrup": "FSR#times2", "fsrdown": "FSR/2",
+}
+
+# §4u's ttbar modelling variations, and the reason they are a SEPARATE table.
+#
+# These are dedicated retuned SAMPLES, not weights: TTTo2L2Nu_TuneCP5up et al.
+# share no events with the nominal, so there is nothing to multiply `weight` by
+# and `--weight-vars` must keep refusing them. They reach the label the same way
+# a weight variation does — the dump stamps `<era>_<var>` into `era_label`, which
+# is what lets --era-table collate the set — so only the *display* side is
+# shared, through split_label() / era_display() below.
+#
+# Two consequences that belong next to the names, because both bite the reader
+# of the numbers rather than the writer of the code:
+#   - the variations exist only for TTLL (dileptonic). There is no
+#     TTToSemiLeptonic_TuneCP5up, so §4u is not comparable to §4l's TTLJ.
+#   - the shift against nominal carries a FULL statistical error. §4l's
+#     correlated-error cancellation (same rows, delta method) does not apply.
+TUNE_TITLE = {
+    "cp5up": "CP5 up", "cp5down": "CP5 down",
+    "cr1": "CR1 (QCD-inspired)", "cr2": "CR2 (gluon move)",
+    "hdampup": "h_{damp}#times2", "hdampdown": "h_{damp}/2",
+    "mtopdown": "m_{t} = 171.5", "mtopup": "m_{t} = 173.5",
+}
+
+# Every suffix `era_label` may carry, for the display helpers only.
+LABEL_TITLE = {**SCALE_TITLE, **TUNE_TITLE}
 
 # The AN-25-154 Fig. 50 observables, for the trilepton closure (--trilepton),
 # in grid order: three columns, two rows.
@@ -77,6 +146,8 @@ VARS = {
 # mu-mu-mu row — so the AN's fixed bins are reproduced instead of approximated.
 _MASSBINS = np.arange(0., 205., 5.)          # [0, 200] in 5 GeV, as Fig. 50
 _ETABINS = np.arange(-2.4, 2.5, 0.2)         # 0.2, as Fig. 50
+_PTBINS  = np.arange(0., 305., 5.)          # [0, 300] in 5 GeV, as Fig. 50's pT
+_M3LBINS = np.arange(0., 410., 10.)         # [0, 400] in 10 GeV, trilepton mass
 VARS_TRILEP = {
     "pair_lowM_mass":  (_MASSBINS, "M(#mu^{+}#mu^{-})_{<} [GeV]"),
     "pair_highM_mass": (_MASSBINS, "M(#mu^{+}#mu^{-})_{>} [GeV]"),
@@ -84,6 +155,18 @@ VARS_TRILEP = {
     "ZCand_mass":      (_MASSBINS, "M(#mu^{+}#mu^{-}) closest to m_{Z} [GeV]"),
     "nZCand_mass":     (_MASSBINS, "M(#mu^{+}#mu^{-}) other pair [GeV]"),
     "nonprompt_eta":   (_ETABINS,  "#eta(l^{fake})"),
+    # Not in Fig. 50. Added for the DY closure, where the OS pair closest to
+    # m_Z is a real Z: its mass is the region's own sanity check and its pT is
+    # the recoil the fake muon lives beside. Both have been branches since the
+    # tree was defined (closnff.cc:385-398); the ttbar npz written before this
+    # simply do not carry them, and vars_for() drops them there.
+    # Neither takes _MASSBINS: on ttbar 2.3% of ZCand_pt and 22.1% of m3l fall
+    # above 200 GeV, and this dump refuses to draw the overflow. pT gets
+    # ClosFakeRate's own pT range (300 GeV, rebinned by 5 like the AN's), m3l a
+    # 400 GeV range in 10 GeV bins — a trilepton mass simply lives higher than
+    # a dilepton one.
+    "ZCand_pt":        (_PTBINS,   "p_{T}(#mu^{+}#mu^{-}) closest to m_{Z} [GeV]"),
+    "m3l":             (_M3LBINS,  "M(#mu#mu#mu) [GeV]"),
 }
 
 # The e-mu-mu row of Fig. 50: M(mu+ mu-), pT(l^fake), eta(l^fake). Three panels,
@@ -106,16 +189,200 @@ VARS_TRILEP_EMM = {
     "nonprompt_eta": (_ETABINS_EMM,  "#eta(l^{fake})"),
 }
 
+# The OS dimuon channel (closnff channel 2), i.e. the region bkg.cc actually
+# deploys the matrix method in. `pair_mass` / `pair_pt` are the SAME branches
+# 1E2Mu uses -- closnff fills them with M(mu1 mu2) / pT(mu1 mu2) there -- so no
+# new branch was needed. `ev_met` and `ev_njet` are in the set because they are
+# what bkg.cc cuts on (MET > 40, njet >= 2), so the closure can be read as a
+# function of the cuts that define the deployment region.
+#
+# Deliberately absent: m3l, ZCand_*, nZCand_*, pair_lowM|highM_* all need three
+# leptons. closnff leaves them as default-constructed Particles, i.e. 0.0 and
+# NOT the -999 sentinel, so a panel built on them would look like a real
+# distribution piled up at zero rather than failing.
+VARS_DIMU = {
+    "pair_mass":     (_MASSBINS,    "M(#mu#mu) [GeV]"),
+    "pair_pt":       (_PTBINS,      "p_{T}(#mu#mu) [GeV]"),
+    "nonprompt_pt":  (_MASSBINS,    "p_{T}(#mu^{fake}) [GeV]"),
+    "nonprompt_eta": (_ETABINS,     "#eta(#mu^{fake})"),
+    "ev_met":        (_PTBINS,      "PUPPI E_{T}^{miss} [GeV]"),
+    "ev_njet":       (np.arange(-0.5, 8.5), "N_{jets} (p_{T} > 20 GeV)"),
+}
+
 # Which tree slots carry which flavour, per channel, in slot order. closnff.cc
 # fills mu1..mu3 and el1 on every row and sentinels the ones the channel does
 # not use, so this table — not the row contents — is what says how many leptons
 # there are and what each one is.
-CHANNEL_CODE = {"3mu": 0, "1e2mu": 1}
+# `2mu_ss` is closnff channel 3: the SAME-SIGN dimuon region. Same two slots,
+# same cuts and same branches as `2mu` (channel 2) -- only the charge sum
+# differs, and closnff decides it once, at the channel split.
+#
+# It exists because the OS region is structurally unusable: its sideband is
+# 99.46% both-prompt (DY_CLOSURE_STATUS.md 2c), real Z->mumu with a *prompt*
+# muon failing tight isolation, so the matrix method predicted 5,053 fakes
+# against a truth of 21.5. Z->mumu is opposite-sign by construction, so
+# same-sign removes exactly that contamination and keeps the fakes.
+#
+# `2e1mu` is closnff channel 4 (2026-10-13, tag closdyee): Z->ee + ONE muon.
+# The electrons tag the Z and are NOT fake-rate slots -- the closure requires
+# both of them tight offline (--select 'el1_isTight == 1, el2_isTight == 1'),
+# so the muon is the only lepton that can fail and only the muon fake factor
+# enters. dump_trilepton refuses the channel without that select (see the guard
+# there). pair_mass / pair_pt are M(ee) / pT(ee) there, ZCand_mass the same.
+# `3mu_z` (2026-10-28, the DATA validation) reads the same channel-0 rows as
+# `3mu` but treats them like 2e1mu: the OS pair closest to the Z
+# (closnff's ZCand) is the tag, both its muons must be tight, and ONLY the
+# remaining same-sign muon (`nonprompt_slot`) is a fake-rate slot. It is built
+# per row as a virtual `np_` slot in dump_trilepton. Events whose OTHER OS
+# pairing is also inside the Z window are vetoed (which muon is the Z's is then
+# ambiguous). The Z cuts are part of the channel's definition, not a --select.
+CHANNEL_CODE = {"3mu": 0, "1e2mu": 1, "2mu": 2, "2mu_ss": 3, "2e1mu": 4,
+                "3mu_z": 0, "3mu_zraw": 0}
 CHANNEL_SLOTS = {
-    "3mu":   [("mu1_", "mu"), ("mu2_", "mu"), ("mu3_", "mu")],
-    "1e2mu": [("mu1_", "mu"), ("mu2_", "mu"), ("el1_", "el")],
+    "3mu":    [("mu1_", "mu"), ("mu2_", "mu"), ("mu3_", "mu")],
+    "1e2mu":  [("mu1_", "mu"), ("mu2_", "mu"), ("el1_", "el")],
+    "2mu":    [("mu1_", "mu"), ("mu2_", "mu")],
+    "2mu_ss": [("mu1_", "mu"), ("mu2_", "mu")],
+    "2e1mu":  [("mu1_", "mu")],
+    "3mu_z":  [("np_", "mu")],
+    "3mu_zraw": [("np_", "mu")],
 }
-CHANNEL_VARS = {"3mu": VARS_TRILEP, "1e2mu": VARS_TRILEP_EMM}
+# Z window of the tag pair and of the ambiguity veto in `3mu_z`, GeV.
+Z_WINDOW_3MU_Z = 15.0
+# The one primary dataset each channel's DATA rows may come from. A closnff data
+# job writes every channel it finds (there is no PD overlap removal), so a
+# DoubleMuon file also holds 1E2Mu rows and a SingleElectron file 3Mu rows;
+# reading a channel from two PDs double counts. Enforced on files whose rows
+# are data (isData), MC files are unaffected.
+CHANNEL_DATA_PD = {"3mu": {"DoubleMuon"}, "3mu_z": {"DoubleMuon"}, "3mu_zraw": {"DoubleMuon"},
+                   "1e2mu": {"MuonEG"}, "2mu": {"SingleMuon"},
+                   "2mu_ss": {"SingleMuon"}, "2e1mu": {"SingleElectron", "EGamma"}}
+VARS_EEM = {
+    "pair_mass":     (_MASSBINS,    "M(e^{+}e^{-}) [GeV]"),
+    "pair_pt":       (_PTBINS,      "p_{T}(e^{+}e^{-}) [GeV]"),
+    "nonprompt_pt":  (_MASSBINS,    "p_{T}(#mu^{fake}) [GeV]"),
+    "nonprompt_eta": (_ETABINS,     "#eta(#mu^{fake})"),
+    "ev_met":        (_PTBINS,      "PUPPI E_{T}^{miss} [GeV]"),
+    "ev_njet":       (np.arange(-0.5, 8.5), "N_{jets} (p_{T} > 20 GeV)"),
+    "m3l":           (_M3LBINS,     "M(ee#mu) [GeV]"),
+}
+VARS_ZMM = {
+    "ZCand_mass":    (_MASSBINS,    "M(#mu^{+}#mu^{-})_{Z} [GeV]"),
+    "ZCand_pt":      (_PTBINS,      "p_{T}(#mu^{+}#mu^{-})_{Z} [GeV]"),
+    "nonprompt_pt":  (_MASSBINS,    "p_{T}(#mu^{fake}) [GeV]"),
+    "nonprompt_eta": (_ETABINS,     "#eta(#mu^{fake})"),
+    "ev_met":        (_PTBINS,      "PUPPI E_{T}^{miss} [GeV]"),
+    "ev_njet":       (np.arange(-0.5, 8.5), "N_{jets} (p_{T} > 20 GeV)"),
+    "m3l":           (_M3LBINS,     "M(3#mu) [GeV]"),
+}
+CHANNEL_VARS = {"3mu": VARS_TRILEP, "1e2mu": VARS_TRILEP_EMM,
+                "2mu": VARS_DIMU, "2mu_ss": VARS_DIMU, "2e1mu": VARS_EEM,
+                "3mu_z": VARS_ZMM, "3mu_zraw": VARS_ZMM}
+
+
+MU_MASS = 0.10566
+
+
+def _raw_zpair_3mu(ch: dict) -> dict:
+    """`3mu_zraw` (2026-10-30): redo closnff's Z pairing with RAW muon 4-vectors.
+
+    closnff pairs the cone-pT-SCALED muons (the AN's ClosFakeRate convention,
+    closnff.cc:429-484), so a failing third muon enters the pairing and the
+    nZCand mass with its cone-corrected momentum. Here the same choice is made
+    from mu{i}_pt/eta/phi (raw) and mu{i}_charge: the two OS pairs are (ss_a, os)
+    and (ss_b, os), ZCand is the one closer to 91.2, the fake candidate is the
+    other same-sign muon. Returns the replacement branches plus `raw_ok`
+    (|sum q| = 1 and both raw OS masses > 12, the analyzer's M > 12 redone raw).
+    """
+    pt = np.stack([np.asarray(ch[f"mu{i}_pt"], dtype=np.float64) for i in (1, 2, 3)])
+    eta = np.stack([np.asarray(ch[f"mu{i}_eta"], dtype=np.float64) for i in (1, 2, 3)])
+    phi = np.stack([np.asarray(ch[f"mu{i}_phi"], dtype=np.float64) for i in (1, 2, 3)])
+    q = np.stack([np.asarray(ch[f"mu{i}_charge"]).astype(np.float64) for i in (1, 2, 3)])
+    px, py, pz = pt * np.cos(phi), pt * np.sin(phi), pt * np.sinh(eta)
+    e = np.sqrt(px ** 2 + py ** 2 + pz ** 2 + MU_MASS ** 2)
+    qs = q.sum(axis=0)
+    raw_ok = np.abs(qs) == 1
+    sgn = np.sign(qs)
+    # the OS muon is the one whose charge differs from the sum's sign
+    is_os = (q != sgn[None, :])
+    os_i = np.argmax(is_os, axis=0)
+    ss = np.array([[1, 2], [0, 2], [0, 1]])[os_i]           # the two same-sign slots
+    n = pt.shape[1]; r = np.arange(n)
+    def pair(a, b):
+        E, X, Y, Z = (e[a, r] + e[b, r], px[a, r] + px[b, r], py[a, r] + py[b, r], pz[a, r] + pz[b, r])
+        return np.sqrt(np.maximum(E ** 2 - X ** 2 - Y ** 2 - Z ** 2, 0.)), np.hypot(X, Y)
+    mA, ptA = pair(ss[:, 0], os_i); mB, ptB = pair(ss[:, 1], os_i)
+    a_is_z = np.abs(mA - 91.2) < np.abs(mB - 91.2)
+    raw_ok &= (mA > 12) & (mB > 12)
+    np_i = np.where(a_is_z, ss[:, 1], ss[:, 0])
+    return {"nonprompt_slot": np_i + 1,
+            "ZCand_mass": np.where(a_is_z, mA, mB), "ZCand_pt": np.where(a_is_z, ptA, ptB),
+            "nZCand_mass": np.where(a_is_z, mB, mA), "nZCand_pt": np.where(a_is_z, ptB, ptA),
+            "raw_ok": raw_ok}
+
+
+def _np_slot_3mu_z(ch: dict, raw: bool = False, zwin: float = Z_WINDOW_3MU_Z,
+                   min_dr: float = 0.) -> tuple[dict, np.ndarray]:
+    """`3mu_z`: add the virtual `np_` slot and redefine region / n_fail.
+
+    raw=True (`3mu_zraw`) first replaces nonprompt_slot / ZCand_* / nZCand_* with
+    the raw-4-vector pairing of _raw_zpair_3mu; nonprompt_pt/eta/phi follow the
+    new fake candidate (nonprompt_pt stays its cone pT, as closnff defines it).
+    zwin (`--z-window`, default 15 GeV) is the half-width of BOTH the Z-tag window
+    and the ambiguity veto.
+
+    np_<x> = mu{nonprompt_slot}_<x> per row, for every per-muon branch. The
+    returned mask is the channel's own definition: a valid nonprompt slot, both
+    Z muons tight, |M(Z) - 91.2| < 15 and the other OS pair NOT in that window.
+    region / n_fail then describe the np_ muon alone (SR = it is tight), which
+    is what the matrix method with one FR slot needs. nZCand_mass is built by
+    closnff from the cone-pT-scaled 4-vector of the np_ muon (closnff.cc:445),
+    the same convention as the FR's own conePt axis.
+    """
+    raw_ok = None
+    if raw:
+        rp = _raw_zpair_3mu(ch)
+        raw_ok = rp.pop("raw_ok")
+        ch = {**ch, **rp}
+    idx = np.asarray(ch["nonprompt_slot"]).astype(int) - 1
+    valid = (idx >= 0) & (idx <= 2)
+    if raw_ok is not None:
+        valid &= raw_ok
+    ii = np.where(valid, idx, 0)
+    out = dict(ch)
+    for k in ch:
+        if k.startswith("mu1_"):
+            b = k[4:]
+            if all(f"mu{i}_{b}" in ch for i in (2, 3)):
+                out["np_" + b] = np.choose(
+                    ii, [np.asarray(ch[f"mu{i}_{b}"]) for i in (1, 2, 3)])
+    t = np.stack([np.asarray(ch[f"mu{i}_isTight"]).astype(bool) for i in (1, 2, 3)])
+    np_t = out["np_isTight"].astype(bool)
+    z_tight = (t.sum(axis=0) - np_t.astype(int)) == 2
+    zm = np.asarray(ch["ZCand_mass"]).astype(np.float64)
+    nzm = np.asarray(ch["nZCand_mass"]).astype(np.float64)
+    in_z = np.abs(zm - 91.2) < zwin
+    ambiguous = np.abs(nzm - 91.2) < zwin
+    out["region"] = np.where(np_t, 0, 1)
+    out["n_fail"] = (~np_t).astype(int)
+    if raw:
+        out["nonprompt_pt"] = out["np_conept"]
+        out["nonprompt_eta"] = out["np_eta"]
+        out["nonprompt_phi"] = out["np_phi"]
+    mask = valid & z_tight & in_z & ~ambiguous
+    if min_dr > 0:
+        # --np-min-dr: the FR muon must sit dR > min_dr from BOTH other muons. Not in
+        # closnff (no lepton-lepton dR anywhere) nor in the FR measurement (1 loose mu);
+        # an offline cleanliness cut, 0.7-0.8% of the DY3Lzr10 events at 0.4.
+        eta = np.stack([np.asarray(ch[f"mu{i}_eta"], dtype=np.float64) for i in (1, 2, 3)])
+        phi = np.stack([np.asarray(ch[f"mu{i}_phi"], dtype=np.float64) for i in (1, 2, 3)])
+        r = np.arange(eta.shape[1])
+        far = np.ones(eta.shape[1], dtype=bool)
+        for k in range(3):
+            dphi = np.angle(np.exp(1j * (phi[k] - phi[ii, r])))
+            far &= (ii == k) | (np.hypot(eta[k] - eta[ii, r], dphi) > min_dr)
+        mask &= far
+    return out, mask
 
 # Integrated luminosity per era, in fb^-1, read off the framework's own
 # data/Run3_v13_Run2_v9/<era>/Trigger/HLT_Path.json "Full" entry (which is in
@@ -124,6 +391,8 @@ CHANNEL_VARS = {"3mu": VARS_TRILEP, "1e2mu": VARS_TRILEP_EMM}
 LUMI_FB = {"2016preVFP": 19.52, "2016postVFP": 16.81, "2017": 41.48,
            "2018": 59.83, "2022": 7.91, "2022EE": 26.67, "2023": 17.79,
            "2023BPix": 9.45,
+           # 2024 (NanoAODv15, v15 analyzer): v15 data/Run3_v15_Run2_v15/2024/Trigger/HLT_Path.json "Full"
+           "2024": 108.95,
            # Whole-run sums, for the aggregate dumps. Without these an
            # aggregate falls back to the hardcoded "STACK/Run2 138 fb^-1",
            # which would silently mislabel a Run 3 sum.
@@ -134,13 +403,43 @@ LUMI_FB = {"2016preVFP": 19.52, "2016postVFP": 16.81, "2017": 41.48,
            # The trilepton aggregate is labelled Run2ALL, matching
            # plots/closure_root/; same luminosity as Run2.
            "Run2ALL": 138.0}
-RUN3_ERAS = ("2022", "2022EE", "2023", "2023BPix", "Run3")
+RUN3_ERAS = ("2022", "2022EE", "2023", "2023BPix", "Run3", "2024")
 # Canonical ordering for the per-era table; anything unknown sorts after.
 ERA_ORDER = ("2016preVFP", "2016postVFP", "2017", "2018") + RUN3_ERAS
 
 
+def split_label(lab: str) -> tuple[str, str | None]:
+    """`era_label` -> (era, variation or None).
+
+    §4l stamps the theory variation into the label ("Run2_muRup") so that
+    --era-table collates a set of variations with no new code. Everything that
+    resolves a luminosity or a centre-of-mass energy has to look past that
+    suffix, or a Run 3 variation silently draws itself at 13 TeV.
+
+    §4u's ttbar modelling variations ("Run2_cp5up") ride the same suffix even
+    though they are separate samples rather than weights, so both tables are
+    consulted here. Longest suffix first: `cp5down` and `hdampdown` would
+    otherwise never be reached if a shorter key happened to match.
+    """
+    for v in sorted(LABEL_TITLE, key=len, reverse=True):
+        if v != "nom" and lab.endswith(f"_{v}"):
+            return lab[: -len(v) - 1], v
+        if v == "nom" and lab.endswith("_nom"):
+            return lab[:-4], "nom"
+    return lab, None
+
+
+def era_display(lab: str | None) -> str | None:
+    """The era label as it should appear on a page: "Run2_muRup" -> "Run2 #mu_{R}#times2"."""
+    if not lab:
+        return lab
+    era, wvar = split_label(lab)
+    return era if wvar in (None, "nom") else f"{era} {LABEL_TITLE[wvar]}"
+
+
 def lumi_info(era: str) -> str:
     """The `lumiInfo` string ComparisonCanvas prints top-right, for one era."""
+    era, _ = split_label(era)
     ecm = "13.6TeV" if era in RUN3_ERAS else "13TeV"
     return "L_{int} = %.1f fb^{-1} (%s)" % (LUMI_FB[era], ecm)
 
@@ -161,37 +460,13 @@ def ratio_with_err(num, num_err, den, den_err):
     return r, abs(r) * float(np.hypot(num_err / num, den_err / den))
 
 
-FLAT_LABEL = "QCD binned map"
-# Human-readable name per neural arm. Anything not listed falls back to the arm
-# name itself, so a new feature set needs no edit here to be drawable.
-ARM_LABEL = {
-    "paper5": "neural (conePt, |#eta|, MET, M_{T}, N_{jet})",
-    "paper5_rawpt": "neural (raw p_{T} arm)",
-    "sv0": "neural (conePt, |#eta|)",
-    "sv1": "neural + sv_masssum",
-    "sv2": "neural + sv_masssum, dR, pangle",
-    "sv3": "neural + sv_masssum, N_{const}",
-    "sv4": "neural + SV block, N_{const}",
-    # No sv_* feature at all despite the name: sv5 closes the 2x2 that
-    # sv0/sv1/sv3 left open.
-    "sv5": "neural + N_{const}",
-    "sv6": "neural + sv_masssum, N_{const}, dR",
-    "sv7": "neural + sv_masssum, dR",
-    "sv8": "neural + sv_masssum, N_{const} (no |#eta|)",
-    "sv9": "neural + the flavour BDT's 32",
-    "sv10": "neural + sv_masssum, N_{const}, #DeltaR(#mu,jet), p_{T}^{SV}/p_{T}^{jet}",
-}
-ARM_LABEL.update({f"{a}j": ARM_LABEL[a] + " + N_{jet}" for a in
-                  ("sv0", "sv1", "sv2", "sv3", "sv4", "sv5", "sv6", "sv7",
-                   "sv8", "sv9", "sv10")})
-# Run 3 only — Run 2 NanoAODv9 carries neither multiplicity branch.
-ARM_LABEL["sv3m"] = ARM_LABEL["sv3"] + ", N_{ch}, N_{ne}"
-# Electron arms. In 1E2Mu the muon slots and the electron slot are evaluated
-# with different models, so an estimator name here means "the muon arm A paired
-# with its electron twin" — the legend says the muon arm because that is the
-# one the muon study named.
-ARM_LABEL.update({"esv0": ARM_LABEL["sv0"], "epaper5": ARM_LABEL["paper5"],
-                  "esv3": ARM_LABEL["sv3"]})
+# NOTE: FLAT_LABEL / ARM_LABEL / est_label used to live here and produced the
+# legend "QCD binned map   [0.834]" / "neural + sv_masssum, N_{const} [0.901]" /
+# "stat (Expected)".  The user asked for plain `binned` / `neural` / `stat` with
+# no ratio in brackets; summary() emits those literals directly and NOTHING else
+# reads these names.  They were deleted rather than left dead so the old legend
+# cannot come back by someone re-wiring them.  Do not reintroduce.
+# (deck_figs.py has its OWN unrelated ARM_LABEL -- that one is still in use.)
 
 
 def ests_in(d, args) -> list[str]:
@@ -227,11 +502,12 @@ def vars_for(d) -> dict:
         return {k: v for k, v in VARS.items() if f"{k}__edges" in d.files}
     # Older trilepton npz files predate the channel key and are all 3Mu.
     chan = str(d["channel"][0]) if "channel" in d.files else "3mu"
-    return CHANNEL_VARS[chan]
-
-
-def est_label(est: str) -> str:
-    return FLAT_LABEL if est == "flat" else ARM_LABEL.get(est, f"neural ({est})")
+    # Filtered for the same reason as the per-muon branch above: CHANNEL_VARS
+    # grows (ZCand_pt and m3l were added for the DY closure), and an npz written
+    # before an entry existed must simply not draw that panel rather than raise
+    # inside the histogram loop.
+    return {k: v for k, v in CHANNEL_VARS[chan].items()
+            if f"{k}__edges" in d.files}
 
 
 def estimators(args) -> list[str]:
@@ -245,12 +521,110 @@ def estimators(args) -> list[str]:
     return ["flat"] + arms
 
 
+# ---- the per-flavour closure split ----------------------------------------
+#
+# Codes are fake.cc's (0=b 1=c 2=uds 3=g 4=pileup) plus two that are REAL
+# classes rather than sentinels:
+#   -1  jet-less   the fake has no matched source jet. Carries the Run 3
+#                  pathology (map 8.34 in ttbar R3) and must never be dropped.
+#   -9  unlabelled trilepton only: 0 or >1 non-prompt leptons, so "the fake's
+#                  flavour" is not defined. Kept ONLY so the per-category sums
+#                  can be checked against the inclusive total; it is not a
+#                  physics category and the figure omits it.
+# Order is load-bearing: it is the order the split figure plots.
+BYFLAV_CATS = [(0, "b"), (1, "c"), (2, "uds"), (3, "g"), (4, "pileup"),
+               (-1, "jetless"), (-9, "unlabelled")]
+
+
+def by_flavour_sums(out: dict, flav, w, tight, fail, F, ests, log) -> None:
+    """Per-category truth and expected sums, in the caller's existing pass.
+
+    This exists so the per-flavour figure costs 1 dump per cell instead of 7.
+    The numbers used to come from re-running the whole dump once per category
+    with `--select 'fake_flavor == N'`; at 7 categories x 4 regions x 10 labels
+    that is 280 passes over the same trees, and the figure could then disagree
+    with the closure it sat beside because they came from different files.
+
+    Every category is written even when empty, so the npz schema does not
+    depend on which flavours a particular era happened to contain.
+
+    The sums are ASSERTED against the inclusive totals the caller already
+    wrote. That check is the whole safety argument for computing them here: if
+    the categories do not partition the rows, the figure is wrong in a way no
+    amount of looking at it would reveal.
+    """
+    flav = np.asarray(flav)
+    names = [n for _c, n in BYFLAV_CATS]
+    out["flavsplit__cats"] = np.array(names)
+    for code, name in BYFLAV_CATS:
+        m = flav == code
+        mt, mf = m & tight, m & fail
+        out[f"flavsplit__{name}__truth"] = np.array([w[mt].sum()])
+        out[f"flavsplit__{name}__truth_err"] = np.array(
+            [np.sqrt((w[mt] ** 2).sum())])
+        for est in ests:
+            we = w[mf] * F[est][mf]
+            out[f"flavsplit__{name}__exp_{est}"] = np.array([we.sum()])
+            out[f"flavsplit__{name}__exp_{est}_err"] = np.array(
+                [np.sqrt((we ** 2).sum())])
+
+    # Partition check. rtol, not equality: these are different summation
+    # ORDERS over the same float64 values, so the last bits legitimately differ.
+    def _close(a, b):
+        return abs(a - b) <= 1e-9 * max(abs(a), abs(b), 1.0)
+
+    tot = sum(out[f"flavsplit__{n}__truth"][0] for n in names)
+    if not _close(tot, out["truth_total"][0]):
+        raise SystemExit(
+            f"--by-flavour: category truth sums to {tot!r} but truth_total is "
+            f"{out['truth_total'][0]!r}. The categories do not partition the "
+            f"rows — an unexpected flavour code is present.")
+    for est in ests:
+        te = sum(out[f"flavsplit__{n}__exp_{est}"][0] for n in names)
+        if not _close(te, out[f"total_{est}"][0]):
+            raise SystemExit(
+                f"--by-flavour: category exp_{est} sums to {te!r} but "
+                f"total_{est} is {out[f'total_{est}'][0]!r}.")
+
+    unseen = sorted(set(np.unique(flav).tolist()) - {c for c, _n in BYFLAV_CATS})
+    if unseen:
+        raise SystemExit(f"--by-flavour: flavour codes {unseen} are not in "
+                         f"BYFLAV_CATS; the partition check passed only by "
+                         f"accident. Add them or fix the input.")
+    log.info("by-flavour: %s", "  ".join(
+        f"{n} {out[f'flavsplit__{n}__truth'][0]:.4g}" for n in names
+        if out[f"flavsplit__{n}__truth"][0] != 0))
+
+
+def weight_vars(args) -> list[str]:
+    """The theory variations to dump, defaulting to the nominal weight alone.
+
+    Without `--weight-vars` this is `["nom"]` and `dump()` behaves exactly as it
+    did before the flag existed, writing one npz to `--npz` unchanged. With it,
+    `--npz` must carry a `{var}` placeholder — otherwise every variation would
+    write over the same file and only the last would survive, silently.
+    """
+    if not getattr(args, "weight_vars", None):
+        return ["nom"]
+    wvars = [v for v in args.weight_vars.split(",") if v]
+    unknown = [v for v in wvars if v not in SCALE_VARS]
+    if unknown:
+        raise SystemExit(f"--weight-vars: unknown {unknown}; known are "
+                         f"{sorted(SCALE_VARS)}")
+    if len(wvars) > 1 and "{var}" not in str(args.npz):
+        raise SystemExit("--weight-vars with more than one variation needs "
+                         "'{var}' in --npz, e.g. "
+                         "--npz 'neuralff/plots/scale/Run2_{var}.npz'")
+    return wvars
+
+
 def dump(args) -> None:
     """Pass 1: compute Observed/Expected per bin and save to npz."""
     from src.utils import get_logger, load_yaml
     from . import data as D
     from .fakefactor import FakeFactor
     from .transfer import flat_fake_rate, EXTRA_COLUMNS
+    from fakeflavor.closure import FR_CLAMP_HI, FR_CLAMP_LO
 
     log = get_logger("neuralff.closure_root")
     cfg = load_yaml(args.config)
@@ -276,6 +650,27 @@ def dump(args) -> None:
     # inputs — otherwise adding a variable to VARS raises a KeyError deep in
     # the histogram loop instead of at load time.
     extra = list(EXTRA_COLUMNS) + list(VARS)
+    # `flavor` is not a model input and not an observable, so it only gets
+    # loaded when the split is actually asked for.
+    if getattr(args, "by_flavour", False):
+        extra.append(getattr(args, "flavour_col", "flavor") or "flavor")
+    # Theory variations of the application sample. Their columns ride in through
+    # the same `extra` list; the reweighting itself happens at fill time, below.
+    wvars = weight_vars(args)
+    wcols = [SCALE_VARS[v] for v in wvars if SCALE_VARS[v]]
+    if wcols:
+        # Fail here, by name, rather than inside ak.from_parquet: the `nff` and
+        # `nffb` parquets predate these branches and the message that comes out
+        # of awkward does not say which tag is needed.
+        import pyarrow.parquet as pq
+        have = set(pq.ParquetFile(Path(args.ntuples)).schema_arrow.names)
+        missing = sorted(set(wcols) - have)
+        if missing:
+            raise SystemExit(
+                f"{args.ntuples} has no {missing}. The theory-variation "
+                f"columns only exist in the `nffs` tag — skim "
+                f"samples_nffs.yaml / samples_nffs3.yaml first.")
+    extra += wcols
     ffs = {}
     for arm in arms:
         ffs[arm] = FakeFactor(Path(args.models) / f"nff_{args.source}_{arm}.pt")
@@ -285,6 +680,49 @@ def dump(args) -> None:
     # of them rides in via `extra`, so the loaded dict serves every model.
     base_set = ffs[arms[0]].feature_set if arms else args.arm
     cols = D.load(Path(args.ntuples), cfg, base_set, extra=sorted(set(extra)))
+
+    # --split restricts to one fold of the TRAINING split, for the self-closure
+    # (source == application sample). It has to be applied here: the indices
+    # address the array data.load() returns under this config, which is exactly
+    # what train.py split, and the --era cut below would renumber the rows.
+    #
+    # Two guards, because a silent misalignment here would look like a physics
+    # result. The folds must agree across arms (they are one split, drawn once
+    # per source, not per arm), and the loaded row count must equal their total
+    # — if the config's `select:` block has moved since training, or --ntuples
+    # points at a different sample, that sum no longer matches and the indices
+    # mean nothing.
+    if getattr(args, "split", "all") != "all":
+        if not arms:
+            raise SystemExit("--split needs at least one arm: the fold is read "
+                             "from a model checkpoint, and `flat` has none.")
+        folds = {a: ffs[a].splits for a in arms}
+        ref_arm = arms[0]
+        ref = folds[ref_arm]
+        for a in arms[1:]:
+            for k in ("train", "val", "test"):
+                if not np.array_equal(np.asarray(folds[a][k]),
+                                      np.asarray(ref[k])):
+                    raise SystemExit(
+                        f"--split: arm {a} has a different {k} fold from "
+                        f"{ref_arm}. These arms were not trained against one "
+                        f"split, so no fold is common to them.")
+        n_split = sum(len(np.asarray(ref[k])) for k in ("train", "val", "test"))
+        n_have = len(np.asarray(cols["weight"]))
+        if n_split != n_have:
+            raise SystemExit(
+                f"--split: {args.ntuples} gives {n_have} rows under this "
+                f"config but the split covers {n_split}. The indices address "
+                f"the training array, so they are meaningless here — check "
+                f"that --ntuples is the sample the arms were TRAINED on and "
+                f"that the config's `select:` block is unchanged.")
+        idx = np.asarray(ref[args.split])
+        keep = np.zeros(n_have, dtype=bool)
+        keep[idx] = True
+        cols = {k: (v[keep] if hasattr(v, "__len__") and len(v) == n_have else v)
+                for k, v in cols.items()}
+        log.info("split %s: %d of %d rows (%.1f%%)", args.split,
+                 int(keep.sum()), n_have, 100.0 * keep.mean())
 
     # --era restricts to one era. The per-muon closure has no selection beyond
     # the fake-rate measurement region itself, so this is a straight row cut on
@@ -299,52 +737,182 @@ def dump(args) -> None:
                     for k, v in cols.items()}
             log.info("era %s: %d of %d rows", args.era, int(keep.sum()), len(keep))
 
-    w = np.asarray(cols["weight"], dtype=np.float64)
+    w_nom = np.asarray(cols["weight"], dtype=np.float64)
     tight = np.asarray(cols["isTight"]).astype(bool)
     fail = ~tight
 
-    f_flat = flat_fake_rate(cols, cfg, args.source_sample)
-    F = {"flat": f_flat / (1.0 - f_flat)}
+    # bkg.cc's clamp, applied to the map AND to every arm, exactly as
+    # `dump_trilepton` already does (see the block near `fmat` below).
+    #
+    # This path went unclamped for a long time without anyone noticing, because
+    # every arm the study had built was blunt enough never to reach the ceiling:
+    # the binned map's f peaks near 0.54 and `sv3` clamps 0 rows. The moment a
+    # sharper arm arrived it mattered enormously — F = f/(1-f) has a pole, and
+    # `sv3c` read 20.10 unclamped against 0.908 clamped, `sv3mc` 588.7 against
+    # 1.024. The clamp is not tuning: measured, the answer is flat from a
+    # ceiling of 0.90 to 0.999 and only "no ceiling at all" diverges, so what it
+    # removes is a numerical tail rather than a choice.
+    #
+    # The clipped COUNT is logged and stored, because an arm that needs the
+    # clamp is an arm whose estimate rests on the clamp, and that has to be
+    # visible beside its closure rather than hidden by it.
+    # `compare.official_json: null` means no published map exists for this
+    # working point (nff_wp.yaml's matched loose WP, nff_pog.yaml's POG tight),
+    # so the `flat` reference has to be MEASURED from the source sample under
+    # the same config — era by era, exactly as the published map was measured
+    # for the analysis. transfer.py and deck_figs.py already took
+    # --source-ntuples for this; dump() was the one consumer that did not, and
+    # it used to die inside flat_fake_rate with a message naming a flag that
+    # did not exist here.
+    #
+    # Loaded WITHOUT the --era cut above: measured_maps() keys the tables by
+    # era and flat_fake_rate() then looks each row up in its own era's map, so
+    # restricting the source to one era would leave the other maps empty.
+    src = None
+    if cfg["compare"].get("official_json") is None:
+        if not args.source_ntuples:
+            raise SystemExit(
+                f"{args.config} has compare.official_json: null, so the binned "
+                f"map must be measured from the source sample — pass "
+                f"--source-ntuples (the QCD parquet --source was trained on).")
+        src = D.load(Path(args.source_ntuples), cfg, base_set)
+        log.info("Measuring the flat map from %s (%d rows)",
+                 args.source_ntuples, len(src["isTight"]))
+
+    f_est = {"flat": flat_fake_rate(cols, cfg, args.source_sample, src=src)}
     for arm in arms:
-        F[arm] = np.exp(ffs[arm].logit({k: v for k, v in cols.items()})
-                        .astype(np.float64))
+        f_est[arm] = ffs[arm].fake_rate({k: v for k, v in cols.items()})
+    F, n_clipped = {}, {}
+    for est, f_raw in f_est.items():
+        f_raw = np.asarray(f_raw, dtype=np.float64)
+        # Rows the binned map has NO cell for (nff_jet.yaml: jet_pt is NaN for
+        # a muon with no source jet, `binning.missing_axis: zero`). The map
+        # predicts nothing there, so F stays exactly 0 -- the clamp would lift
+        # it to 0.001 and count every such row as "leaning on the clamp".
+        nopred = np.zeros(len(f_raw), dtype=bool)
+        if est == "flat" and cfg["binning"].get("missing_axis") == "zero":
+            nopred = ~np.isfinite(np.asarray(cols[D.axis_cols(cfg)[0]],
+                                             dtype=np.float64))
+        n_clipped[est] = int((((f_raw < FR_CLAMP_LO) | (f_raw > FR_CLAMP_HI))
+                              & ~nopred).sum())
+        fc = np.clip(f_raw, FR_CLAMP_LO, FR_CLAMP_HI)
+        F[est] = np.where(nopred, 0.0, fc / (1.0 - fc))
+        if nopred.any():
+            log.info("%s: %d of %d rows have no map cell -> F = 0", est,
+                     int(nopred.sum()), len(f_raw))
+        if n_clipped[est]:
+            log.warning("%s: %d of %d rows clipped into [%.3f, %.3f] — this "
+                        "estimate leans on the clamp", est, n_clipped[est],
+                        len(f_raw), FR_CLAMP_LO, FR_CLAMP_HI)
 
-    out = {}
-    for var, (edges, _) in VARS.items():
-        x = np.clip(np.asarray(cols[var], dtype=np.float64), edges[0],
-                    edges[-1] - 1e-9)
-        out[f"{var}__edges"] = edges
-        # Observed: the truth, identical for both estimators.
-        out[f"{var}__obs"] = np.histogram(x[tight], bins=edges,
-                                          weights=w[tight])[0]
-        out[f"{var}__obs_err"] = np.sqrt(
-            np.histogram(x[tight], bins=edges, weights=w[tight] ** 2)[0])
+    # One load, one set of fake factors, N npz. The estimators do not depend on
+    # the event weight — `FakeFactor` never sees it and `flat_fake_rate` is a
+    # lookup on (conePt, |eta|) — so a theory variation only rescales the fill
+    # weight. Re-invoking the module per variation would re-read the parquet and
+    # re-run the network for nothing.
+    for wvar in wvars:
+        wcol = SCALE_VARS[wvar]
+        if wcol is None:
+            w = w_nom
+        else:
+            s = np.asarray(cols[wcol], dtype=np.float64)
+            log.info("%s: weight x %s  mean %.4f  range [%.3f, %.3f]",
+                     wvar, wcol, s.mean(), s.min(), s.max())
+            if np.all(s == 1.0):
+                log.warning("%s is identically 1 — the sample carries no such "
+                            "variation (pythia8 LO?), or the branch never "
+                            "got filled", wcol)
+            w = w_nom * s
+
+        out = {}
+        for var, (edges, _) in VARS.items():
+            x = np.clip(np.asarray(cols[var], dtype=np.float64), edges[0],
+                        edges[-1] - 1e-9)
+            out[f"{var}__edges"] = edges
+            # Observed: the truth, identical for both estimators.
+            out[f"{var}__obs"] = np.histogram(x[tight], bins=edges,
+                                              weights=w[tight])[0]
+            out[f"{var}__obs_err"] = np.sqrt(
+                np.histogram(x[tight], bins=edges, weights=w[tight] ** 2)[0])
+            for est in ests:
+                ww = w[fail] * F[est][fail]
+                out[f"{var}__exp_{est}"] = np.histogram(x[fail], bins=edges,
+                                                        weights=ww)[0]
+                out[f"{var}__exp_{est}_err"] = np.sqrt(
+                    np.histogram(x[fail], bins=edges, weights=ww ** 2)[0])
+
+        # Totals, so the drawing pass can assert the histograms integrate to the
+        # transfer table rather than trusting that they do.
+        out["truth_total"] = np.array([w[tight].sum()])
+        out["truth_total_err"] = np.array([np.sqrt((w[tight] ** 2).sum())])
+        # Raw ROW counts, which are the caveat the bar chart carries in its
+        # subtitle. `dump_trilepton` already writes its own `n_events`; without
+        # these the bar chart had to re-read the parquet to say how many muons
+        # a number rested on, which is a second source of truth for a figure
+        # whose whole point is that it agrees with the npz beside it.
+        out["n_rows"] = np.array([len(w)])
+        out["n_tight"] = np.array([int(tight.sum())])
         for est in ests:
-            ww = w[fail] * F[est][fail]
-            out[f"{var}__exp_{est}"] = np.histogram(x[fail], bins=edges,
-                                                    weights=ww)[0]
-            out[f"{var}__exp_{est}_err"] = np.sqrt(
-                np.histogram(x[fail], bins=edges, weights=ww ** 2)[0])
+            out[f"n_clipped_{est}"] = np.array([n_clipped[est]])
+        for est in ests:
+            we = w[fail] * F[est][fail]
+            out[f"total_{est}"] = np.array([we.sum()])
+            out[f"total_{est}_err"] = np.array([np.sqrt((we ** 2).sum())])
+        if getattr(args, "by_flavour", False):
+            # Per-muon: `flavor` IS the fake's own flavour, one lepton per row,
+            # so no -9 category can arise here (the trilepton dump is where a
+            # multi-fake event has to be labelled).
+            by_flavour_sums(out, np.asarray(cols[getattr(args, "flavour_col", "flavor") or "flavor"],
+                                            dtype=int),
+                            w, tight, fail, F, ests, log)
+        # The SHIFT from nominal, with the error it actually has.
+        #
+        # A variation reweights the same rows, so R_var and R_nom are strongly
+        # correlated and the marginal errors above overstate the error on their
+        # difference by a large factor -- on the 2022 test, by ~5x. Quoting the
+        # shift against the marginal error would call a real effect a
+        # fluctuation. This is the delta method on the four sums, using the
+        # per-row covariance of weighted sums (Cov(sum a_i, sum b_i) = sum
+        # a_i b_i); tight and fail are disjoint, so the two blocks are
+        # independent and add. Exact to first order, and unlike a bootstrap it
+        # costs nothing.
+        if wcol is not None:
+            wt, wf = w_nom[tight], w_nom[fail]
+            s_t, s_f = s[tight], s[fail]
+            O0, Ov = wt.sum(), (wt * s_t).sum()
+            vO0, vOv, cO = (wt ** 2).sum(), ((wt * s_t) ** 2).sum(), \
+                (wt ** 2 * s_t).sum()
+            for est in ests:
+                a = wf * F[est][fail]
+                E0, Ev = a.sum(), (a * s_f).sum()
+                vE0, vEv, cE = (a ** 2).sum(), ((a * s_f) ** 2).sum(), \
+                    (a ** 2 * s_f).sum()
+                gE0, gEv = -1.0 / O0, 1.0 / Ov
+                gO0, gOv = E0 / O0 ** 2, -Ev / Ov ** 2
+                var = (gO0 ** 2 * vO0 + gOv ** 2 * vOv + 2 * gO0 * gOv * cO
+                       + gE0 ** 2 * vE0 + gEv ** 2 * vEv + 2 * gE0 * gEv * cE)
+                out[f"shift_{est}"] = np.array([Ev / Ov - E0 / O0])
+                out[f"shift_{est}_err"] = np.array([np.sqrt(max(var, 0.0))])
+        # The variation rides in the label, which is what makes --era-table
+        # collate a set of variations into one table with no new code.
+        lab = args.label or args.era
+        if getattr(args, "weight_vars", None):
+            lab = f"{lab or 'ALL'}_{wvar}"
+        if lab:
+            out["era_label"] = np.array([lab])
+        # Which estimators this file carries, so --draw / --summary / --pair do
+        # not have to be given the same --arms list again and cannot disagree
+        # with it.
+        out["estimators"] = np.array(ests)
+        # Where the fake rate was measured, for the --bars caption (`data` =
+        # the MeasReg data arm, prompt-subtracted).
+        out["source"] = np.array([args.source])
 
-    # Totals, so the drawing pass can assert the histograms integrate to the
-    # transfer table rather than trusting that they do.
-    out["truth_total"] = np.array([w[tight].sum()])
-    out["truth_total_err"] = np.array([np.sqrt((w[tight] ** 2).sum())])
-    for est in ests:
-        we = w[fail] * F[est][fail]
-        out[f"total_{est}"] = np.array([we.sum()])
-        out[f"total_{est}_err"] = np.array([np.sqrt((we ** 2).sum())])
-    if args.era or args.label:
-        out["era_label"] = np.array([args.label or args.era])
-    # Which estimators this file carries, so --draw / --summary / --pair do not
-    # have to be given the same --arms list again and cannot disagree with it.
-    out["estimators"] = np.array(ests)
-
-    dest = Path(args.npz)
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(dest, **out)
-    log.info("Wrote %s  (truth %.1f; %s)", dest, out["truth_total"][0],
-             ", ".join(f"{e} {out[f'total_{e}'][0]:.1f}" for e in ests))
+        dest = Path(str(args.npz).replace("{var}", wvar))
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        np.savez(dest, **out)
+        log.info("Wrote %s  (truth %.1f; %s)", dest, out["truth_total"][0],
+                 ", ".join(f"{e} {out[f'total_{e}'][0]:.1f}" for e in ests))
 
 
 def dump_trilepton(args) -> None:
@@ -376,6 +944,9 @@ def dump_trilepton(args) -> None:
     from src.utils import get_logger, load_yaml
     from .fakefactor import FakeFactor
     from .transfer import flat_fake_rate
+    # `D` is the event dict below, so the comparison table is imported under
+    # another name rather than shadowed.
+    from .data import OPS as D_OPS
     from fakeflavor.closure import FR_CLAMP_HI, FR_CLAMP_LO
 
     log = get_logger("neuralff.closure_root")
@@ -398,6 +969,26 @@ def dump_trilepton(args) -> None:
                "models": {a: Path(args.models) / f"nff_{args.source}_{a}.pt"
                           for a in arms}},
     }
+    # `compare.official_json: null` (nff_wp.yaml's matched loose WP, nff_pog.yaml)
+    # means the binned map has to be MEASURED from the source sample instead of
+    # read from fr/*.json. Same contract as the per-muon dump() above; done here
+    # too so the trilepton closure can be run at a WP with no published map.
+    # Only the MUON slot needs it in practice -- enff.yaml keeps its official
+    # map -- but it is keyed by flavour so an electron config can set it later.
+    if per_flavour["mu"]["cfg"]["compare"].get("official_json") is None:
+        if not args.source_ntuples:
+            raise SystemExit(
+                f"{args.config} has compare.official_json: null, so the binned "
+                f"map must be measured from the source sample — pass "
+                f"--source-ntuples (the QCD parquet --source was trained on).")
+        from . import data as D_load
+        cfg_mu = per_flavour["mu"]["cfg"]
+        per_flavour["mu"]["src"] = D_load.load(
+            Path(args.source_ntuples), cfg_mu,
+            cfg_mu.get("default_set", "paper5"))
+        log.info("Measuring the flat map from %s (%d rows)",
+                 args.source_ntuples,
+                 len(per_flavour["mu"]["src"]["isTight"]))
     if need_el:
         el_arms = ([a for a in args.arms_el.split(",") if a] if args.arms_el
                    else [f"e{a}" for a in arms])
@@ -435,30 +1026,211 @@ def dump_trilepton(args) -> None:
     # before. Only the leaf of --closnff-glob is reused, so the two options
     # compose: --era 2018 --closnff-glob '*_clos/TT*_powheg.root' gives 2018's
     # TTLL and TTLJ.
-    glob_pat = (f"{args.era}_clos/{Path(args.closnff_glob).name}"
+    # The directory suffix comes from --closnff-tag, not from a literal, so a
+    # second submission under another tag (DY's `closdy`, which carries the
+    # OpenJet selection) is reachable per era. Default `clos` keeps every
+    # existing command byte-identical.
+    glob_pat = (f"{args.era}_{args.closnff_tag}/{Path(args.closnff_glob).name}"
                 if args.era else args.closnff_glob)
-    files = sorted(Path(args.closnff).glob(glob_pat))
+    # --closnff takes a comma-separated LIST of roots and overlays them: the
+    # union of the matches, deduplicated on (directory name, file name), with
+    # the LAST root listed winning. One root behaves exactly as before.
+    #
+    # Why this exists: Run 2 `closttop` cannot be read from a single root.
+    # OpenJet/2017_closttop/TTLL_powheg.root is a zero-key stub (an OOM-killed
+    # hadd) and the only healthy 2017 tree is the Skip2Mu resubmission, while
+    # 2016preVFP / 2016postVFP / 2018 exist only under OpenJet. The overlay
+    # takes the healthiest copy of each era without moving files on /gv0.
+    #
+    # Mixing the two vintages is safe for a --channel 3mu closure BY
+    # CONSTRUCTION, not by assumption: closnff.cc:208-214 defines is2Mu as
+    # exactly 2 loose muons and is3Mu as exactly 3, so they are mutually
+    # exclusive, and `--userflags Skip2Mu` returns only on is2Mu. The 3mu rows
+    # are identical between the two tags.
+    #
+    # MEASURED 2026-09-08 on the one era written under both tags, 2023BPix
+    # closdy DYJets: OpenJet has 12,308,761 rows (ch0 5,164 · ch1 3,621 · ch2
+    # 12,299,976) and Skip2Mu has 8,785 (ch0 5,164 · ch1 3,621, no ch2). The
+    # 3mu and 1E2Mu counts are identical and 5,164 + 3,621 = 8,785 exactly, so
+    # Skip2Mu removes channel 2 and nothing else -- and a Skip2Mu file being
+    # ~1400x smaller is the flag working, not a truncated job.
+    roots = [Path(r) for r in str(args.closnff).split(",") if r]
+    by_key, root_of = {}, {}
+    for root in roots:
+        for f in sorted(root.glob(glob_pat)):
+            key = (f.parent.name, f.name)
+            by_key[key] = f              # later root wins
+            root_of[key] = root
+    files = [by_key[k] for k in sorted(by_key)]
+    if len(roots) > 1:
+        for k in sorted(by_key):
+            log.info("overlay: %s/%s <- %s", k[0], k[1], root_of[k])
+    # `DYJets*` also matches DYJets_MG / DYJets10to50_MG / DYJetsToMuMu_MiNNLO,
+    # which are ALTERNATIVE GENERATORS for the same process, not extra slices.
+    # Summing them double-counts DY, silently and by a factor of nearly two:
+    # measured, 2016preVFP DY Observed goes 1048.7 -> 2049.4 when DYJets_MG is
+    # present. It only started biting when a resubmission produced those files
+    # in the closdy directories for the first time.
+    drop = [d for d in (getattr(args, "closnff_exclude", "") or "").split(",") if d]
+    if drop:
+        keep = [f for f in files if not any(d in f.name for d in drop)]
+        for f in files:
+            if f not in keep:
+                log.info("excluded by --closnff-exclude: %s", f.name)
+        files = keep
     if not files:
         raise SystemExit(f"no closnff outputs matching {glob_pat} "
                          f"under {args.closnff}")
+    log.info("reading %d file(s): %s", len(files),
+             ", ".join(sorted({f.name for f in files})))
+
+    # Read CHUNKED and cut rows as they arrive, rather than materialising the
+    # whole tree. The 2mu channel is 10-26 M rows per era and ~90% of those are
+    # all-tight prompt Z->mumu; every branch for all of them would need well over
+    # 10 GB. Those rows contribute to NEITHER sum -- --truth-fake removes them
+    # from Observed and they are not in the sideband -- so dropping them here is
+    # exactly equivalent to dropping them later, just affordable. The counts are
+    # accumulated BEFORE the truth cut so the log still reports the real size of
+    # the region.
+    code = CHANNEL_CODE[chan]
+    prompt_cols = [p + "isPrompt" for p, _ in slots]
+    truth_fake = bool(getattr(args, "truth_fake", False))
+    # --prompt-sub: the DATA closure. Data rows keep w = 1; MC rows are kept only
+    # where every FR-slot lepton is prompt and enter with w -> -k*w, so every
+    # weighted sum below is (data - prompt MC) without the code knowing it --
+    # the same convention as the data arm's parquet (skim.py). Truth-fake and the
+    # flavour split are MC-truth tools and mean nothing on data.
+    prompt_sub = bool(getattr(args, "prompt_sub", False))
+    prompt_k = float(getattr(args, "prompt_scale", 1.0))
+    if prompt_sub and (truth_fake or getattr(args, "by_flavour", False)):
+        raise SystemExit("--prompt-sub is the data closure: --truth-fake and "
+                         "--by-flavour need MC truth and cannot be combined")
+    # 3mu_z + a `label:` block: only the FR slot (np_) is relabelled, by the
+    # label block below, which loops over `slots`. The Z muons' tightness is the
+    # TREE's (analysis) tight, fixed at read time in _np_slot_3mu_z -- the tag
+    # keeps its own definition, as the electrons do in 2e1mu.
+    n_drop_pd = {}
 
     parts = []
+    n_chan = n_sr_raw = 0
     for path in files:
-        era = path.parent.name.replace("_clos", "")
+        # <era>_<tag>, so the era is everything before the LAST underscore.
+        # Not .replace("_clos", ""): that turns `2018_closdy` into `2018dy`,
+        # which is not an era the model was trained on -- the guard below would
+        # catch it, but only after the whole tree had been read. No era name
+        # contains an underscore (2016preVFP, 2022EE, 2023BPix).
+        era = path.parent.name.rsplit("_", 1)[0]
+        kept = 0
         with uproot.open(path) as f:
             if "clos" not in f:
                 log.warning("%s has no `clos` tree — skipping", path)
                 continue
-            d = f["clos"].arrays(library="np")
-        n = len(d["region"])
-        d = {k: np.asarray(v) for k, v in d.items()}
-        d["era"] = np.full(n, era, dtype=object)
-        d["sample"] = np.full(n, path.stem, dtype=object)
-        parts.append(d)
-        log.info("%-22s %-14s %7d events", era, path.stem, n)
+            is_data_file = False
+            for ch_arr in f["clos"].iterate(step_size="200 MB", library="np"):
+                m = ch_arr["channel"].astype(int) == code
+                if "isData" in ch_arr and np.asarray(ch_arr["isData"]).astype(bool).any():
+                    is_data_file = True
+                    pd_ = path.stem.split("_")[0]
+                    if pd_ not in CHANNEL_DATA_PD[chan]:
+                        n_drop_pd[path.stem] = n_drop_pd.get(path.stem, 0) + int(m.sum())
+                        continue
+                if chan in ("3mu_z", "3mu_zraw"):
+                    ch_arr, mz = _np_slot_3mu_z(ch_arr, raw=(chan == "3mu_zraw"),
+                                                zwin=float(getattr(args, "z_window", Z_WINDOW_3MU_Z)),
+                                                min_dr=float(getattr(args, "np_min_dr", 0.) or 0.))
+                    m &= mz
+                reg = np.asarray(ch_arr["region"]).astype(int)
+                n_chan += int(m.sum())
+                n_sr_raw += int((m & (reg == 0)).sum())
+                if prompt_sub and not is_data_file:
+                    allp = np.ones(len(m), dtype=bool)
+                    for c in prompt_cols:
+                        allp &= np.asarray(ch_arr[c]).astype(bool)
+                    m &= allp
+                if truth_fake:
+                    allp = np.ones(len(m), dtype=bool)
+                    for c in prompt_cols:
+                        allp &= ch_arr[c].astype(bool)
+                    m &= (reg == 1) | ~allp
+                k = int(m.sum())
+                if k == 0:
+                    continue
+                sub = {kk: np.asarray(v)[m] for kk, v in ch_arr.items()}
+                sub["era"] = np.full(k, era, dtype=object)
+                sub["sample"] = np.full(k, path.stem, dtype=object)
+                parts.append(sub)
+                kept += k
+        log.info("%-22s %-14s %9d rows kept%s", era, path.stem, kept,
+                 "  [data]" if is_data_file else "")
+    for stem, k in sorted(n_drop_pd.items()):
+        log.info("not read for %s: %s (data from another primary dataset, %d "
+                 "channel rows)", chan, stem, k)
 
-    keys = parts[0].keys()
+    if not parts:
+        raise SystemExit(f"no {chan} rows survived the read-time cut in "
+                         f"{len(files)} file(s) under {glob_pat}")
+    # Trees written at different times carry different branch sets — closnff
+    # has gained per-slot `flavor`, `jet_chmult/nemult`, `pass_mu8/17` and the
+    # c-arm block over successive submissions, and a glob can straddle two
+    # vintages. Take the INTERSECTION and say loudly what was dropped: the old
+    # behaviour (`parts[0].keys()`) died with a bare KeyError deep inside a
+    # dict comprehension that named a branch but not the file responsible.
+    keys = set(parts[0].keys())
+    for p_ in parts[1:]:
+        keys &= set(p_.keys())
+    union = set().union(*(set(p_.keys()) for p_ in parts))
+    if union - keys:
+        by_file = {}
+        for p_ in parts:
+            for miss in (union - set(p_.keys())):
+                by_file.setdefault(str(p_["sample"][0]) + "/" + str(p_["era"][0]),
+                                   []).append(miss)
+        log.warning("branch sets differ across the %d file(s) read; dropping %d "
+                    "branch(es) present in some but not all: %s",
+                    len(parts), len(union - keys),
+                    ", ".join(sorted(union - keys)[:12])
+                    + (" ..." if len(union - keys) > 12 else ""))
+        for src, miss in sorted(by_file.items()):
+            log.warning("   %-28s is missing %d of them", src, len(miss))
+        log.warning("   -> re-run closnff for the older era(s) if an arm needs "
+                    "any of these; slot_cols() will otherwise hand the model "
+                    "NaN for those rows.")
+    keys = sorted(keys)
     D = {k: np.concatenate([p[k] for p in parts]) for k in keys}
+    log.info("Channel %s: %d events in the region, SR %d before the truth cut",
+             chan, n_chan, n_sr_raw)
+
+    # Derived, so --select can express bkg.cc's Z veto. The cut is
+    # |mll - 91.2| > 15, an OR of two ranges, and --select ANDs `col op val`
+    # triples -- it cannot say that. bkg.cc's region is then, in full:
+    #   'pair_dmz > 15, pair_mass > 20, ev_njet >= 2, ev_met > 40'
+    if "pair_mass" in D:
+        D["pair_dmz"] = np.abs(D["pair_mass"].astype(np.float64) - 91.2)
+
+    # The flavour of the fake ITSELF, so a closure can be split by what the fake
+    # came from rather than by what the event contains. `ev_nbjet` tags the
+    # EVENT: in DY it separates light from heavy fakes, but in ttbar it is nearly
+    # blind (b quarks are always there, tagged or not), which is why ttbar's
+    # b-free and b-tagged closures come out identical.
+    #
+    # Defined only when exactly one lepton is non-prompt, which is the case a
+    # flavour label is meaningful for; everything else gets -1 and is excluded by
+    # any `fake_flavor == n` cut. fake.cc's coding: 0=b 1=c 2=uds 3=g 4=pileup.
+    # `flavor` as well as `isPrompt`: the original 2026-08 `clos` trees predate
+    # the per-slot flavour branch, and the ttbar Fig. 50 regression still runs on
+    # them. Guarding on isPrompt alone made that command crash.
+    fcol = getattr(args, "flavour_col", "flavor") or "flavor"
+    if all(p + "isPrompt" in D and p + fcol in D for p, _ in slots):
+        npr = np.stack([~D[p + "isPrompt"].astype(bool) for p, _ in slots])
+        flav = np.stack([D[p + fcol].astype(np.float64) for p, _ in slots])
+        one = npr.sum(axis=0) == 1
+        # -9 for "no single fake to label" (0 or >1 non-prompt). NOT -1: fake.cc
+        # already uses -1 for a real category, the JET-LESS fake (no matched
+        # jet), which deck_figs' F_cancellation shows carrying map ratio 7.31 in
+        # Run 3. Collapsing the two would hide that class inside a bookkeeping
+        # sentinel — which is exactly the mistake this column exists to avoid.
+        D["fake_flavor"] = np.where(one, (flav * npr).sum(axis=0), -9.0)
+        D["n_nonprompt"] = npr.sum(axis=0).astype(np.float64)
 
     for k, v in D.items():
         if v.dtype.kind == "f":
@@ -466,7 +1238,7 @@ def dump_trilepton(args) -> None:
         # `el` as well as `mu`: the electron slot's jet_nconst / sv_ntracks
         # carry the same integer sentinel, and leaving -99 in place would feed
         # the model a value it never saw in training.
-        elif v.dtype.kind in "iu" and k.startswith(("mu", "el")):
+        elif v.dtype.kind in "iu" and k.startswith(("mu", "el", "np_")):
             D[k] = np.where(v == ISENT, np.nan, v.astype(np.float64))
 
     # Keep only this channel. One closnff job writes both, and the unused slots
@@ -475,10 +1247,49 @@ def dump_trilepton(args) -> None:
     keep = D["channel"].astype(int) == CHANNEL_CODE[chan]
     if not keep.any():
         raise SystemExit(f"no {chan} events in the tree — was closnff run "
-                         f"before the 1E2Mu channel was added?")
+                         f"before the {chan} channel existed? (1E2Mu and 2Mu "
+                         f"were both added after the first clos trees)")
     D = {k: v[keep] for k, v in D.items()}
     n = int(keep.sum())
     log.info("Channel %s: %d of %d events", chan, n, len(keep))
+
+    # --select, the same 'col op val' triples --dump takes. The closure regions
+    # of one closnff submission are row slices of one tree, not separate jobs:
+    # with `closdy` (OpenJet) the DY region is no cut at all, DY+b is
+    # `ev_nbjet >= 1`, and `ev_njet >= 2, ev_nbjet >= 1` puts DY back into the
+    # AN's own Fig. 50 region for a like-for-like read against ttbar.
+    if getattr(args, "select", None):
+        triples = [t.split() for t in args.select.split(",") if t.strip()]
+        if any(len(t) != 3 for t in triples):
+            raise SystemExit(f"--select: expected 'col op val' triples, got "
+                             f"{args.select!r}")
+        sel = np.ones(n, dtype=bool)
+        for col, op, val in triples:
+            if col not in D:
+                raise SystemExit(f"--select: no branch {col!r} in the clos "
+                                 f"tree. Available: {sorted(D)[:12]} ...")
+            if op not in D_OPS:
+                raise SystemExit(f"--select: unknown operator {op!r}, "
+                                 f"expected one of {sorted(D_OPS)}")
+            sel &= D_OPS[op](D[col].astype(np.float64), float(val))
+        if not sel.any():
+            raise SystemExit(f"--select {args.select!r} kept 0 of {n} events")
+        D = {k: v[sel] for k, v in D.items()}
+        log.info("Select %s: kept %d of %d events (%.1f%%)", triples,
+                 int(sel.sum()), n, 100.0 * sel.sum() / n)
+        n = int(sel.sum())
+
+    # 2e1mu: the electrons are the Z tag, not fake-rate slots, so every row must
+    # have both of them tight. Checked HERE, before a `label:` block rewrites
+    # n_fail from the muon slot alone -- after that the n_fail check further down
+    # could no longer see a failing electron.
+    if chan == "2e1mu":
+        both = D["el1_isTight"].astype(bool) & D["el2_isTight"].astype(bool)
+        if not both.all():
+            raise SystemExit(
+                f"--channel 2e1mu: {int((~both).sum())} of {n} events have a "
+                f"non-tight Z electron. Pass --select 'el1_isTight == 1, "
+                f"el2_isTight == 1' -- only the muon may fail.")
 
     # An era the model never trained on is a SILENT wrong answer, not a crash:
     # data.py maps an unknown level to the last index, so a 2022 muon would be
@@ -498,17 +1309,90 @@ def dump_trilepton(args) -> None:
                 f"the last era's embedding and the result would look plausible. "
                 f"Use --era, or point --source at a bundle trained on them.")
 
+    # A config `label:` block (nff_isowp.yaml, nff_sipwp.yaml) redefines TIGHT
+    # out of the slot's own columns, as data.apply_label does for a parquet.
+    # Valid here because in the 3mu channel closnff uses tight ONLY for the
+    # per-slot isTight, n_fail and region (closnff.cc:446-448, 673); the event
+    # selection itself (3 loose, charge, pair masses, jets) never reads it. So
+    # recomputing isTight per slot and region = (n_fail == 0 ? SR : SB) gives
+    # exactly the tree the analyzer would have written with that tight. The
+    # loose side is the tree's and cannot move. Muon slots only.
+    lab = per_flavour["mu"]["cfg"].get("label")
+    if lab:
+        from . import data as D_lab
+        if any(fl != "mu" for _, fl in slots):
+            raise SystemExit("a `label:` block is only supported for the 3mu channel")
+        n_sr_old = int((D["region"].astype(int) == 0).sum())
+        tights = []
+        for p, _ in slots:
+            m = np.ones(n, dtype=bool)
+            for col, op, val in lab["all"]:
+                if not str(col).startswith("mu_"):
+                    raise SystemExit(f"label column {col!r} has no slot branch")
+                m &= D_lab.OPS[op](D[p + str(col)[3:]].astype(np.float64), float(val))
+            D[p + "isTight"] = m
+            tights.append(m)
+        D["n_fail"] = (~np.stack(tights)).sum(axis=0)
+        D["region"] = np.where(D["n_fail"] == 0, 0, 1)
+        log.info("Label %s: SR %d -> %d events (tight recomputed per slot)",
+                 " AND ".join(f"{c} {o} {v}" for c, o, v in lab["all"]),
+                 n_sr_old, int((D["region"] == 0).sum()))
+
     w = D["weight"].astype(np.float64)
+    if prompt_sub:
+        is_data = D["isData"].astype(bool)
+        if not is_data.any():
+            raise SystemExit("--prompt-sub: no data rows were read -- check "
+                             "--closnff-glob and the channel's primary dataset "
+                             f"({sorted(CHANNEL_DATA_PD[chan])})")
+        w = np.where(is_data, w, -prompt_k * w)
     region = D["region"].astype(int)
     sr, sb = region == 0, region == 1
     n_fail = D["n_fail"].astype(int)
+
+    # --truth-fake: restrict OBSERVED to events with at least one non-prompt
+    # lepton, which is bkg.cc:230-233's own split ("both prompt -> prompt, else
+    # fake"). Needed in 2mu and pointless in 3mu: a third muon in a dilepton
+    # sample is a fake by construction, but in a dimuon region the all-tight SR
+    # is dominated by genuinely prompt pairs, which the matrix method is not
+    # trying to predict and which would swamp the closure.
+    #
+    # EXPECTED is deliberately NOT filtered. The matrix method is supposed to
+    # absorb prompt contamination of the sideband through the p = 1 assumption;
+    # truth-filtering both sides would test a different, easier claim.
+    if getattr(args, "truth_fake", False):
+        # Belt and braces: the all-prompt SR events were already dropped at READ
+        # time (the `truth_fake` cut in the chunk loop above), so this mask is a
+        # no-op and only exists to guarantee the invariant if that ever changes.
+        # Report against `n_sr_raw`, the pre-filter SR count, rather than against
+        # `sr.sum()` — comparing an already-filtered array to itself printed
+        # "N -> N" for a flag that had in fact removed 16% of the events, which
+        # reads as "the flag did nothing".
+        prompt = np.stack([D[p + "isPrompt"].astype(bool) for p, _ in slots])
+        keep_sr = ~prompt.all(axis=0)
+        sr = sr & keep_sr
+        log.info("Truth-fake: SR %d -> %d events (>=1 non-prompt lepton), "
+                 "%.1f%% of SR events dropped as genuinely prompt",
+                 n_sr_raw, int(sr.sum()),
+                 100.0 * (1 - int(sr.sum()) / max(n_sr_raw, 1)))
+
     log.info("Total %d events: SR %d (sum w %.2f), SB %d (sum w %.2f)",
              n, sr.sum(), w[sr].sum(), sb.sum(), w[sb].sum())
+    if prompt_sub:
+        for nm, mm in (("SR", sr), ("SB", sb)):
+            dat = w[mm & is_data].sum()
+            mc = -w[mm & ~is_data].sum()
+            log.info("Prompt-sub %s: data %d events, prompt MC %.2f weighted "
+                     "(x%.2f) = %.1f%% of data", nm, int((mm & is_data).sum()),
+                     mc, prompt_k, 100.0 * mc / max(dat, 1e-9))
 
     # Per slot, build the column dict each estimator expects. The FR ntuple's
     # names are unprefixed; here every lepton quantity is mu{i}_* or el1_*.
     # The two flavours differ in exactly two names — the map's axes — because
     # the electron map is keyed on conePt x |scEta|, not conePt x |eta|.
+    log.info("ev_ht for the models: %s", "ev_ht25 (jets pT > 25, = fake.cc)" if "ev_ht25" in D
+             else "ev_ht (closnff jets pT > 20; training used pT > 25)")
+
     def slot_cols(prefix: str, flavour: str) -> dict:
         p = prefix
         axes = ({"mu_conept": D[p + "conept"], "mu_abseta": D[p + "abseta"],
@@ -523,6 +1407,14 @@ def dump_trilepton(args) -> None:
         # is gated to Run 3 in nff.yaml rather than merely discouraged.
         nan = np.full(len(D["era"]), np.nan)
         return {**axes, "ev_mt": D[p + "mt"],
+                # Signed eta and phi (2026-10-28, the data arms sv3phi/sv1phi).
+                "mu_eta": D.get(p + "eta", nan), "mu_phi": D.get(p + "phi", nan),
+                # The transverse IP uncertainty (2026-11-02, the sv3sdxy arm); a NanoAOD
+                # Muon branch closnff has always written, never wired up before.
+                "mu_dxyerr": D.get(p + "dxyerr", nan),
+                # fake.cc writes mu_dxysig = dXY / max(dXYerr, 1e-6) (SIGNED); closnff has only the two parts
+                "mu_dxysig": (D[p + "dxy"] / np.maximum(D[p + "dxyerr"], 1e-6)
+                              if p + "dxy" in D and p + "dxyerr" in D else nan),
                 "sv_masssum": D[p + "sv_masssum"], "sv_dr_jet": D[p + "sv_dr_jet"],
                 "sv_pangle": D[p + "sv_pangle"], "jet_nconst": D[p + "jet_nconst"],
                 # sv10's two additions. closnff has written these since the
@@ -532,25 +1424,83 @@ def dump_trilepton(args) -> None:
                 "sv_ptratio": D[p + "sv_ptratio"],
                 "jet_chmult": D.get(p + "jet_chmult", nan),
                 "jet_nemult": D.get(p + "jet_nemult", nan),
+                # The c-arm block, added to closnff 2026-09-06. Same `.get`
+                # treatment as the multiplicities: a tree written before that
+                # submission yields NaN rather than a KeyError, so the older
+                # eras keep working for the arms that do not need these.
+                # An arm that DOES need them on such an era would be fed NaN,
+                # which is why the concatenation above names the offending file.
+                # `jet_deepjet_b` has been written by closnff.cc:632 since
+                # the tree was defined; it was simply never wired up, because
+                # no arm asked for it before `bc4`. Verified present in every
+                # closnff output on disk, both vintages.
+                "jet_deepjet_b":   D.get(p + "jet_deepjet_b",   nan),
+                "mu_jetPtRelv2":   D.get(p + "jetPtRelv2",      nan),
+                # Added to closnff 2026-09-08, for the sv3n / sv3nr arms. Like
+                # jetPtRelv2 it is a NanoAOD Muon branch, so it carries a value
+                # even for a jet-less muon; the .get keeps every tree written
+                # before that submission working for arms that do not need it.
+                "mu_jetNDauCharged": D.get(p + "jetNDauCharged", nan),
+                "jet_ptrel":       D.get(p + "jet_ptrel",       nan),
+                "jet_deepjet_cvl": D.get(p + "jet_deepjet_cvl", nan),
+                "jet_deepjet_cvb": D.get(p + "jet_deepjet_cvb", nan),
+                # The source jet's pT: NaN (sentinel) for a jet-less muon, which
+                # is how a derived map axis (data.AXIS_FEATURES) tells them apart.
+                "jet_pt": D.get(p + "jet_pt", nan),
                 "ev_met": D["ev_met"], "ev_njet40": D["ev_njet40"],
                 # Event-level, so no slot prefix: HT belongs to the event, not
                 # to one of its three muons. closnff has written it since the
                 # tree was defined (closnff.cc:373); `sv3h` / `sv3mh` are the
                 # first arms to ask for it.
-                "ev_ht": D["ev_ht"],
+                # HT: closnff jets are pT > 20, fake.cc's (training) are pT > 25. Trees from
+                # tag closdyh* on (2026-11-03) carry ev_ht25 / ev_njet25 with fake.cc's
+                # definition; use them when present. Older trees fall back to the pT > 20
+                # sum, as before (logged once below).
+                "ev_ht": D["ev_ht25"] if "ev_ht25" in D else D["ev_ht"],
+                "ev_njet25": D.get("ev_njet25", nan),
+                "ev_njet30": D.get("ev_njet30", nan),     # closnff since tag closdyj* (pT > 30, fake.cc's)
                 "era": D["era"], "isTight": D[p + "isTight"].astype(bool)}
 
     # f per (estimator, slot). The flat map is applied with bkg.cc's clamp, and
     # the neural arms get the same clamp so the two are compared on equal terms
     # — f -> 1 makes f/(1-f) diverge and one event would own the sum.
+    # An arm whose input the tree does not carry would be handed an all-NaN
+    # column, which `data.encode` imputes to the TRAINING MEAN — producing a
+    # plausible-looking number with no information in it. Fail by name instead.
+    # This is the failure mode the branch-set warning above only hints at.
+    for flavour, est in [(f, e) for f, e in ffs] if False else []:
+        pass
+    for (flavour, est), ff_ in ffs.items():
+        probe = slot_cols(slots[0][0], flavour)
+        for feat in ff_.enc.numerical:
+            base = feat.replace("log_", "", 1) if feat.startswith("log_") else feat
+            if base not in probe:
+                continue
+            col = np.asarray(probe[base], dtype=np.float64)
+            if col.size and not np.isfinite(col).any():
+                raise SystemExit(
+                    f"arm '{est}' needs '{base}', and every row of it is NaN in "
+                    f"these trees — the branch is missing, not the value. Re-run "
+                    f"closnff for this tag/era, or drop '{est}' from --arms. "
+                    f"(Continuing would feed the model the training mean and "
+                    f"return a number that looks fine and means nothing.)")
+
     n_slot = len(slots)
     n_clamped = {e: 0 for e in ests}
     fmat = {e: np.zeros((n_slot, n)) for e in ests}
+    from . import data as D_axis
     for k, (prefix, flavour) in enumerate(slots):
         c = slot_cols(prefix, flavour)
         spec = per_flavour[flavour]
+        # A map binned in a DERIVED axis (data.AXIS_FEATURES: jet-pT, or the
+        # conePt x category composites) is materialized from the slot's columns
+        # here; a stored axis (conePt) is already in `c` and this is a no-op.
+        ax = D_axis.axis_cols(spec["cfg"])[0]
+        if "flat" in ests and ax not in c:
+            c[ax] = D_axis.column(c, ax)
         for est in ests:
-            f = (flat_fake_rate(c, spec["cfg"], spec["sample"]) if est == "flat"
+            f = (flat_fake_rate(c, spec["cfg"], spec["sample"],
+                                src=spec.get("src")) if est == "flat"
                  else ffs[(flavour, est)].fake_rate(c))
             n_clamped[est] += int(((f < FR_CLAMP_LO) | (f > FR_CLAMP_HI)).sum())
             fmat[est][k] = np.clip(f, FR_CLAMP_LO, FR_CLAMP_HI)
@@ -634,6 +1584,29 @@ def dump_trilepton(args) -> None:
         we = w[sb] * wfake[est][sb]
         out[f"total_{est}"] = np.array([we.sum()])
         out[f"total_{est}_err"] = np.array([np.sqrt((we ** 2).sum())])
+    # The error on the DIFFERENCE of two estimators' Expected. Both are sums over
+    # the same sideband events and share Observed, so comparing two arms with the
+    # quadrature of their own errors double-counts everything they have in common
+    # -- at DY's statistics that hides a real 3% difference inside a 6% bar.
+    # Divide by truth_total for the error on Delta(Exp/Obs).
+    for i, a in enumerate(ests):
+        for b in ests[i + 1:]:
+            d = w[sb] * (wfake[a][sb] - wfake[b][sb])
+            out[f"paired_err__{a}__{b}"] = np.array([np.sqrt((d ** 2).sum())])
+    if getattr(args, "by_flavour", False):
+        # `fake_flavor` is only defined when the tree carries the per-slot
+        # flavour branch — the original 2026-08 `clos` trees predate it, and the
+        # Fig. 50 regression still runs on them. Fail by name rather than with a
+        # KeyError deep in the accumulation.
+        if "fake_flavor" not in D:
+            raise SystemExit(
+                "--by-flavour: these trees have no per-slot `flavor` branch, so "
+                "the fake's own flavour cannot be labelled. Re-run closnff, or "
+                "drop --by-flavour for this tag.")
+        # SR is Observed and SB is Expected here, exactly as tight/fail are in
+        # the per-muon dump, so the same accumulator serves both.
+        by_flavour_sums(out, D["fake_flavor"].astype(int),
+                        w, sr, sb, wfake, ests, log)
     out["estimators"] = np.array(ests)
     out["trilepton"] = np.array([1])
     # Absent on an all-era dump, so `--era-table` and `draw` can tell the two
@@ -653,6 +1626,12 @@ def dump_trilepton(args) -> None:
     # go stale the next time --closnff-glob or --era changes.
     out["n_events"] = np.array([len(w)])
     out["samples"] = np.array(sorted(set(D["sample"].tolist())))
+    out["source"] = np.array([args.source])
+    if prompt_sub:
+        out["prompt_sub"] = np.array([prompt_k])
+        out["n_data_sr"] = np.array([int((sr & is_data).sum())])
+        out["prompt_mc_sr"] = np.array([-w[sr & ~is_data].sum()])
+        out["prompt_mc_sb"] = np.array([-w[sb & ~is_data].sum()])
 
     dest = Path(args.npz)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -756,8 +1735,13 @@ FR_PLANE_LABEL = {
     "jet_abseta": "|#eta(jet)|", "sv_dr_jet": "#DeltaR(SV, jet)",
 }
 
+# Must stay identical to deck_figs.FR_WP_PROXY's keys — this is the ROOT port of
+# the same figure, and the two are only comparable if they classify the same way.
+# `mu_jetPtRelv2` was retired from both on 2026-09-05 (Spearman 0.219 against
+# miniiso, cleaner than jet_nconst's 0.350, which is already an sv3 input); see
+# the note on deck_figs.FR_WP_PROXY and nff.yaml's "the c arms" block.
 FR_WP_PROXY_NAMES = {"mu_miniiso_neu", "mu_pfiso04", "mu_jetRelIso",
-                     "jet_muEF", "mu_ip3d", "mu_dxy", "mu_jetPtRelv2", "mu_pt"}
+                     "jet_muEF", "mu_ip3d", "mu_dxy", "mu_pt"}
 FR_EVENT_NAMES = {"ev_met", "ev_mt", "ev_njet40", "ev_ht"}
 FR_SELECTED_NAMES = {"sv_masssum", "jet_nconst"}
 FR_AXIS_NAMES = {"mu_conept", "mu_abseta"}
@@ -1205,7 +2189,7 @@ def draw(args) -> None:
     # The three muon kinematic panels are the ones read against the AN's own
     # figures, so they take the AN's [0, 2] even in the per-muon set; the event
     # observables keep the tighter range their errors justify.
-    WIDE_RATIO = {"mu_pt", "mu_conept", "mu_abseta", "mu_eta"}
+    WIDE_RATIO = {"mu_pt", "mu_conept", "mu_abseta", "mu_eta", "jet_pt"}
 
     def ratio_for(var):
         if args.ratio_range:
@@ -1225,7 +2209,7 @@ def draw(args) -> None:
                 "logy": args.logy,
                 # A per-era npz carries its own era; the aggregate keeps the
                 # Run 2 stack label it has always had.
-                "era": era_label or "STACK/Run2",
+                "era": era_display(era_label) or "STACK/Run2",
                 "lumiInfo": (lumi_info(era_label) if era_label
                              else "L_{int} = 138 fb^{-1} (13TeV)"),
                 # The per-muon panels count whole events (y runs to ~12000, a
@@ -1463,12 +2447,17 @@ def summary(args) -> None:
             leg.SetBorderSize(0)
             leg.SetTextSize(0.038)
             for est in ests:
-                # Carry the inclusive closure number in the legend so this
-                # figure answers "which one is closest to 1" on its own,
-                # without the reader going back to the table.
-                r = d[f"total_{est}"][0] / d["truth_total"][0]
-                leg.AddEntry(series[est], f"{est_label(est)}   [{r:.3f}]", "lep")
-            leg.AddEntry(band, "stat (Expected)", "f")
+                # Bare "binned" / "neural", no arm spelled out and no inclusive
+                # ratio in brackets: the ratio belongs on the bar chart and in
+                # the table, not repeated on every panel of this one.
+                # --legend-arms (opt-in, so every existing figure keeps its
+                # labels): the arm's own name, for figures with several neural
+                # arms that "neural" would make indistinguishable.
+                leg.AddEntry(series[est],
+                             "binned" if est == "flat" else
+                             (est if getattr(args, "legend_arms", False) else "neural"),
+                             "lep")
+            leg.AddEntry(band, "stat", "f")
             leg.Draw()
             keep.append(leg)
         pad.RedrawAxis()
@@ -1501,10 +2490,18 @@ def draw_cms(args) -> None:
     lab = str(d["era_label"][0]) if "era_label" in d.files else "Run2"
     # cmsstyle assembles "<lumi> fb^{-1} (<energy> TeV)" (SetLumi), so the era
     # name has to travel inside the lumi string. AN Fig. 51: "Run2, 138 fb^-1".
-    lu = LUMI_FB.get(lab)
-    lumi = lab if lu is None else "%s, %s" % (
-        lab, ("%.0f" % lu) if lu >= 100 else ("%.1f" % lu))
-    energy = 13.6 if lab in RUN3_ERAS else 13
+    # A §4l variation rides in the label as a suffix; it belongs on the page but
+    # not in the lumi lookup, and it must not decide the beam energy.
+    era, wvar = split_label(lab)
+    lu = LUMI_FB.get(era)
+    # LABEL_TITLE, not SCALE_TITLE: §4u's tune variations use the same suffix
+    # mechanism but live in their own table. This line used to duplicate
+    # era_display()'s body and so knew only about §4l -- which is exactly how it
+    # came to raise KeyError on the first tune page it was handed.
+    shown = era_display(lab) or era
+    lumi = shown if lu is None else "%s, %s" % (
+        shown, ("%.0f" % lu) if lu >= 100 else ("%.1f" % lu))
+    energy = 13.6 if era in RUN3_ERAS else 13
 
     def th1(name, edges, y, ye):
         h = ROOT.TH1D(name, "", len(edges) - 1, edges)
@@ -1516,6 +2513,21 @@ def draw_cms(args) -> None:
             h.SetBinContent(i, float(c))
             h.SetBinError(i, float(e))
         return h
+
+    def ytitle(edges, xtitle):
+        """AN-25-154 Fig. 51's y-axis: "Events / 5 GeV" on the mass and pT
+        panels, plain "Events" on the eta one.
+
+        So the width is printed only when it is well defined AND the axis is in
+        GeV. Variable-width axes (the per-muon conePt/MET/away-jet edges) have
+        no single width, and "[GeV]" is matched as the trailing unit rather than
+        anywhere in the string -- N_{jets} (p_{T} > 40 GeV) is a count, not GeV.
+        """
+        w = np.diff(edges)
+        if not np.allclose(w, w[0]) or not xtitle.rstrip().endswith("[GeV]"):
+            return "Events"
+        v = float(w[0])
+        return f"Events / {v:g} GeV"
 
     for var, (_, xtitle) in V.items():
         edges = np.asarray(d[f"{var}__edges"], dtype="float64")
@@ -1533,7 +2545,7 @@ def draw_cms(args) -> None:
                 # and the histogram is already in its final binning.
                 "xRange": [float(edges[0]), float(edges[-1])],
                 "yRange": [0.0, 2.0], "yMax": ymax,
-                "xTitle": xtitle, "yTitle": "Events",
+                "xTitle": xtitle, "yTitle": ytitle(edges, xtitle),
                 "ratioTitle": "Obs / Exp",
                 "energy": energy, "lumi": lumi,
                 "extraText": "Work in progress",
@@ -1541,7 +2553,19 @@ def draw_cms(args) -> None:
             }
             if args.ratio_range:
                 cfg["yRange"] = [float(v) for v in args.ratio_range.split(",")]
-            cv = StackedCanvas(obs, {"Expected": exp}, cfg)
+            # --simulation (opt-in, so the data-arm pages keep theirs): "CMS
+            # Simulation" on one line, in cmsstyle's extra-text font and size,
+            # no "Work in progress", and both legend entries marked as MC. The
+            # longer entries need the legend box moved left.
+            elabel = "Expected"
+            if getattr(args, "simulation", False):
+                cfg["cmsText"] = "CMS #scale[0.76]{#font[52]{Simulation}}"
+                cfg["cmsTextFont"] = 62
+                cfg["extraText"] = ""
+                cfg["dataLabel"] = "MC, Observed"
+                cfg["legend"] = (0.62, 0.58, 0.94, 0.88)
+                elabel = "MC, Expected"
+            cv = StackedCanvas(obs, {elabel: exp}, cfg)
             cv.drawPadUp()
             # 4-digit y labels collide with the axis title on a square pad.
             CMS.GetcmsCanvasHist(cv.canv.GetPad(1)).GetYaxis().SetMaxDigits(3)
@@ -1549,6 +2573,140 @@ def draw_cms(args) -> None:
             dest = outdir / f"closure_{est}_{var}.png"
             cv.canv.SaveAs(str(dest))
             print(f"[saved] {dest}")
+
+
+def bars(args) -> None:
+    """Pass 3 (venv, matplotlib only): the inclusive-closure bar chart.
+
+    Promoted into the repo from a session scratchpad driver, which is why this
+    exists as a mode rather than a script: the 40 `closure_bars.png` under
+    `plots/sample/` were produced by a file in /tmp that imported the private
+    `deck_figs._closure_bars`, and it survived only by luck. Anything the study
+    cites has to be regenerable from the repo.
+
+    Generalised from that driver in one way that matters: the bar set comes from
+    `--only-arms` instead of being the hardcoded pair (binned, one arm), because
+    the c-arm comparison needs six.
+
+    Needs matplotlib, NOT ROOT — run it in the venv like `--pair`.
+    """
+    import numpy as _np
+    from src.utils import get_logger
+    from .deck_figs import _closure_bars
+
+    log = get_logger("neuralff.closure_root")
+    d = np.load(args.npz, allow_pickle=True)
+    ests = ests_in(d, args)
+    o, oe = float(d["truth_total"][0]), float(d["truth_total_err"][0])
+    if o <= 0:
+        raise SystemExit(f"{args.npz}: truth_total is {o}, nothing to divide by")
+
+    # `flat` is the deployed map and gets the reference label; every arm keeps
+    # its real name. The old driver relabelled the single arm to "neural", which
+    # cannot work once there is more than one of them.
+    base_arms = {"sv3", "sv3m", "paper5", "paper5_rawpt"}
+    names, kinds, fam, vals, errs = [], [], [], [], []
+    for est in ests:
+        if f"total_{est}" not in d.files:
+            log.warning("%s not in %s — skipping that bar", est, args.npz)
+            continue
+        t, te = float(d[f"total_{est}"][0]), float(d[f"total_{est}_err"][0])
+        names.append("binned" if est == "flat" else est)
+        kinds.append(est)
+        # `njet` is _closure_bars' "use the lighter blue" flag. Reused here to
+        # separate the arms UNDER TEST from the established baselines, so the
+        # new family reads as one block instead of four identical blue bars.
+        fam.append(est not in base_arms and est != "flat")
+        vals.append(t / o)
+        # Observed and Expected come from disjoint row sets (tight vs fail, or
+        # SR vs SB), so the two errors are independent.
+        # abs: a diverging arm can make the SUM negative in the trilepton region,
+        # where the matrix weight carries (-1)^(n_fail+1) — paper5 reaches
+        # Exp/Obs = -16 on DY Run 2. The ratio keeps its sign (it is the
+        # result); the error bar is a magnitude.
+        errs.append(abs(t / o) * _np.hypot(te / t, oe / o) if t else 0.0)
+    if not names:
+        raise SystemExit(f"{args.npz} holds none of {ests}")
+
+    # An estimator can DIVERGE rather than merely be wrong: `paper5` in the
+    # trilepton region reaches Exp/Obs 17-47 with ~27% of its lepton
+    # evaluations clamped, because its f saturates and F = f/(1-f) has a pole.
+    # Letting it set the y range flattens every informative bar onto the axis,
+    # so bars above `--bars-offscale` are excluded from the range and drawn off
+    # the top with their true value printed inside, which _closure_bars already
+    # does. Excluded from the RANGE only -- never from the chart.
+    off = float(args.bars_offscale)
+    # Off scale in EITHER direction. A negative predicted total is not a small
+    # number, it is a broken estimator, and letting it set the lower limit
+    # flattens every real bar just as a huge one does at the top.
+    inr = [i for i, v in enumerate(vals) if 0.0 <= v <= off]
+    if not inr:                       # everything diverged; show it all
+        inr = list(range(len(vals)))
+    v_in = _np.array([vals[i] for i in inr])
+    e_in = _np.array([errs[i] for i in inr])
+    lo = min(list(v_in - e_in) + [1.0])
+    hi = max(list(v_in + e_in) + [1.0])
+    n_off = len(vals) - len(inr)
+    if n_off:
+        log.warning("%d bar(s) outside [0, %.2f] drawn off scale: %s", n_off, off,
+                    ", ".join(f"{names[i]}={vals[i]:.2f}"
+                              for i in range(len(vals))
+                              if not (0.0 <= vals[i] <= off)))
+    pad = max(0.03 * (hi - lo), 0.02)
+    # Rounded: _closure_bars prints the lower limit verbatim in its
+    # "y-axis truncated at ..." note, and 0.7799999 reads as a bug.
+    ylim = (_np.floor((lo - pad) * 100) / 100, _np.ceil((hi + pad) * 100) / 100)
+
+    trilep = "trilepton" in d.files
+    lab = str(d["era_label"][0]) if "era_label" in d.files else ""
+    what = "PER EVENT" if trilep else "PER MUON"
+    title = args.bars_title or (
+        f"Inclusive closure {what}" + (f" — {args.bars_sample}" if
+                                       args.bars_sample else "")
+        + (f", {lab}" if lab else ""))
+
+    def human(n):
+        return f"{n/1e6:.2f}M" if n >= 1e6 else f"{int(n):,}"
+
+    # Counts come from the npz, never from a second read of the input.
+    if "n_rows" in d.files and "n_tight" in d.files:
+        stat = (f"{human(d['n_rows'][0])} loose rows  ·  Observed = "
+                f"{o:,.0f} weighted ({human(d['n_tight'][0])} tight rows)")
+    elif "n_events" in d.files:
+        stat = (f"{human(d['n_events'][0])} events  ·  "
+                f"Observed = {o:,.0f} weighted")
+    else:
+        stat = f"Observed = {o:,.0f} weighted"
+    region = args.bars_region or (
+        "3 loose $\\mu$, 0 veto e, DblMu trigger" if trilep else
+        "1 loose $\\mu$ + away jet > 40 GeV, no MET/$M_T$ cut")
+    sub = args.bars_subtitle or (
+        f"{region}  ·  {stat}  ·  matrix form, the sum bkg.cc computes")
+    if "source" in d.files and str(d["source"][0]).startswith("data"):
+        cap = ("Fake rate measured on DATA (MeasReg, prompt MC subtracted) and "
+               "only APPLIED here. "
+               + ("Observed = data - prompt MC (scale %.2f). " % float(d["prompt_sub"][0])
+                  if "prompt_sub" in d.files else "")
+               + "Error bars are statistical only.")
+    else:
+        cap = ("Fake rate measured on QCD_MuEnriched and only APPLIED here — "
+               "nothing is retrained. Error bars are statistical only and nothing "
+               "in them covers model uncertainty; on these samples they are the "
+               "dominant caveat, not a footnote.")
+    out = Path(args.out)
+    dest = out / "closure_bars.png" if out.suffix != ".png" else out
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    # `tight` moves the "y-axis truncated" note to the top and puts a label
+    # that would straddle the truth line inside its bar instead. It is meant for
+    # a narrow y range, which is what a per-era trilepton panel has once a
+    # diverging arm is off scale -- the note otherwise lands on the last bar.
+    _closure_bars(names, vals, fam, ylim, title, sub, cap, dest,
+                  errs=errs, kinds=kinds, tight=(ylim[1] - ylim[0]) < 0.30,
+                  legend=("Red = the binned map bkg.cc deploys today   ·   "
+                          "grey = the reference arm   ·   "
+                          "blue = jet-local arms"))
+    log.info("Wrote %s   %s", dest, "  ".join(
+        f"{n} {v:.3f}+-{e:.3f}" for n, v, e in zip(names, vals, errs)))
 
 
 def pair(args) -> None:
@@ -1664,8 +2822,13 @@ def era_table(args) -> None:
     from src.utils import get_logger
     log = get_logger("neuralff.closure_root")
 
-    paths = sorted(Path().glob(args.npz)) or sorted(Path("/").glob(
-        args.npz.lstrip("/")))
+    # Path().glob() raises on an absolute pattern rather than returning
+    # nothing, so the absolute case has to be dispatched before the call, not
+    # left to the `or`.
+    if args.npz.startswith("/"):
+        paths = sorted(Path("/").glob(args.npz.lstrip("/")))
+    else:
+        paths = sorted(Path().glob(args.npz))
     if not paths:
         raise SystemExit(f"no npz matching {args.npz}")
 
@@ -1747,8 +2910,6 @@ def era_table(args) -> None:
 # Two passes for the same reason as the closure plots: awkward lives in the
 # venv, ROOT and cmsstyle live in the container.
 
-AA_PYTHON = "/data6/Users/snuintern2/folder/sknano/new/aa/SKNanoAnalyzer/python"
-
 DATAMC_AXIS = {
     "sv_masssum": ("#Sigma m_{SV} [GeV]", "#Sigma m_{SV}"),
     "jet_nconst": ("N_{const}(jet)", "N_{const}"),
@@ -1760,6 +2921,12 @@ DATAMC_AXIS = {
     "ev_met": ("PUPPI E_{T}^{miss} [GeV]", "E_{T}^{miss}"),
     "ev_mt": ("M_{T}(#mu, E_{T}^{miss}) [GeV]", "M_{T}"),
     "ev_njet40": ("N_{jets} (p_{T} > 40 GeV)", "N_{jet}"),
+    # The two c-arm candidates. Both are a muon momentum transverse to the jet
+    # axis, but they are NOT the same quantity (|r| 0.591): mu_jetPtRelv2 is the
+    # NanoAOD Muon branch and is never missing, jet_ptrel is computed in fake.cc
+    # from the matched jet and is NaN when there is none.
+    "mu_jetPtRelv2": ("p_{T}^{rel}(#mu, jet) [GeV]", "p_{T}^{rel} (Muon br.)"),
+    "jet_ptrel": ("p_{T}^{rel}(#mu, jet) [GeV], jet-derived", "p_{T}^{rel}"),
 }
 
 
@@ -1938,7 +3105,7 @@ FLAV_NOTE = {"QCD MuEnriched": "QCD #mu-enriched",
 FLAV_LUMI = {"2016preVFP": 19.5, "2016postVFP": 16.8, "2017": 41.5,
              "2018": 59.83, "Run2": 138.0,
              "2022": 7.98, "2022EE": 26.67, "2023": 17.794, "2023BPix": 9.45,
-             "Run3": 61.9}
+             "Run3": 61.9, "2024": 108.95}
 RUN_ERAS = {"Run2": ["2016preVFP", "2016postVFP", "2017", "2018"],
             "Run3": ["2022", "2022EE", "2023", "2023BPix"]}
 
@@ -2030,8 +3197,23 @@ def flavour_draw(args) -> None:
             ymax = max(ymax, h.GetMaximum())
             hists.append((h, name, float(d[f"{tag}__{name}__frac"][0])))
             keep.append(h)
+        # --logy is not cosmetic for these inputs: p_{T}^{rel} and the sv_*
+        # block fall by five or six orders of magnitude, and on a linear axis
+        # every flavour is one spike in the first two bins with the entire
+        # discriminating tail flattened onto zero. Opt-in, so figures already
+        # made with this mode are unchanged unless they are re-run with it.
+        logy = bool(getattr(args, "logy", False))
+        if logy:
+            cvs.SetLogy()
+            pos = [h.GetBinContent(i) for h, _n, _f in hists
+                   for i in range(1, h.GetNbinsX() + 1)
+                   if h.GetBinContent(i) > 0]
+            ylo = max(min(pos), ymax * 1e-7) if pos else 1e-6
         for k, (h, _n, _f) in enumerate(hists):
-            h.GetYaxis().SetRangeUser(0, ymax * 1.45)
+            if logy:
+                h.GetYaxis().SetRangeUser(ylo * 0.5, ymax * 5)
+            else:
+                h.GetYaxis().SetRangeUser(0, ymax * 1.45)
             h.Draw("hist" if k == 0 else "hist&same")
 
         tex = ROOT.TLatex(); tex.SetNDC()
@@ -2094,6 +3276,25 @@ def main() -> None:
                         "fr_scan.npz with ROOT. Needs ROOT, so it runs in the "
                         "container; --npz points at the npz and --out at the "
                         "directory to write into.")
+    p.add_argument("--bars", action="store_true",
+                   help="pass 3 (venv, matplotlib -- NOT ROOT): the inclusive "
+                        "closure bar chart, predicted/truth per estimator, to "
+                        "<out>/closure_bars.png. The bar set comes from "
+                        "--only-arms.")
+    p.add_argument("--bars-sample", default="",
+                   help="--bars only: sample name for the title, e.g. 'DY'")
+    p.add_argument("--bars-title", default="",
+                   help="--bars only: replace the whole title")
+    p.add_argument("--bars-subtitle", default="",
+                   help="--bars only: replace the whole subtitle, counts included")
+    p.add_argument("--bars-offscale", default="2.0",
+                   help="--bars only: bars above this are excluded from the "
+                        "y-range and drawn off the top with their value "
+                        "printed inside. Stops a diverging arm (paper5 in the "
+                        "trilepton region) from flattening the chart.")
+    p.add_argument("--bars-region", default="",
+                   help="--bars only: the selection clause of the subtitle; "
+                        "defaults to the per-muon or trilepton region text")
     p.add_argument("--pair", action="store_true",
                    help="pass 3, stitch flat|neural two-up for the deck")
     p.add_argument("--summary", action="store_true",
@@ -2129,8 +3330,71 @@ def main() -> None:
                         "files. 1e2mu evaluates its electron slot with the "
                         "electron model and map (--config-el, --source-el).")
     p.add_argument("--closnff",
-                   default="/gv0/Users/snuintern2/SKNanoOutput/closnff",
-                   help="--trilepton only: holds <era>_clos/TT*_powheg.root")
+                   default=os.environ.get("SKNANO_OUTPUT", "/gv0/Users/snuintern2/SKNanoOutput") + "/closnff",
+                   help="--trilepton only: holds <era>_clos/TT*_powheg.root. "
+                        "Accepts a COMMA-SEPARATED list of roots, overlaid: the "
+                        "union of the matches, deduplicated on (directory, "
+                        "file) with the last root listed winning. Use it to "
+                        "take the healthiest copy of each era across two "
+                        "submission tags, e.g. "
+                        "'.../closnff/OpenJet,.../closnff/OpenJet_Skip2Mu' "
+                        "where 2017_closttop is a zero-key stub under the "
+                        "first. Safe for --channel 3mu across a Skip2Mu "
+                        "boundary; see the comment at the glob.")
+    p.add_argument("--by-flavour", action="store_true",
+                   help="--dump (with or without --trilepton): also accumulate "
+                        "per-flavour truth and expected sums in the SAME pass, "
+                        "into flavsplit__<cat>__{truth,exp_<est>} keys of the "
+                        "same npz. Categories are 0=b 1=c 2=uds 3=g 4=pileup "
+                        "-1=jet-less (a real class, not a sentinel) and, "
+                        "trilepton only, -9=unlabelled (0 or >1 non-prompt). "
+                        "Replaces re-running the dump once per "
+                        "`--select 'fake_flavor == N'`, and the sums are "
+                        "asserted to partition the inclusive totals. NOTE the "
+                        "distinct --flavour-dump, which is a different mode "
+                        "(per-flavour SHAPES of one variable).")
+    p.add_argument("--z-window", type=float, default=Z_WINDOW_3MU_Z,
+                   help="--channel 3mu_z / 3mu_zraw: half-width [GeV] of both the Z-tag window "
+                        "|M(Z) - 91.2| < w and the ambiguity veto on the other OS pair (default 15)")
+    p.add_argument("--flavour-col", default="flavor",
+                   help="--by-flavour: the label column (per-muon) / per-slot branch suffix "
+                        "(trilepton). `flavor_dr` = the dR<0.4 hardest-jet label of the r23drjet "
+                        "production (default `flavor`, the NanoAOD jetIdx match)")
+    p.add_argument("--np-min-dr", type=float, default=0.,
+                   help="--channel 3mu_z / 3mu_zraw: require dR(FR muon, each other muon) > this "
+                        "(default 0 = off; closnff has no lepton-lepton dR cut)")
+    p.add_argument("--simulation", action="store_true",
+                   help="--draw-cms: 'CMS Simulation' on one line with no 'Work in "
+                        "progress', and the legend reads 'MC, Observed' / 'MC, Expected'")
+    p.add_argument("--legend-arms", action="store_true",
+                   help="--summary: label each neural arm by its name instead of "
+                        "the bare 'neural' (for figures with several neural arms)")
+    p.add_argument("--prompt-sub", action="store_true",
+                   help="--dump --trilepton only: the DATA closure. Rows with "
+                        "isData keep w = 1; MC rows are kept only where every "
+                        "FR-slot lepton is prompt and enter with w -> -k*w "
+                        "(k = --prompt-scale), so Observed and Expected are "
+                        "data minus prompt MC. Data rows are read only from the "
+                        "channel's own primary dataset (CHANNEL_DATA_PD).")
+    p.add_argument("--prompt-scale", type=float, default=1.0,
+                   help="k for --prompt-sub (the +-20%% systematic: 0.8, 1.2)")
+    p.add_argument("--truth-fake", action="store_true",
+                   help="--dump --trilepton only: restrict Observed to events "
+                        "with at least one non-prompt lepton, reproducing "
+                        "bkg.cc:230-233 ('both prompt -> prompt, else fake'). "
+                        "Required for --channel 2mu, where the all-tight SR is "
+                        "dominated by genuinely prompt dimuon pairs the matrix "
+                        "method never claims to predict. Expected is NOT "
+                        "filtered: p = 1 is supposed to absorb sideband prompt "
+                        "contamination. Pointless for 3mu, where a third muon "
+                        "is a fake by construction.")
+    p.add_argument("--closnff-tag", default="clos",
+                   help="--trilepton --era only: the submission tag, i.e. the "
+                        "suffix of the <era>_<tag>/ directory. `clos` is the "
+                        "AN's ttbar selection; `closdy` is the DY submission "
+                        "run with --userflags OpenJet, whose jet>=2 && "
+                        "b-jet>=1 is left to --select instead. Ignored without "
+                        "--era, where --closnff-glob carries the directory.")
     p.add_argument("--label", default=None,
                    help="--dump --trilepton only: stamp an arbitrary label into "
                         "the npz for the panel header (e.g. Run2, Run3 for an "
@@ -2144,6 +3408,15 @@ def main() -> None:
                    help="collate several per-era npz (--npz is a GLOB here) "
                         "into one markdown table of Exp/Obs +- stat. Needs "
                         "neither ROOT nor torch.")
+    p.add_argument("--closnff-exclude", default="",
+                   help="comma-separated substrings; any matched file is "
+                        "SKIPPED. `DYJets*` also matches the alternative-"
+                        "generator samples (DYJets_MG, DYJets10to50_MG, "
+                        "DYJetsToMuMu_MiNNLO), which are different generators "
+                        "for the SAME process — summing them double-counts DY. "
+                        "Measured: including DYJets_MG took the 2016preVFP DY "
+                        "closure's Observed from 1048.7 to 2049.4. Use "
+                        "'_MG,_MiNNLO' for the DY tags.")
     p.add_argument("--closnff-glob", default="*_clos/TTLL_powheg.root",
                    help="--trilepton only: which samples go in. TTLL alone by "
                         "default, matching the AN's Skim_TriLep_TTLL_powheg; "
@@ -2155,12 +3428,40 @@ def main() -> None:
                         "'ev_nawayjetb40 == 1'. The DY+b closure region is a "
                         "subset of the DY parquet rather than a sample of its "
                         "own, and copying nff.yaml to add two lines is worse "
-                        "than a flag. --dump only.")
+                        "than a flag. Both dumps: --dump ANDs it into the "
+                        "config's `select:` block, --dump --trilepton cuts the "
+                        "`clos` tree rows directly (e.g. 'ev_nbjet >= 1').")
+    p.add_argument("--split", default="all",
+                   choices=["all", "train", "val", "test"],
+                   help="per-muon --dump only: restrict to one fold of the "
+                        "training split, read from the arms' own checkpoints. "
+                        "Meant for the SELF-closure, where --ntuples is the "
+                        "sample the arms were trained on and 'all' would be "
+                        "63%% in-sample; 'test' is the held-out quarter and is "
+                        "the same population the arm table's `QCD closure` "
+                        "column is computed on. Refuses to run if the arms do "
+                        "not share one split or if the loaded row count does "
+                        "not match it.")
+    p.add_argument("--weight-vars", default=None,
+                   help="comma list of theory variations of the APPLICATION "
+                        f"sample, from {sorted(SCALE_VARS)}. One npz per "
+                        "variation, so --npz must contain '{var}'. The "
+                        "estimators are untouched — only the fill weight is "
+                        "rescaled. Needs the `nffs` tag's parquet. --dump only.")
     p.add_argument("--ntuples",
                    default="fakeflavor/data/ntuples_nff/TTLJ.parquet")
     p.add_argument("--models", default="neuralff/data/models")
     p.add_argument("--source", default="qcd")
     p.add_argument("--source-sample", default="QCD_MuEnriched")
+    p.add_argument("--source-ntuples", default=None,
+                   help="the parquet the source map/model was measured on, "
+                        "e.g. fakeflavor/data/ntuples_nff3/QCD_MuEnriched.parquet. "
+                        "REQUIRED when the config sets compare.official_json: "
+                        "null (nff_wp.yaml, nff_pog.yaml) — the binned `flat` "
+                        "reference is then measured from this sample under the "
+                        "config's own `select:`, era by era, instead of read "
+                        "from fr/fakerate_muon_*.json. Ignored otherwise. Same "
+                        "flag and same meaning as transfer.py's.")
     # Electron counterparts, consulted only when a slot is an electron
     # (--channel 1e2mu). A 3Mu run never touches these, so it needs neither
     # enff.yaml nor a trained electron model.
@@ -2250,6 +3551,8 @@ def main() -> None:
         draw_cms(args)
     elif args.fr_scan_draw:
         fr_scan_draw(args)
+    elif args.bars:
+        bars(args)
     elif args.pair:
         pair(args)
     elif args.grid:
@@ -2259,7 +3562,7 @@ def main() -> None:
     elif args.era_table:
         era_table(args)
     else:
-        raise SystemExit("pick --dump, --draw, --datamc-dump, --datamc-draw, "
+        raise SystemExit("pick --dump, --draw, --bars, --datamc-dump, --datamc-draw, "
                          "--fr-scan-draw, --pair, "
                          "--grid, --summary or "
                          "--era-table")

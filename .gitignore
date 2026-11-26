@@ -21,6 +21,7 @@ neuralff/data/
 neuralff/plots/
 fakeflavor/plots/
 fakerate/plots/
+transfer/plots/
 fakerate/yes/
 
 # LaTeX build products

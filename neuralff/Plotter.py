@@ -421,5 +421,3 @@ class ComparisonCanvas():
     def draw(self):
         self.cvs.Draw()
         
-    def savefig(self, name):
-        self.cvs.SaveAs(f"/data6/Users/snuintern2/Higgs/Tools/run2/v10/{name}")

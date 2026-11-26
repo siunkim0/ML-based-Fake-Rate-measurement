@@ -128,6 +128,227 @@ def nan_flag_name(feature: str) -> str:
 # parquet has to be rebuilt.
 LOG_PREFIX = "log_"
 
+# Reconstructed, explicitly defined research observables. No truth, tight-WP
+# variable or raw muon pT enters these definitions. This does not by itself
+# establish overlap or transfer safety: every candidate still needs validation.
+# Undefined ratios are NaN, never an arbitrary large number or epsilon ratio.
+ENGINEERED_FEATURES = {
+    "eng_had_chfrac": (["jet_chHEF", "jet_neHEF"], "chHEF / (chHEF + neHEF)"),
+    "eng_nonmu_chfrac": (["jet_chHEF", "jet_neHEF", "jet_chEmEF", "jet_neEmEF"],
+                          "(chHEF + chEmEF) / sum(four hadron/EM energy fractions)"),
+    "eng_nonmu_emfrac": (["jet_chHEF", "jet_neHEF", "jet_chEmEF", "jet_neEmEF"],
+                          "(chEmEF + neEmEF) / sum(four hadron/EM energy fractions)"),
+    "eng_component_entropy": (["jet_chHEF", "jet_neHEF", "jet_chEmEF", "jet_neEmEF"],
+                              "-sum(q_i log(q_i))/log(4), q_i = f_i/sum(four fractions); not constituent entropy"),
+    "eng_charged_dau_ratio": (["mu_jetNDauCharged", "jet_nconst"],
+                             "Muon_jetNDauCharged / Jet_nConstituents; a multiplicity proxy, not an exact charged fraction"),
+    "eng_const_density": (["jet_nconst", "jet_area"], "Jet_nConstituents / active jet area"),
+    "eng_axis_density": (["jet_dr_mu", "jet_nconst", "jet_area"],
+                         "DeltaR(mu,jet) * sqrt(Jet_nConstituents / active jet area)"),
+    "eng_axis_area": (["jet_dr_mu", "jet_area"],
+                      "DeltaR(mu,jet) / sqrt(active jet area/pi); area is not a literal jet boundary"),
+    "eng_ptrel_asym": (["mu_jetPtRelv2", "jet_ptrel"],
+                       "(Muon_jetPtRelv2 - custom jet_ptrel) / (Muon_jetPtRelv2 + custom jet_ptrel)"),
+    "eng_ptrel_over_conept": (["mu_jetPtRelv2", "mu_conept"],
+                              "Muon_jetPtRelv2 / mu_conept; representation-only control for SV3+p"),
+    "eng_assoc_lepton_ratio": (["jet_nmuons", "jet_nelectrons", "jet_nconst"],
+                               "(Jet_nMuons + Jet_nElectrons) / Jet_nConstituents; associated-object count ratio"),
+    "eng_deepjet_cscore": (["jet_deepjet_cvl", "jet_deepjet_cvb"],
+                          "CvL*CvB/(CvL+CvB-CvL*CvB): normalized charm tagger score under the shared b/c/light denominator convention; not a calibrated flavour probability"),
+    "eng_ptrel_per_sqrt_nconst": (["mu_jetPtRelv2", "jet_nconst"],
+                                  "Muon_jetPtRelv2/sqrt(Jet_nConstituents); multiplicity-normalized transverse scale, a representation hypothesis"),
+}
+
+
+# Axis definitions for a BINNED map -- never model inputs, which is why they
+# live apart from ENGINEERED_FEATURES (whose definitions promise no raw muon pT).
+# A binned map reads ONE value per row, so a per-row choice between two columns
+# cannot combine them into a label proxy the way (jet_pt, mu_pt) does in a
+# network.
+AXIS_FEATURES = {
+    # The muon's source-jet pT, with the jet-less muons put where they belong.
+    # NanoAOD stores AK4 jets above 15 GeV only, so Muon_jetIdx < 0 means the
+    # jet the muon sits in was BELOW 15 GeV (measured: the stored source jets of
+    # 10-15 GeV muons have a sharp lower edge at ~15, smeared only by the
+    # re-applied JEC). Such a jet is ~the muon itself: it holds >= mu_pt and
+    # < 15 GeV, so min(mu_pt, 14.99) files it in the lowest jet-pT bins,
+    # ordered by its lower bound. Jet-less muons are the most isolated fakes
+    # (tight fraction 0.54 at 10-12 GeV vs 0.24 with a jet), so dropping them
+    # or giving them F = 0 loses ~35% of the tight truth at 10-12 GeV.
+    "axis_jetpt": (["jet_pt", "mu_pt"],
+                   "source-jet pT; min(mu_pt, 14.99) when no jet was stored (< 15 GeV)"),
+}
+
+# ---- 3D binned maps: conePt x |eta| x ONE flavour-sensitive category ---------
+# The existing 2D map code (compare.binned_fr / transfer.flat_fake_rate) is
+# reused unchanged by stacking the categories along the pt axis: category k
+# occupies [10 + 90k, 100 + 90k) and holds clip(conePt, 10, 99.99) + 90k, so the
+# blocks are contiguous and a conePt edge e of category k is e + 90k. Overflow
+# above conePt 100 is therefore CLIPPED into the last conePt bin, as fake.cc and
+# bkg.cc do. Category 0 is ALWAYS the jet-less muons (no stored source jet: no
+# DeepJet score, no SV, pTrel 0), with coarse conePt bins because they sit at
+# conePt < 14; the flavour categories are for muons that have a jet.
+CONEPT_EDGES = [10., 12., 14., 17., 20., 30., 50., 100.]
+JETLESS_EDGES = [10., 12., 14., 100.]
+_CAT_OFFSET = 90.
+
+
+def _cats_sv(c):          # no SV / SV
+    return (np.nan_to_num(np.asarray(c["sv_masssum"], float), nan=0.) > 0).astype(int)
+
+
+def _cats_svm(c):         # no SV / SV mass <= 1.8 (~ the D mass) / > 1.8
+    m = np.nan_to_num(np.asarray(c["sv_masssum"], float), nan=0.)
+    return np.where(m <= 0, 0, np.where(m <= 1.8, 1, 2))
+
+
+def _cats_dj(c):          # DeepJet b, ~ the Run 2 L / M / T working points
+    return np.digitize(np.nan_to_num(np.asarray(c["jet_deepjet_b"], float), nan=0.),
+                       [0.05, 0.3, 0.7])
+
+
+def _cats_ptrel(c):       # QCD quartiles of Muon_jetPtRelv2 [GeV]
+    return np.digitize(np.asarray(c["mu_jetPtRelv2"], float), [1.6, 2.7, 4.2])
+
+
+def _cats_cvb(c):         # QCD quartiles of DeepJet CvB (b vs c: < 0.2 is 97% b)
+    return np.digitize(np.asarray(c["jet_deepjet_cvb"], float), [0.289, 0.574, 0.736])
+
+
+def _cats_cvl(c):         # QCD quartiles of DeepJet CvL (c vs light)
+    return np.digitize(np.asarray(c["jet_deepjet_cvl"], float), [0.068, 0.171, 0.52])
+
+
+def _cats_ctag(c):        # DeepJet c-tag WP none / L / M / T (~ the 2017-18 values),
+    cvl = np.asarray(c["jet_deepjet_cvl"], float)      # tightest passed wins. In fake
+    cvb = np.asarray(c["jet_deepjet_cvb"], float)      # muon jets they barely separate
+    t = (cvl > 0.282) & (cvb > 0.267)                  # b from c: T is still 72% b
+    m = (cvl > 0.099) & (cvb > 0.325)
+    l = (cvl > 0.038) & (cvb > 0.246)
+    return np.where(t, 3, np.where(m, 2, np.where(l, 1, 0)))
+
+
+def _cats_sv3(c):         # the sv3 inputs, binned: SV mass (3) x N_const (<=16, >16)
+    n = np.nan_to_num(np.asarray(c["jet_nconst"], float), nan=0.)
+    return _cats_svm(c) * 2 + (n > 16).astype(int)
+
+
+# name -> (extra columns, number of with-jet categories, category function, doc)
+COMPOSITE_AXES = {
+    "axis_c2d":    ([], 0, None, "conePt only, measured (control for the published map)"),
+    "axis_cjet":   ([], 1, lambda c: np.zeros(len(c["jet_pt"]), int),
+                    "jet-less | with jet (control: what separating the jet-less buys)"),
+    "axis_csv":    (["sv_masssum"], 2, _cats_sv, "jet-less | no SV | SV"),
+    "axis_csvm":   (["sv_masssum"], 3, _cats_svm, "jet-less | no SV | SV mass <= 1.8 | > 1.8"),
+    "axis_cdj":    (["jet_deepjet_b"], 4, _cats_dj,
+                    "jet-less | DeepJet b < 0.05 | < 0.3 | < 0.7 | >= 0.7"),
+    "axis_cptrel": (["mu_jetPtRelv2"], 4, _cats_ptrel,
+                    "jet-less | pTrel < 1.6 | < 2.7 | < 4.2 | >= 4.2 GeV"),
+    "axis_ccvb":   (["jet_deepjet_cvb"], 4, _cats_cvb,
+                    "jet-less | DeepJet CvB quartiles (< 0.289, < 0.574, < 0.736, >=)"),
+    "axis_ccvl":   (["jet_deepjet_cvl"], 4, _cats_cvl,
+                    "jet-less | DeepJet CvL quartiles (< 0.068, < 0.171, < 0.52, >=)"),
+    "axis_cctag":  (["jet_deepjet_cvl", "jet_deepjet_cvb"], 4, _cats_ctag,
+                    "jet-less | DeepJet c-tag none / L / M / T"),
+    "axis_csv3":   (["sv_masssum", "jet_nconst"], 6, _cats_sv3,
+                    "jet-less | SV mass (none, <= 1.8, > 1.8) x N_const (<= 16, > 16)"),
+}
+for _n, (_cols, _k, _f, _doc) in COMPOSITE_AXES.items():
+    AXIS_FEATURES[_n] = (["mu_conept", "jet_pt", *_cols], _doc)
+
+
+def composite_edges(name: str) -> list[float]:
+    """The pt-axis edges of a COMPOSITE_AXES map, category blocks in order."""
+    k = COMPOSITE_AXES[name][1]
+    if name == "axis_c2d":
+        return list(CONEPT_EDGES)
+    edges = list(JETLESS_EDGES)
+    for i in range(1, k + 1):
+        edges += [e + _CAT_OFFSET * i for e in CONEPT_EDGES[1:]]
+    return edges
+
+
+def _composite_column(cols: dict, name: str) -> np.ndarray:
+    _, k, catf, _ = COMPOSITE_AXES[name]
+    cp = np.clip(np.asarray(cols["mu_conept"], float), 10., 99.99)
+    if name == "axis_c2d":
+        return cp
+    has_jet = np.isfinite(np.asarray(cols["jet_pt"], float))
+    cat = np.where(has_jet, catf(cols) + 1, 0)
+    assert cat.max() <= k, (name, cat.max(), k)
+    return cp + _CAT_OFFSET * cat
+
+
+# Built FROM a tight-WP ingredient (Muon_sip3d), so kept out of ENGINEERED_FEATURES,
+# whose definitions promise none. Research only: the Case 3 (SIP3D label) test of
+# whether the IP3D uncertainty transfers QCD -> ttbar (2026-10-06). Its finite-bin
+# light-flavour dAUC on SIP3D < 3 is +0.042 (IP3D itself +0.447): sigma_3D is the
+# covariance projected on the IP direction, so it is a mild label proxy. Never a
+# deployment input under a SIP3D-containing tight.
+LABEL_INGREDIENT_FEATURES = {
+    "lbl_ip3d_err": (["mu_ip3d", "mu_sip3d"],
+                     "Muon_ip3d / Muon_sip3d in micrometres: the 3D IP uncertainty "
+                     "(track (+) PV covariance projected on the IP direction); NaN where sip3d = 0"),
+}
+
+
+def required_columns(name: str) -> list[str]:
+    """Expand derived observables to the stored parquet columns they need."""
+    if name.startswith(LOG_PREFIX):
+        return required_columns(name[len(LOG_PREFIX):])
+    if name in ENGINEERED_FEATURES:
+        return list(ENGINEERED_FEATURES[name][0])
+    if name in LABEL_INGREDIENT_FEATURES:
+        return list(LABEL_INGREDIENT_FEATURES[name][0])
+    if name in AXIS_FEATURES:
+        return list(AXIS_FEATURES[name][0])
+    return [name]
+
+
+def _engineered_column(cols: dict, name: str) -> np.ndarray:
+    a = [np.asarray(cols[k], dtype=np.float64) for k in ENGINEERED_FEATURES[name][0]]
+    valid = np.logical_and.reduce([np.isfinite(x) & (x >= 0) for x in a])
+    def ratio(num, den):
+        return np.divide(num, den, out=np.full_like(num, np.nan), where=valid & (den > 0))
+    if name == "eng_had_chfrac":
+        return ratio(a[0], a[0]+a[1])
+    if name in ("eng_nonmu_chfrac", "eng_nonmu_emfrac", "eng_component_entropy"):
+        total = sum(a)
+        if name == "eng_nonmu_chfrac":
+            return ratio(a[0]+a[2], total)
+        if name == "eng_nonmu_emfrac":
+            return ratio(a[2]+a[3], total)
+        out = np.zeros_like(total)
+        for x in a:
+            q = ratio(x, total)
+            term = np.zeros_like(q)
+            good = q > 0
+            term[good] = q[good]*np.log(q[good])
+            out -= term
+        out /= np.log(4)
+        out[~valid | (total <= 0)] = np.nan
+        return out
+    if name in ("eng_charged_dau_ratio", "eng_const_density", "eng_ptrel_over_conept"):
+        return ratio(a[0], a[1])
+    if name == "eng_axis_density":
+        return a[0]*np.sqrt(ratio(a[1], a[2]))
+    if name == "eng_axis_area":
+        return ratio(a[0], np.sqrt(a[1]/np.pi))
+    if name == "eng_ptrel_asym":
+        return ratio(a[0]-a[1], a[0]+a[1])
+    if name == "eng_assoc_lepton_ratio":
+        return ratio(a[0]+a[1], a[2])
+    if name == "eng_deepjet_cscore":
+        valid &= (a[0] <= 1) & (a[1] <= 1)
+        out = ratio(a[0]*a[1], a[0]+a[1]-a[0]*a[1])
+        # Both rounded ratios can vanish for zero charm score. No b/light
+        # decomposition is inferred from that degenerate endpoint.
+        out[valid & (a[0] == 0) & (a[1] == 0)] = 0.
+        return out
+    if name == "eng_ptrel_per_sqrt_nconst":
+        return ratio(a[0], np.sqrt(a[1]))
+    raise KeyError(name)
+
 
 def base_column(name: str) -> str:
     """The parquet column a feature name needs; identity unless it is `log_*`."""
@@ -135,12 +356,152 @@ def base_column(name: str) -> str:
 
 
 def column(cols: dict, name: str) -> np.ndarray:
-    """Feature values, deriving `log_<x>` from `<x>` when it is not stored."""
+    """Feature values, deriving declared observables and log transforms as needed."""
     if name in cols:
         return np.asarray(cols[name])
+    if name in ENGINEERED_FEATURES:
+        return _engineered_column(cols, name)
+    if name == "lbl_ip3d_err":
+        ip = np.asarray(cols["mu_ip3d"], dtype=np.float64)
+        sip = np.asarray(cols["mu_sip3d"], dtype=np.float64)
+        ok = np.isfinite(ip) & np.isfinite(sip) & (sip > 0)
+        return np.divide(np.abs(ip), np.abs(sip), out=np.full_like(ip, np.nan), where=ok) * 1e4
+    if name in COMPOSITE_AXES:
+        return _composite_column(cols, name)
+    if name == "axis_jetpt":
+        jp = np.asarray(cols["jet_pt"], dtype=np.float64)
+        return np.where(np.isfinite(jp) & (jp > 0), jp,
+                        np.minimum(np.asarray(cols["mu_pt"], dtype=np.float64), 14.99))
     if name.startswith(LOG_PREFIX):
-        return np.log1p(np.asarray(cols[base_column(name)], dtype=np.float64))
+        return np.log1p(np.asarray(column(cols, name[len(LOG_PREFIX):]), dtype=np.float64))
     raise KeyError(name)
+
+
+CONSTITUENT_FEATURE_DEFINITIONS = {
+    "const_other_n": "Number of other constituents with positive shape weight times pT",
+    "const_other_ptd": "sqrt(sum(q_i^2))/sum(q_i), q_i=shape_weight_i*pT_i; exclude only the probe PF identity",
+    "const_other_width": "sum(q_i*DeltaR(i,other-constituent vector-sum axis))/sum(q_i)",
+    "const_other_r50": "Smallest constituent radius containing >=50% of other-constituent scalar q",
+    "const_mu_core_relative": "DeltaR(probe muon,other-constituent axis)/R50; undefined for R50=0",
+    "const_other_track_n": "Other eligible charged tracks with pT>=track_pt_min and |eta|<2.4",
+    "const_other_disp_n": "Eligible other tracks with |3D IP significance|>sip_threshold",
+    "const_other_disp_fraction": "Displaced / eligible other track count; undefined for zero eligible tracks",
+    "const_other_sip3d_second": "Second-largest |3D IP significance| among eligible other tracks",
+}
+
+
+def constituent_observables(candidates: dict, probe_index, mu_eta, mu_phi, *,
+                           complete, track_pt_min=1., sip_threshold=3.) -> dict:
+    """Compute the proposed 1–3 observables in batches of source-jet constituents.
+
+    Each jagged row must contain the COMPLETE constituents of the probe's
+    source AK4 jet, with an explicit local PF identity for the probe. A radius
+    match to a partial AK8/PF table does not satisfy this contract. ``complete``
+    records producer-level completeness, not a guess from geometric proximity.
+    Invalid/incomplete rows remain in the output with NaNs and validity flags.
+
+    Required candidate arrays: pt, eta, phi. Optional shape_weight defaults to
+    one (appropriate after selecting Run-2 CHS constituents); weights must
+    match the chosen constituent definition. Track information is optional but
+    sip3d and track_valid must be supplied together. track_valid identifies an
+    eligible charged high-purity track with a measured 3D IP significance
+    relative to the explicitly chosen PV. Do not substitute sqrt(dxySig^2+
+    dzSig^2), a tagger score, or the probe muon's own SIP. Missing this schema
+    makes the whole track block unknown, never zero displaced tracks.
+
+    No isolation, conePt, flavour or tight label is used. This is a calculation
+    kernel, not a validated FR input set or an adapter for the existing parquet.
+    """
+    if not np.isfinite(track_pt_min) or track_pt_min < 0 or not np.isfinite(sip_threshold) or sip_threshold < 0:
+        raise ValueError("Track thresholds must be finite and nonnegative")
+    arrays = {key: ak.Array(value) for key, value in candidates.items()}
+    for key, value in arrays.items():
+        if bool(ak.any(ak.is_none(value, axis=0))) or bool(ak.any(ak.is_none(value, axis=1))):
+            raise ValueError(f"{key}: use explicit NaN/validity flags, not missing jagged entries")
+    pt, eta, phi = [ak.values_astype(arrays[key], np.float64) for key in ("pt", "eta", "phi")]
+    counts = ak.to_numpy(ak.num(pt, axis=1))
+    n = len(counts)
+    for key, value in arrays.items():
+        if len(value) != n or not np.array_equal(ak.to_numpy(ak.num(value, axis=1)), counts):
+            raise ValueError(f"Candidate row lengths differ for {key}")
+    index = np.asarray(probe_index)
+    complete = np.asarray(complete)
+    mu_eta, mu_phi = np.asarray(mu_eta, float), np.asarray(mu_phi, float)
+    if any(a.shape != (n,) for a in (index, complete, mu_eta, mu_phi)):
+        raise ValueError("Probe index, completeness and muon directions need one value per row")
+    if index.dtype.kind not in "iu" or complete.dtype.kind != "b":
+        raise ValueError("Probe index must be integral and completeness explicitly boolean")
+    weight = ak.values_astype(arrays.get("shape_weight", ak.ones_like(pt)), np.float64)
+    other = ak.local_index(pt, axis=1) != index
+    finite = ak.to_numpy(ak.all(np.isfinite(pt) & np.isfinite(eta) & np.isfinite(phi)
+                               & np.isfinite(weight) & (pt >= 0) & (weight >= 0), axis=1))
+    source_ok = complete & (index >= 0) & (index < counts) & finite
+    q = ak.where(other, pt*weight, 0.)
+    total = ak.to_numpy(ak.sum(q, axis=1))
+    ptd_ok = source_ok & np.isfinite(total) & (total > 0)
+    den = np.where(ptd_ok, total, 1.)
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        px = ak.to_numpy(ak.sum(q*np.cos(phi), axis=1))
+        py = ak.to_numpy(ak.sum(q*np.sin(phi), axis=1))
+        pz = ak.to_numpy(ak.sum(q*np.sinh(eta), axis=1))
+        axis_pt = np.hypot(px, py)
+        axis_ok = ptd_ok & np.isfinite(pz) & np.isfinite(axis_pt) & (axis_pt > 1e-12*total)
+        axis_eta = np.arcsinh(pz/np.where(axis_ok, axis_pt, 1.))
+        axis_phi = np.arctan2(py, px)
+        delta_phi = np.arctan2(np.sin(phi-axis_phi), np.cos(phi-axis_phi))
+        radius = np.sqrt((eta-axis_eta)**2+delta_phi**2)
+        # A one-particle/collinear core has exactly zero radius. Roundoff in
+        # eta/phi reconstruction must not manufacture a finite 1e16 core ratio.
+        radius = ak.where(radius <= 1e-12, 0., radius)
+        ptd = np.sqrt(ak.to_numpy(ak.sum(q*q, axis=1)))/den
+        width = ak.to_numpy(ak.sum(ak.where(q > 0, q*radius, 0.), axis=1))/den
+    # Per-row cumulative sums avoid cross-event cancellation when momenta span
+    # many orders of magnitude. Zero-weight candidates cannot define R50.
+    order = ak.argsort(ak.where(q > 0, radius, np.inf), axis=1)
+    sorted_q = ak.to_numpy(ak.flatten(q[order]))
+    sorted_r = ak.to_numpy(ak.flatten(radius[order]))
+    offsets = np.r_[0, np.cumsum(counts)]
+    r50 = np.full(n, np.nan)
+    for i in np.flatnonzero(axis_ok):
+        lo, hi = offsets[i:i+2]
+        cdf = np.cumsum(sorted_q[lo:hi], dtype=np.float64)
+        k = np.searchsorted(cdf, .5*cdf[-1], side="left")
+        r50[i] = sorted_r[lo+k]
+    dphi_mu = np.arctan2(np.sin(mu_phi-axis_phi), np.cos(mu_phi-axis_phi))
+    dr_mu = np.hypot(mu_eta-axis_eta, dphi_mu)
+    relative_ok = axis_ok & np.isfinite(dr_mu) & (r50 > 0)
+    relative = np.divide(dr_mu, r50, out=np.full(n, np.nan), where=relative_ok)
+    out = {"const_source_valid": source_ok, "const_ptd_valid": ptd_ok,
+           "const_axis_valid": axis_ok, "const_core_relative_valid": relative_ok,
+           "const_other_n": np.where(source_ok, ak.to_numpy(ak.sum(q > 0, axis=1)), np.nan),
+           "const_other_ptd": np.where(ptd_ok, ptd, np.nan),
+           "const_other_width": np.where(axis_ok, width, np.nan),
+           "const_other_r50": r50, "const_mu_core_relative": relative}
+    has_ip, has_quality = "sip3d" in arrays, "track_valid" in arrays
+    if has_ip != has_quality:
+        raise ValueError("sip3d and track_valid must be supplied together")
+    out.update({name: np.full(n, np.nan) for name in CONSTITUENT_FEATURE_DEFINITIONS
+                if name not in out})
+    out["const_track_ip_valid"] = np.zeros(n, bool)
+    if has_ip:
+        quality = arrays["track_valid"]
+        flat_quality = ak.to_numpy(ak.flatten(quality))
+        if flat_quality.dtype.kind != "b":
+            raise ValueError("track_valid must be explicitly boolean")
+        sip = ak.values_astype(arrays["sip3d"], np.float64)
+        eligible = other & quality & (pt >= track_pt_min) & (abs(eta) < 2.4)
+        ip_ok = source_ok & ak.to_numpy(ak.all(~eligible | np.isfinite(sip), axis=1))
+        nt = ak.to_numpy(ak.sum(eligible, axis=1))
+        nd = ak.to_numpy(ak.sum(eligible & (abs(sip) > sip_threshold), axis=1))
+        ranked = ak.sort(abs(sip[eligible]), axis=1, ascending=False)
+        second = ak.to_numpy(ak.fill_none(ak.pad_none(ranked, 2, axis=1, clip=True)[:, 1], np.nan))
+        fraction = np.divide(nd, nt, out=np.full(n, np.nan), where=nt > 0)
+        out.update(const_track_ip_valid=ip_ok,
+                   const_other_track_n=np.where(ip_ok, nt, np.nan),
+                   const_other_disp_n=np.where(ip_ok, nd, np.nan),
+                   const_other_disp_fraction=np.where(ip_ok, fraction, np.nan),
+                   const_other_sip3d_second=np.where(ip_ok, second, np.nan))
+    return out
 
 
 def feature_spec(cfg: dict, name: str | None = None) -> tuple[str, dict]:
@@ -246,16 +607,16 @@ def load(parquet: Path, cfg: dict, feature_set: str | None = None,
          extra: list[str] | None = None) -> dict:
     """Read the parquet and return raw columns (no encoding yet).
 
-    `extra` pulls additional columns that are not model inputs — observables the
-    closure plots bin in, for instance. They ride along untouched.
+    `extra` pulls additional observables that are not model inputs — observables
+    the closure plots bin in, for instance. Declared definitions are materialized
+    from their stored dependencies after selection and label reconstruction.
     """
     _, fcfg = feature_spec(cfg, feature_set)
-    # base_column: a `log_<x>` feature reads `<x>` from the parquet and is
-    # derived in column(); nothing is stored twice.
-    cols = [base_column(c) for c in
-            list(fcfg["numerical"]) + list(fcfg["categorical"])]
-    cols += meta_columns(cfg)
-    cols += [base_column(c) for c in (extra or [])]
+    # Read each raw dependency once, including multi-column engineered features.
+    requested = list(fcfg["numerical"]) + list(fcfg["categorical"]) + list(extra or [])
+    cols = [raw for c in requested for raw in required_columns(c)]
+    # The map axes may be derived (AXIS_FEATURES), so expand them like inputs.
+    cols += [raw for c in meta_columns(cfg) for raw in required_columns(c)]
     cols += label_columns(cfg) + select_columns(cfg)
     arr = ak.from_parquet(parquet, columns=sorted(set(cols)))
 
@@ -274,6 +635,9 @@ def load(parquet: Path, cfg: dict, feature_set: str | None = None,
         raise ValueError(f"{parquet} has no rows")
     apply_select(out, cfg)
     apply_label(out, cfg)
+    for name in list(requested) + list(axis_cols(cfg)):
+        if name not in out:
+            out[name] = column(out, name)
     return out
 
 

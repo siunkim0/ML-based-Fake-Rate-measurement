@@ -212,6 +212,12 @@ class StackedCanvas():
         # The closure figures need 13 TeV / "Work in progress" / "Obs / Exp".
         CMS.SetEnergy(config.get("energy", 13.6))
         CMS.SetExtraText(config.get("extraText", "Preliminary"))
+        # cmsstyle keeps this as a module global, so it is reset on every canvas:
+        # one caller's "CMS Simulation" must not leak into the next figure.
+        CMS.SetCmsText(config.get("cmsText", "CMS"))
+        # 61 is precision 1, which TLatex prints verbatim; a cmsText with
+        # #font/#scale markup needs 62 (same Helvetica Bold, precision 2).
+        CMS.SetCmsTextFont(config.get("cmsTextFont", 61))
         if "lumi" in config:
             CMS.SetLumi(config["lumi"])
         self.canv = CMS.cmsDiCanvas("", config["xRange"][0], config["xRange"][-1], ymin, ymax, config["yRange"][0], config["yRange"][1], config["xTitle"], config["yTitle"], config.get("ratioTitle", "Data / Pred"), square=True, iPos=11, extraSpace=0)

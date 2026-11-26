@@ -1,0 +1,28 @@
+# dest (relative to the repository root, where the drivers read it)<TAB>source (the working copy). Read by tools/inputs.py.
+# skimmed parquets of the 2026-11-26 production
+fakeflavor/data/ntuples_nff24wpks/QCD_MuEnriched.parquet	/data6/Users/snuintern2/BDT/fakeflavor/data/ntuples_nff24wpks/QCD_MuEnriched.parquet
+fakeflavor/data/ntuples_nff24wpks/TTLJ.parquet	/data6/Users/snuintern2/BDT/fakeflavor/data/ntuples_nff24wpks/TTLJ.parquet
+fakeflavor/data/ntuples_nff24wpksdy/DY.parquet	/data6/Users/snuintern2/BDT/fakeflavor/data/ntuples_nff24wpksdy/DY.parquet
+# models: the neural fake factors (seed 42; a retrain reproduces them bit for bit) and the flavour BDTs
+neuralff/data/models/nff_qcd24wp_sv3.pt	/data6/Users/snuintern2/BDT/neuralff/data/models/nff_qcd24wp_sv3.pt
+neuralff/data/models/nff_qcd24wp_sv3.meta.json	/data6/Users/snuintern2/BDT/neuralff/data/models/nff_qcd24wp_sv3.meta.json
+neuralff/data/models/nff_qcd24wp_paper5.pt	/data6/Users/snuintern2/BDT/neuralff/data/models/nff_qcd24wp_paper5.pt
+neuralff/data/models/nff_qcd24wp_paper5.meta.json	/data6/Users/snuintern2/BDT/neuralff/data/models/nff_qcd24wp_paper5.meta.json
+neuralff/data/models/nff_qcd24wp_sv1.pt	/data6/Users/snuintern2/BDT/neuralff/data/models/nff_qcd24wp_sv1.pt
+neuralff/data/models/nff_qcd24wp_sv1.meta.json	/data6/Users/snuintern2/BDT/neuralff/data/models/nff_qcd24wp_sv1.meta.json
+fakeflavor/data/models/flavor_ks76_qcd_r24wp.json	/data6/Users/snuintern2/BDT/fakeflavor/data/models/flavor_ks76_qcd_r24wp.json
+fakeflavor/data/models/flavor_ks76_qcd_r24wp.meta.json	/data6/Users/snuintern2/BDT/fakeflavor/data/models/flavor_ks76_qcd_r24wp.meta.json
+fakeflavor/data/models/flavor_ks76_qcd_r24wp.split.npz	/data6/Users/snuintern2/BDT/fakeflavor/data/models/flavor_ks76_qcd_r24wp.split.npz
+fakeflavor/data/models/flavor_ks76_ttlj_r24wp.json	/data6/Users/snuintern2/BDT/fakeflavor/data/models/flavor_ks76_ttlj_r24wp.json
+fakeflavor/data/models/flavor_ks76_ttlj_r24wp.meta.json	/data6/Users/snuintern2/BDT/fakeflavor/data/models/flavor_ks76_ttlj_r24wp.meta.json
+fakeflavor/data/models/flavor_ks76_ttlj_r24wp.split.npz	/data6/Users/snuintern2/BDT/fakeflavor/data/models/flavor_ks76_ttlj_r24wp.split.npz
+# intermediates: closure npz, SIP3DX histograms and 1D panels, CvM and gain
+neuralff/plots/idcase/_raw/r24_full	/data6/Users/snuintern2/BDT/neuralff/plots/idcase/_raw/r24_full
+neuralff/plots/idcase/_raw/r24_paper5	/data6/Users/snuintern2/BDT/neuralff/plots/idcase/_raw/r24_paper5
+neuralff/plots/idcase/_raw/r24_sv1	/data6/Users/snuintern2/BDT/neuralff/plots/idcase/_raw/r24_sv1
+transfer/plots/old/v22_2024_KS	/data6/Users/snuintern2/hi/track/Tools/plots/old/v22_2024_KS
+transfer/plots/old/v22_2024_KS_x2	/data6/Users/snuintern2/hi/track/Tools/plots/old/v22_2024_KS_x2
+transfer/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS
+transfer/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_x2	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_x2
+transfer/plots/v22_Run2/ks_cvm/gain_ks76_r24wp.json	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/ks_cvm/gain_ks76_r24wp.json
+fakerate/plots/wp_sip_dr_v15/QCD/2024/_map.json	/data6/Users/snuintern2/fake/Tools/plots/wp_sip_dr_v15/QCD/2024/_map.json
