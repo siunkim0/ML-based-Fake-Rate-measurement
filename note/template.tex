@@ -16,7 +16,7 @@
 %%%%%%%%%%%%%%%  Title page %%%%%%%%%%%%%%%%%%%%%%%%
 \cmsNoteHeader{AN-26-XXX} % This is over-written in the CMS environment: useful as preprint no. for export versions
 % >> Title: please make sure that the non-TeX equivalent is in PDFTitle below for papers. For PASs, PDFTitle can be used with plain TeX.
-\title{Machine learning based muon fake rate measurement}
+\title{A machine learning based muon fake rate measurement}
 
 % >> Authors
 %For multiple affiliations, create an address entry for the combination
@@ -37,14 +37,12 @@
 % 2. **DO NOT use %**                  to comment out sections of the abstract: the extractor will still grab those lines (and they won't be comments any longer!).
 % 3. For PASs: **DO NOT use CMS tex macros.**...in the abstract: CDS MathJax processor used on the abstract doesn't understand them _and_ will only look within $$. The abstracts for papers are hand formatted so macros are okay.
 \abstract{
-This note presents a method to measure the muon fake rate with machine learning.
+This note presents a method to measure the muon fake rate using machine learning.
 In the standard method, the fake rate is measured in QCD multijet events and binned in the cone-corrected transverse momentum and the pseudorapidity of the muon.
 It also depends on the flavour of the jet that produces the muon, which the binning does not describe.
 At the same values of the binning variables, the impact-parameter significance of the muons differs between QCD multijet and top quark pair events.
-In 2024 simulation, the binned fake rate therefore overpredicts the nonprompt muons in top quark pair events by 12\%.
-This note replaces the binned fake rate with a neural fake factor.
-The neural fake factor is a classifier that gives the fake factor of each muon without dividing the sample into bins, so it can use more inputs than a binned fake rate can.
-The inputs are chosen without using any closure result, and the selection adds the summed secondary-vertex mass of the source jet to the two binning variables.
+This note replaces the binned fake rate with a neural fake factor, which can use more inputs than the binned fake rate without being limited by the statistics in each bin.
+The inputs are chosen without using any closure result, and the selection adds the summed mass of the secondary vertices in the source jet to the two binning variables.
 In the closure test in top quark pair events, the ratio of predicted to observed nonprompt muons is 1.077, compared with 1.122 for the binned fake rate.
 }
 
@@ -55,7 +53,7 @@ In the closure test in top quark pair events, the ratio of predicted to observed
 % No curly braces {} except for TeX in the PDFtitle.
 \hypersetup{%
 pdfauthor={Siun Kim},%
-pdftitle={Machine learning based muon fake rate measurement},%
+pdftitle={A machine learning based muon fake rate measurement},%
 pdfsubject={CMS},%
 pdfkeywords={CMS, muon, fake rate, ML}}
 
