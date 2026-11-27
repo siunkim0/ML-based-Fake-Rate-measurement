@@ -48,7 +48,7 @@ analyzer/siunkim_Analyzers/src/fake.cc	/data6/Users/snuintern2/folder/sknano/new
 analyzer/siunkim_Analyzers/src/DY.cc	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/src/DY.cc	40d97ce	clean	a1607799a2eeb4acc1d7e607348cf6853cae5ce1f293dd4ccdbb6af52f83c42b
 analyzer/fake.sh	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/scripts/submission/fake.sh	40d97ce	clean	5130226307f5b14705890987755dbf09e57233d77fe74c72db1abc00fe6208c1
 analyzer/sknano_v15.patch	git-diff /data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer e0e68b2 python/SKNano.py setup.sh config/config.default data/Run3_v15_Run2_v15/2024/Sample/CommonSampleInfo.json	40d97ce	diff vs e0e68b2	795f373363ab470b38154433edc9a55fd05cf14c9cdafa20e64b05de04c3510b
-results/neuralff_RESULTS.md	/data6/Users/snuintern2/BDT/neuralff/RESULTS.md	3a628e2	clean	8021b80e266db2efa7a9329d7d7ab67decaa1ee9a78a964ecf59572ed4fc61af
+results/neuralff_RESULTS.md	/data6/Users/snuintern2/BDT/neuralff/RESULTS.md	3a628e2	modified	8674ac9d3977fbaf3cc6915cc4b3418700da055dc62a1290860c62d0eca9bf43
 results/fakeflavor_RESULTS.md	/data6/Users/snuintern2/BDT/fakeflavor/RESULTS.md	3a628e2	clean	0995ff525690e5e0a4a93e3e42fd576bccc8f5112061a64a6dd7afbdbecf585e
 transfer/make_feature_deck.py	/data6/Users/snuintern2/hi/track/Tools/make_feature_deck.py	-	not in git	2ec737331154f64fbc368616f5793b364929f93b2a6acc97a94705b87f8f864b
 figures/01_fr_vs_conept/FR_binned_curves.png	/data6/Users/snuintern2/fake/Tools/plots/wp_sip_dr_v15/QCD/2024/FR_binned_curves.png	93b902b	ignored	7da38eee59e8ee6baac4cb463715aa1b084e5af7c5b133135116aed7afefa412

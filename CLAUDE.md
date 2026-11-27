@@ -15,7 +15,9 @@ file comes byte for byte from a working tree, through `tools/sync.py`. Never fix
 
 - **Change code in the working copy**, then run `python3 tools/sync.py`. `python3 tools/sync.py --check` must print
   `in sync` before any commit. It also lists code lines that name a site path without an environment variable.
-- **Edited here, not synced:** `README.md`, `CLAUDE.md`, `analyzer/INSTALL.md`, `tools/`, `.gitignore`, `SHA256SUMS`.
+- **Edited here, not synced:** `README.md`, `CLAUDE.md`, `analyzer/INSTALL.md`, `tools/`, `.gitignore`, `SHA256SUMS`,
+  `note/` (the analysis note: `template.tex`, `template.bib`). `bash note/build.sh` builds it with the CMS `tdr`
+  script into `note/build/template.pdf`; it needs the `note/tdr/XXX-08-000` checkout with its `utils` submodule.
 - **Site paths are environment variables** whose defaults are the SNU paths. Add new ones the same way, in the
   working copy: `NEURALFR_BDT` (repo root for the drivers), `SKNANO_OUTPUT`, `TRACK_TOOLS`, `NN_BDT`, `FAKE_ROOT`.
 - **Large inputs** (models, parquets, intermediate npz / json / h2.root) live in `$NEURALFR_INPUTS`

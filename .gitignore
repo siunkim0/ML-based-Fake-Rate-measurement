@@ -31,3 +31,7 @@ paper/*.blg
 paper/*.log
 paper/*.out
 paper/*.toc
+
+# Analysis-note preview build (note/build.sh).
+note/build/
+note/tdr/

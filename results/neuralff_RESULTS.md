@@ -5321,3 +5321,105 @@ were reproduced as `MakeTree_MatchWP_KS`.
 So the 2024 models, their splits and the 2024 closure numbers (tt 1L: flat 1.122, sv3 1.011; QCD 1L 1.002 / 1.001;
 DY 1L 0.949 / 1.006) stand unchanged on the new production.
 
+
+## 4aj. The Σm_SV transfer score over all muons: 22.4, not 50.1 (2026-11-27)
+
+The analysis note selects `sv_masssum` on the 2024 flavour-gain vs 1/<CvM> plane
+(`hi/track/Tools/plots/v22_Run2/deck/6_FlavGain_transfer/FlavGain_vs_invCvM_2024.pdf`), where it sits at
+1/<C> = 50.08. `transfer/fakesel_overlay.py` fills every SV variable only for `sv_n > 0` (SVCUT, line 218), so that
+score is computed on muons WITH a secondary vertex. Their QCD-vs-TTLJ SIP3D distributions are already close: the
+unbinned C is 0.0212 there against 0.0584 for all muons. The plane mixes that population effect into the
+SV variables' y values.
+
+Recomputed on `ntuples_nff24wpks` (MeasReg MET, MT < 25; loose nonprompt muons; QCD 1,092,951 / TTLJ 61,268 rows)
+with the `ks_binbybin.py` + `build_gain_score.py` definition (500 SIP3D bins in [0, 5), floor (1/Nq + 1/Nt)/6
+removed, bins with N_eff < 10 skipped, <C> weighted by Nq + Nt). Gate first: the numpy reimplementation reproduces
+the csv rows of `mu_conept` (14.80), `sv_n` (23.16) and `sv_masssum` with sv_n > 0 (50.08) to every printed digit.
+
+| definition (2024, MeasReg) | 1/<C> | unbinned C / <C> |
+|---|---|---|
+| `sv_masssum`, sv_n > 0 only (the plane) | 50.08 | 1.062 |
+| **`sv_masssum`, all muons; no-SV bin and jet-less bin apart** | **22.43** | **1.306** |
+| `sv_masssum`, all muons; no-SV and jet-less in one bin | 23.32 | 1.357 |
+| `sv_n`, all muons | 23.16 | 1.354 |
+| no-SV muons only (with a jet), unbinned | 17.82 | 1.000 |
+| median of the 75 plotted variables | 17.48 | 1.024 |
+
+- Weighted fractions: no SV QCD 0.709 / TTLJ 0.577; jet-less 0.042 / 0.016.
+- `sv_masssum` still passes (22.43 > 17.48) and stays the selected input, but its transfer is the SV / no-SV split
+  (= `sv_n`), not the vertex mass: within SV muons the mass lowers C by 6% (0.0212 -> 0.0200).
+- The no-SV muons, the majority, keep C = 0.056 (0.058 for all muons unbinned): `sv_masssum` leaves their SIP3D
+  difference in place. Its case is the flavour axis (gain 86.7), as §2b item 7b of the 2026-11 handover found for
+  Run 2 / Run 3.
+- The plane's gain median is 53.34 over the 75 plotted variables (53.12 if `jet_puIdDisc`, gain 0, is counted).
+- The other SV variables on the plane still carry SV-only scores; not recomputed.
+
+Drivers: `context/session_2026-11/svmass_transfer.py` (numbers, with the gate) and `svmass_transfer_plot.py`
+(`plots/idcase/svmass_transfer_2024.png`: the plane with the corrected point, per-bin C along Σm_SV, and the SIP3D
+shapes without and with an SV). Run both from the BDT root with the venv.
+
+## 4ak. 2024: a binned map with an SV split gets 90% of `sv1`'s gain, and the tt non-closure is the SIP3D half (2026-11-27)
+
+Binned maps measured on all QCD rows of `ntuples_nff24wpks` (as `closure_root` measures `flat`), applied with the
+same clamp and conePt clip, on the `nff_qcd24wp_sv1` QCD test split and on all TTLJ rows. The category maps are
+`data.py`'s COMPOSITE_AXES (category 0 = jet-less, conePt 10/12/14/100). Gate: `axis_c2d` reproduces the dumped
+`flat` closure exactly (QCD 1.0016, TTLJ 1.1218), and `isTight` == (miniIso < 0.1 and |SIP3D| < 3) in all rows of both.
+
+| map (tight label) | cells | QCD test R | TTLJ R |
+|---|---|---|---|
+| `axis_c2d` conePt x abs(eta) (= flat) | 21 | 1.0016 +- 0.0048 | 1.1218 +- 0.0029 |
+| `axis_cjet` + jet-less apart | 30 | 1.0015 +- 0.0049 | 1.1198 +- 0.0029 |
+| `axis_csv` + no SV / SV | 51 | 1.0017 +- 0.0049 | **1.0822 +- 0.0029** |
+| `axis_csvm` + SV mass <= 1.8 / > 1.8 | 72 | 1.0018 +- 0.0049 | 1.0841 +- 0.0029 |
+| `sv1` network (for reference) | - | 1.0130 +- 0.0051 | 1.0771 +- 0.0029 |
+
+- Paired on the same TTLJ muons (stat of the TTLJ muons only; no map stat, no seed spread): network - `axis_c2d`
+  -0.0448 +- 0.0006, network - `axis_csv` **-0.0052 +- 0.0004**, network - `axis_csvm` -0.0071 +- 0.0004.
+  The network alone reproduces 1.0771 (gate).
+- So the SV / no-SV split alone gives 0.040 of `sv1`'s 0.045, and the SV mass categories add nothing on top:
+  the same reading as §4aj from the transfer side.
+
+The tight label split in its two halves (each closed as the label on its own, same loose muons):
+
+| map | label | QCD test R | TTLJ R |
+|---|---|---|---|
+| `axis_c2d` | miniIso < 0.1 | 0.9972 +- 0.0050 | 1.0277 +- 0.0026 |
+| `axis_c2d` | abs(SIP3D) < 3 | 1.0061 +- 0.0045 | **1.2359 +- 0.0027** |
+| `axis_csvm` | miniIso < 0.1 | 0.9970 +- 0.0052 | 1.0194 +- 0.0027 |
+| `axis_csvm` | abs(SIP3D) < 3 | 1.0070 +- 0.0047 | 1.1858 +- 0.0027 |
+
+The 2024 tt non-closure is the SIP3D half (Run 2 / Run 3 found the same with truth-b, handover §2b item 2), and the
+SV categories remove only part of it (1.236 -> 1.186).
+
+Driver: `context/session_2026-11/binned_closure_2024.py [--paired]`, from the BDT root with the venv.
+
+## 4al. Jet-less muons by NanoAOD version, for the analysis note's appendix (2026-11-27)
+
+The Run 3 jet-less category (§4g, §4h) is a PUPPI effect of the 2022-2023 NanoAODv13 jets; the diagnosis and the
+CMSSW code reading are in `context/HANDOVER_2026-11.md` §2 and `context/JETLESS.md`. In CMSSW 13_0_X a charged
+candidate used in no vertex fit is weighted like a neutral below `PtMaxCharged` = 20 GeV, so a soft displaced
+heavy-flavour muon and its sibling decay tracks lose weight and the jet drops below the 15 GeV NanoAOD storage
+threshold. `UseFromPV2Recovery` (closest vertex in z is the PV and pT > 4 GeV -> weight 1; commit c41d3a7,
+2024-02-21, CMSSW 14_0_15+ and 15_x) is in the 2024 NanoAODv15 samples and not in 13_0_X.
+
+Fraction of fake muons with no jet within dR < 0.4, read from the json behind the two appendix figures
+(`plots/jetless/_data/`; the jetIdx tag agrees with the dR tag to <= 0.0012 in every bin):
+
+FR selection, case-2 loose WP (`jetless_vs_pt_wp_3era_rootbins.json`), QCD MuEnriched / TTLJ:
+
+| muon pT | 2017 v9 | 2022EE v13 | 2024 v15 |
+|---|---|---|---|
+| 10-11 GeV | 0.188 / 0.143 | 0.273 / 0.244 | 0.152 / 0.128 |
+| 19-20 GeV | 0.000 / 0.000 | 0.124 / 0.117 | 0.0014 / 0.0014 |
+| 20-21 GeV | 0.000 / 0.000 | 0.003 / 0.002 | 0.000 / 0.0001 |
+| 10-20 GeV | 0.062 / 0.033 | 0.185 / 0.157 | 0.048 / 0.029 |
+
+Loose without a SIP3D cut, miniIso < 0.4 (case 1, `jetless_vs_sip3d_ns3era_rootbins.json`), QCD / TTLJ:
+
+| SIP3D | 2017 v9 | 2022EE v13 | 2024 v15 |
+|---|---|---|---|
+| < 3 | 0.048 / 0.014 | 0.042 / 0.013 | 0.034 / 0.011 |
+| 3-5 | 0.044 / 0.014 | **0.366 / 0.166** | 0.041 / 0.014 |
+| 5-15 | 0.042 / 0.013 | **0.476 / 0.253** | 0.074 / 0.029 |
+
+With v15 the 2024 category is Run-2-like in both variables.
