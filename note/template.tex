@@ -134,31 +134,68 @@ Section~\ref{sec:summary} gives the summary.
 
 \section{Simulated samples}\label{sec:samples}
 
-This note uses simulated proton-proton collisions at $\sqrt{s} = 13.6\TeV$ with the 2024 detector conditions.
-It uses no collision data.
-All samples are in the NanoAODv15 format and are processed with the SKNanoAnalyzer framework, version 2.0.
-Table~\ref{tab:samples} lists the samples.
+The simulated samples described in this section are used to measure the binned fake rate, to train the neural fake factor, and to test the closure of both.
+They simulate proton-proton collisions at $\sqrt{s} = 13.6\TeV$ with the 2024 detector conditions.
+This note uses no collision data.
 
-QCD multijet events are generated with \PYTHIA~8~\cite{Bierlich:2022pfr} and the CP5 tune~\cite{CMS:2019csb}.
-They are split into 12 samples by the transverse momentum $\hat{p}_\mathrm{T}$ of the hard process, starting at 15\GeV.
-A generator-level filter keeps events with at least one muon with $\pt > 5\GeV$.
-% TODO: confirm the filter threshold in McM; the 5 GeV comes from the Run3Summer23 sample name (MuEnrichedPt5).
-The samples are central NANOAODSIM datasets of the \texttt{RunIII2024Summer24NanoAODv15} campaign, with the processing string \texttt{150X\_mcRun3\_2024\_realistic\_v2-v2}.
-They provide the measurement region of the binned map and the training sample of the neural fake factor.
-The cross sections are the XSDB values of the Run3Summer23 samples with the same $\hat{p}_\mathrm{T}$ bins, because XSDB has no Summer24 values yet.
+\subsection{Monte Carlo samples}\label{sec:mcsamples}
 
-Top quark pair events in which one \PW boson decays to a lepton and a neutrino and the other to a quark pair are generated at next-to-leading order with \POWHEG~\cite{Nason:2004rx,Frixione:2007vw,Alioli:2010xd,Frixione:2007nw}.
-\PYTHIA~8 with the CP5 tune simulates the parton shower and the hadronization.
-The sample is a private NanoAODv15 production.
-% TODO: name the parent MiniAOD dataset of the private CRAB production (crab_MC_2024_TTtoLNu2Q_..., 2025-11-21).
-Its cross section is
-\begin{equation}
-\sigma = 923.6\unit{pb} \times 2 \times (3 \times 0.1086) \times 0.6741 = 405.7\unit{pb},
-\end{equation}
-where 923.6\unit{pb} is the inclusive \ttbar cross section at NNLO+NNLL~\cite{Czakon:2011xx}.
-The factor $3 \times 0.1086$ is the branching fraction of the \PW boson to a lepton and a neutrino, summed over three lepton flavours, and 0.6741 is the branching fraction to quarks~\cite{ParticleDataGroup:2024cfk}.
+The Monte Carlo (MC) simulated samples are listed in Table~\ref{tab:samples}.
+The QCD multijet samples, which require a generated muon, give the measurement region of the binned map and the training sample of the neural fake factor.
+The \ttbar sample gives the application region of the closure test.
+% TODO: confirm the MuEnriched filter threshold in McM; the 5 GeV comes from the Run3Summer23 sample name (MuEnrichedPt5).
+XSDB has no cross sections for the Summer24 QCD multijet samples yet, so the values of the Run3Summer23 samples with the same $\hat{p}_\mathrm{T}$ bins are used.
+The expected and observed yields of a closure test come from the same sample, so their ratio depends on neither the integrated luminosity nor the \ttbar cross section.
+The relative cross sections of the QCD multijet samples do matter, because they set the mixture of $\hat{p}_\mathrm{T}$ bins from which the fake rate is measured and the network is trained.
 
-Each simulated event gets the weight
+\begin{table}[htbp]
+\centering
+\topcaption{List of simulated samples for 2024.}
+\label{tab:samples}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lll}
+\hline
+Dataset & Dataset name & $\sigma$ [pb] $\times$ BR \\
+\hline
+\multicolumn{3}{c}{Simulated samples for 2024} \\
+\hline
+QCD multijet & \texttt{/QCD\_Bin-PT-15to20\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 2\,982\,000$^{3}$ \\
+ & \texttt{/QCD\_Bin-PT-20to30\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 2\,679\,000$^{3}$ \\
+ & \texttt{/QCD\_Bin-PT-30to50\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 1\,497\,000$^{3}$ \\
+ & \texttt{/QCD\_Bin-PT-50to80\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 402\,900$^{3}$ \\
+ & \texttt{/QCD\_Bin-PT-80to120\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 96\,200$^{3}$ \\
+ & \texttt{/QCD\_Bin-PT-120to170\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 22\,980$^{3}$ \\
+ & \texttt{/QCD\_Bin-PT-170to300\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 7\,763$^{3}$ \\
+ & \texttt{/QCD\_Bin-PT-300to470\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 699.1$^{3}$ \\
+ & \texttt{/QCD\_Bin-PT-470to600\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 68.24$^{3}$ \\
+ & \texttt{/QCD\_Bin-PT-600to800\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 21.37$^{3}$ \\
+ & \texttt{/QCD\_Bin-PT-800to1000\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 3.913$^{3}$ \\
+ & \texttt{/QCD\_Bin-PT-1000\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 1.323$^{3}$ \\
+\ttbar & \texttt{/TTtoLNu2Q\_TuneCP5\_13p6TeV\_powheg-pythia8}$^{2}$ & 405.7$^{4}$ \\
+\hline
+\multicolumn{3}{l}{$^{1}$ \texttt{/RunIII2024Summer24NanoAODv15-150X\_mcRun3\_2024\_realistic\_v2-v2/NANOAODSIM}} \\
+\multicolumn{3}{l}{$^{2}$ Private NanoAODv15 production} \\
+\multicolumn{3}{l}{$^{3}$ XSDB values of the Run3Summer23 samples with the same $\hat{p}_\mathrm{T}$ bins} \\
+\multicolumn{3}{l}{$^{4}$ NNLO+NNLL, $923.6\unit{pb}~\cite{Czakon:2011xx} \times 2 \times (3 \times 0.1086) \times 0.6741$~\cite{ParticleDataGroup:2024cfk}} \\
+\hline
+\end{tabular}
+\end{table}
+% TODO: name the parent MiniAOD dataset of the private CRAB production of the ttbar sample (crab_MC_2024_TTtoLNu2Q_..., 2025-11-21).
+
+\subsection{Skimming of MC samples}\label{sec:skim}
+
+The QCD multijet samples are the central NanoAODv15 datasets, and the \ttbar sample is a private NanoAODv15 production with the same schema.
+Both are stored in the RNTuple format.
+The SKNanoAnalyzer framework, version 2.0, reads them and writes one row per event that passes a preselection looser than the measurement region of Section~\ref{sec:measreg}.
+The event must pass the noise filters and the jet veto map, and it must have exactly one loose muon, no veto electron, and an away jet with $\pt > 30\GeV$.
+It must also pass the Mu8 or the Mu17 trigger with the muon \pt and \ptcorr requirements of that trigger.
+The row holds the loose muon, its source jet and the secondary vertices in that jet (Section~\ref{sec:jets}), the event variables, the generator-level labels, and one event weight for each trigger.
+
+A Python skim then requires an away jet with $\pt > 40\GeV$, assigns each muon to one trigger by its \ptcorr, and keeps only the nonprompt muons.
+It writes one file per process, which the binned map, the network, the flavour classifier, and the closure test all read.
+
+The event weight of a row is
 \begin{equation}
 w = \operatorname{sgn}(w_\text{gen}) \, \frac{\sigma L}{\sum_{\text{sample}} \operatorname{sgn}(w_\text{gen})} \, w_\text{PU} \, \mathrm{SF}_\text{reco},
 \end{equation}
@@ -166,38 +203,7 @@ where $w_\text{gen}$ is the generator weight and the sum runs over all generated
 The integrated luminosity $L = 108.95\fbinv$ is the 2024 value in the trigger table of the framework.
 The weight $w_\text{PU}$ reweights the number of pileup interactions to the 2024 data with the official pileup weights.
 The factor $\mathrm{SF}_\text{reco}$ is the muon reconstruction scale factor of the selected muon.
-
-The expected and observed yields of a closure test come from the same sample, so their ratio depends on neither $L$ nor the \ttbar cross section.
-The relative cross sections of the QCD multijet samples do matter, because they set the mixture of $\hat{p}_\mathrm{T}$ bins from which the fake rate is measured and the network is trained.
-The results of this note change if the Summer24 cross sections differ from the Run3Summer23 values.
-
-\begin{table}[htbp]
-\centering
-\topcaption{Simulated samples.
-The QCD multijet samples are \texttt{QCD\_Bin-PT-}\allowbreak$\langle\hat{p}_\mathrm{T}\text{ bin}\rangle$\allowbreak\texttt{\_Fil-MuEnriched\_}\allowbreak\texttt{TuneCP5\_13p6TeV\_pythia8}, and their cross sections are the XSDB values of the Run3Summer23 samples.
-The \ttbar sample is \texttt{TTtoLNu2Q\_}\allowbreak\texttt{TuneCP5\_13p6TeV\_powheg-pythia8}.
-The last column is the sum of the signs of the generator weights, which normalizes the sample.}
-\label{tab:samples}
-\begin{tabular}{llrrr}
-\hline
-Process & $\hat{p}_\mathrm{T}$ [GeV] & $\sigma$ [pb] & Events & $\sum \operatorname{sgn}(w_\text{gen})$ \\
-\hline
-QCD multijet & 15--20 & 2\,982\,000 & 124\,873\,343 & 124\,873\,343 \\
-QCD multijet & 20--30 & 2\,679\,000 & 93\,246\,015 & 93\,246\,015 \\
-QCD multijet & 30--50 & 1\,497\,000 & 95\,229\,839 & 95\,229\,839 \\
-QCD multijet & 50--80 & 402\,900 & 107\,361\,868 & 107\,361\,868 \\
-QCD multijet & 80--120 & 96\,200 & 94\,158\,748 & 94\,158\,748 \\
-QCD multijet & 120--170 & 22\,980 & 99\,977\,764 & 99\,977\,764 \\
-QCD multijet & 170--300 & 7\,763 & 94\,354\,003 & 94\,354\,003 \\
-QCD multijet & 300--470 & 699.1 & 79\,686\,379 & 79\,686\,379 \\
-QCD multijet & 470--600 & 68.24 & 71\,842\,009 & 71\,842\,009 \\
-QCD multijet & 600--800 & 21.37 & 85\,759\,452 & 85\,759\,452 \\
-QCD multijet & 800--1000 & 3.913 & 81\,633\,640 & 81\,633\,640 \\
-QCD multijet & $>$1000 & 1.323 & 87\,267\,908 & 87\,267\,908 \\
-\ttbar, lepton+jets & \NA & 405.7 & 484\,475\,057 & 480\,548\,627 \\
-\hline
-\end{tabular}
-\end{table}
+All QCD multijet events have positive generator weights, and 0.4\% of the \ttbar events have negative ones.
 
 \section{Object and event selection}\label{sec:selection}
 
@@ -545,7 +551,7 @@ The last term is the penalty on the output in Eq.~(12) of Ref.~\cite{NeuralFF}, 
 The penalty pulls $q$ toward zero, which pulls $f$ toward 0.5.
 The binned map has $f < 0.5$ in every cell except those of the lowest \ptcorr bin (Fig.~\ref{fig:frmap}), so the penalty biases $f$ upward.
 In an earlier Run~2 study, $\lambda = 0.01$ raised the closure ratio of the transfer from QCD multijet to \ttbar events by 0.21 to 0.23 for each of four input sets.
-The QCD multijet samples have only positive generator weights (Table~\ref{tab:samples}), so every muon enters the loss with a positive weight.
+The QCD multijet samples have only positive generator weights (Section~\ref{sec:skim}), so every muon enters the loss with a positive weight.
 
 \subsection{Training sample, data split, and model selection}\label{sec:training}
 
