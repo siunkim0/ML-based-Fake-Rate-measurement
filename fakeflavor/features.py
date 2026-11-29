@@ -510,6 +510,10 @@ assert len(FEATURES_KS78) == len(set(FEATURES_KS78)) == 78, \
 # 2024 (NanoAODv15): ks78 minus the two inputs NanoAODv15 does not carry, Muon_mvaTTH and Jet_qgl. As in Run 3,
 # jet_puIdDisc stays and is all-NaN (PUPPI jets have no pileup ID), so 75 inputs are live.
 FEATURES_KS76 = [f for f in FEATURES_KS78 if f not in ("mu_mvaTTH", "jet_qgl")]
+# the analysis-note set: ks76 without the all-NaN jet_puIdDisc and without jet_ptrel, the analyzer's own version of
+# mu_jetPtRelv2 (same quantity twice)
+FEATURES_KS74 = [f for f in FEATURES_KS76 if f not in ("jet_puIdDisc", "jet_ptrel")]
+assert len(FEATURES_KS74) == 74
 
 FEATURE_SETS = {
     "full": FEATURES_FULL,
@@ -527,6 +531,7 @@ FEATURE_SETS = {
     "cnosv": FEATURES_CNOSV,
     "ks78": FEATURES_KS78,
     "ks76": FEATURES_KS76,
+    "ks74": FEATURES_KS74,
 }
 
 # Branches present in the ntuple that are deliberately NOT features:

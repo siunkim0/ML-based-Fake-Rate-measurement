@@ -3,7 +3,7 @@ src/__init__.py	/data6/Users/snuintern2/BDT/src/__init__.py	3a628e2	clean	e3b0c4
 src/utils.py	/data6/Users/snuintern2/BDT/src/utils.py	3a628e2	clean	b043aa0802e7179f285eae730b8511dd7e8cdb950f2649d5b1d7074093430840
 fakeflavor/__init__.py	/data6/Users/snuintern2/BDT/fakeflavor/__init__.py	3a628e2	clean	d5b4dae1f9b39576b67794cc64400f5b90c49de09351fbb0d2c0ae2cc7c9cb81
 fakeflavor/skim.py	/data6/Users/snuintern2/BDT/fakeflavor/skim.py	3a628e2	clean	2f8e0eb297103a02fb885a538cd5483e34cc037675f22662d52686a46f02bc5a
-fakeflavor/features.py	/data6/Users/snuintern2/BDT/fakeflavor/features.py	3a628e2	clean	37f448cce1adddd055231dddf003da96e00b50aaa0e7be43e7b977eec12ea6b0
+fakeflavor/features.py	/data6/Users/snuintern2/BDT/fakeflavor/features.py	3a628e2	modified	e6a1e0140426d8252e495d0296c91611b6d1d696b2c4339f3b78a6b3cd2705aa
 fakeflavor/train.py	/data6/Users/snuintern2/BDT/fakeflavor/train.py	3a628e2	clean	a707918105d94a092beea989ab7b708bec0f315a0d847f1d59177075ece7a07e
 fakeflavor/closure.py	/data6/Users/snuintern2/BDT/fakeflavor/closure.py	3a628e2	clean	ac766655ef5d72c5ea5c9b0985bf3bac830ffd2a16f292637037b03f5bee8066
 fakeflavor/evaluate.py	/data6/Users/snuintern2/BDT/fakeflavor/evaluate.py	3a628e2	clean	d010f9893747c7a82ba8961afc131917bbb944473f3eb6654b6edc14586ea997
@@ -38,7 +38,7 @@ transfer/corr2d_compare.py	/data6/Users/snuintern2/hi/track/Tools/corr2d_compare
 transfer/ks_binbybin.py	/data6/Users/snuintern2/hi/track/Tools/ks_binbybin.py	-	not in git	f449012af0acae3cf5a54963b4b6370af7b5bf1ad07521665b7a202f4c959384
 transfer/build_dranked.py	/data6/Users/snuintern2/hi/track/Tools/build_dranked.py	-	not in git	c79a60c8646492ba2fee81527189c6f40efb3eecacf23558830b07a686be6df9
 transfer/build_cvm.py	/data6/Users/snuintern2/hi/track/Tools/build_cvm.py	-	not in git	5f21c8db5a7689e825a1a63872b4e850050ddf286e0c32c68192d1f2d79f4006
-transfer/build_gain_score.py	/data6/Users/snuintern2/hi/track/Tools/build_gain_score.py	-	not in git	efa1c786775bb8f7d905f7de170bc7f0a4fcd3a05fe764058fd78f7087c22235
+transfer/build_gain_score.py	/data6/Users/snuintern2/hi/track/Tools/build_gain_score.py	-	not in git	d2c2ab0cb3ef12dc45d36e2b91f5404f4b153a1d420b43d47b7a9c5b3ca89670
 transfer/dump_gain.py	/data6/Users/snuintern2/hi/track/Tools/dump_gain.py	-	not in git	6978d9cbcbdf9b2298b24daca81a4badaf7cf512bdde26c65d452277704e3a20
 analyzer/siunkim_Analyzers/CMakeLists.txt	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/CMakeLists.txt	40d97ce	clean	bf8dafa88f23021acb77bd24b73ad235b5f1b4189820098f719ccec5398ad2e3
 analyzer/siunkim_Analyzers/include/siunkim/fake.h	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/include/siunkim/fake.h	40d97ce	clean	74210533d8da04afdb5d06a233a5cf9c4c8bb34e03f1472ae929729facd740ae
@@ -48,8 +48,8 @@ analyzer/siunkim_Analyzers/src/fake.cc	/data6/Users/snuintern2/folder/sknano/new
 analyzer/siunkim_Analyzers/src/DY.cc	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/src/DY.cc	40d97ce	clean	a1607799a2eeb4acc1d7e607348cf6853cae5ce1f293dd4ccdbb6af52f83c42b
 analyzer/fake.sh	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/scripts/submission/fake.sh	40d97ce	clean	5130226307f5b14705890987755dbf09e57233d77fe74c72db1abc00fe6208c1
 analyzer/sknano_v15.patch	git-diff /data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer e0e68b2 python/SKNano.py setup.sh config/config.default data/Run3_v15_Run2_v15/2024/Sample/CommonSampleInfo.json	40d97ce	diff vs e0e68b2	795f373363ab470b38154433edc9a55fd05cf14c9cdafa20e64b05de04c3510b
-results/neuralff_RESULTS.md	/data6/Users/snuintern2/BDT/neuralff/RESULTS.md	3a628e2	modified	6808264b5f1507aadb346cac151d776b7c5cd205a95c26fbb2930bef5f17c699
-results/fakeflavor_RESULTS.md	/data6/Users/snuintern2/BDT/fakeflavor/RESULTS.md	3a628e2	modified	60f2fed7e1dc9e7ac17d3c42584d1df40385aa369a6d6a7064dcd5307dc16bbe
+results/neuralff_RESULTS.md	/data6/Users/snuintern2/BDT/neuralff/RESULTS.md	3a628e2	modified	6381dde57b7e0be27e249be80d0cdf689fe648603944ddcaec581f3ece06edad
+results/fakeflavor_RESULTS.md	/data6/Users/snuintern2/BDT/fakeflavor/RESULTS.md	3a628e2	modified	5210ad43b37bd84e75945c891b69351dc01e3cd47b54e59cc7775297951dcd06
 transfer/make_feature_deck.py	/data6/Users/snuintern2/hi/track/Tools/make_feature_deck.py	-	not in git	2ec737331154f64fbc368616f5793b364929f93b2a6acc97a94705b87f8f864b
 figures/01_fr_vs_conept/FR_binned_curves.png	/data6/Users/snuintern2/fake/Tools/plots/wp_sip_dr_v15/QCD/2024/FR_binned_curves.png	93b902b	ignored	7da38eee59e8ee6baac4cb463715aa1b084e5af7c5b133135116aed7afefa412
 figures/01_fr_vs_conept/FR_binned.png	/data6/Users/snuintern2/fake/Tools/plots/wp_sip_dr_v15/QCD/2024/FR_binned.png	93b902b	ignored	e04fffdab977662e8b64a8a4bf06c014d55bfa9bde73578640bebdbebc7c6c9e

@@ -946,3 +946,14 @@ The input to the analysis note's FlavGain figure
 | `flavor_ks76_ttlj_r24wp_nomet` | .9046 | .8156 | .7992 | .8491 | 251 |
 
 Selection outcome: `neuralff/RESULTS.md` §4an.
+
+**`ks74`, the analysis-note set (2026-11-29).** `ks76` without the all-NaN `jet_puIdDisc` and without `jet_ptrel`, the
+analyzer's own version of `mu_jetPtRelv2`. Same rows, split, seed and `train.yaml`.
+
+| model | b | c | uds | g | best iter |
+|---|---|---|---|---|---|
+| `flavor_ks74_qcd_r24wp_nomet` | .8806 | .8064 | .7793 | .7878 | 410 |
+| `flavor_ks74_ttlj_r24wp_nomet` | .9047 | .8162 | .7981 | .8506 | 247 |
+
+The gains of strongly correlated inputs move between the two trainings: `sv_masssum` 289.2 -> 471.9 while `sv_mass`
+235.3 -> 149.0, `jet_muEF` 159.6 -> 188.2. Selection outcome: `neuralff/RESULTS.md` §4ao.

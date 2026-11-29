@@ -34,7 +34,9 @@ POP = {"Run3": "Run 3 nff3wp: 2022+2022EE+2023+2023BPix, loose SIP3D<5, MiniIso<
        "2024": "2024 (NanoAODv15, MakeTree_MatchWP_KS/2024): loose SIP3D<5, MiniIso<0.4",
        "2024_nomet": "2024 (NanoAODv15, MakeTree_MatchWP_KS/2024): loose SIP3D<5, MiniIso<0.4, no MET/MT cut"}[RUN]
 MSUF = {"Run3": "r3wp", "Run2": "r2wp", "2024": "r24wp", "2024_nomet": "r24wp_nomet"}[RUN]
-KSSET = "ks76" if RUN.startswith("2024") else "ks78"   # NanoAODv15 has no Muon_mvaTTH / Jet_qgl
+# NanoAODv15 has no Muon_mvaTTH / Jet_qgl; 2024_nomet (the analysis note) also without the all-NaN jet_puIdDisc and without
+# jet_ptrel, the analyzer's own version of mu_jetPtRelv2
+KSSET = "ks74" if RUN == "2024_nomet" else "ks76" if RUN.startswith("2024") else "ks78"
 # dump_gain.py: flavor_<KSSET>_{qcd,ttlj}_<MSUF>, get_score(gain)
 GAINJ = f"{V22}/ks_cvm/gain_{KSSET}_{MSUF}.json"
 COL = {"muon": "#2166ac", "jet": "#1b9850", "tagger": "#8e44ad", "SV": "#b03028", "event": "#b8860b"}
@@ -56,8 +58,6 @@ src = open(f"{TOOLS}/fakesel_overlay.py").read()
 x2br = dict(re.findall(r'^\s*"(\w+)":\s*\("(\w+)",', src, re.M))
 _g = json.load(open(GAINJ))
 gain = {f: {"gain_qcd": _g["qcd"][f], "gain_ttlj": _g["ttlj"][f]} for f in _g["qcd"]}
-if RUN == "2024_nomet":
-    gain.pop("jet_puIdDisc")   # all-NaN for PUPPI jets: 75 candidate variables
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_cvm import wmean, MINBINS
@@ -319,52 +319,167 @@ def rank_bars_v2():
 if os.environ.get("ONLY") == "rank_v2":
     rank_bars_v2(); sys.exit(0)
 
-def bars():
-    """The gain (QCD-trained BDT) and the 1/<CvM> of every scored feature as ranked bars, both in the I_importance_all.png
-    format (flavor_v3/deck_figs.py fig_I). Blocks and colours are those of the plane.
-    ONLY=bars YDEF=invcvm XB=_x2 RUN=2024_nomet python build_gain_score.py -> <KSDIR>/bars_{gain_qcd,invcvm}.{pdf,png}"""
-    from matplotlib.patches import Patch
-    tot = sum(r["gain_qcd"] for r in rows)
-    for key, name, xl, title in (("gain_qcd", "gain_qcd", "gain", "by gain   \u2014   100% of the total gain"),
-                                 ("ys", TAGO, r"transfer score  $1/\langle\hat{C}\rangle$", r"by transfer score  $1/\langle\hat{C}\rangle$")):
-        part = sorted(rows, key=lambda r: -r[key])
-        per = -(-len(part) // 2)
-        vmax = part[0][key]
-        fig, axes = plt.subplots(1, 2, figsize=(11.2, 0.235 * per + 2.1))
-        for k, ax in enumerate(axes):
-            ch = part[k * per:(k + 1) * per]
-            yy = list(range(per))[::-1][:len(ch)]
-            for y, r in zip(yy, ch):
-                ax.barh(y, r[key], color=COL.get(r["group"], "#777"), edgecolor="#333333", linewidth=0.5,
-                        hatch="////" if key == "ys" and r["low"] else None)
-                ax.text(r[key] + vmax * 0.014, y, f"{r[key]:.1f}", va="center", fontsize=9, color="#444444", zorder=4,
-                        bbox=dict(fc="white", ec="none", pad=0.6))
-            ax.set_yticks(yy); ax.set_yticklabels([r["branch"] for r in ch], fontsize=10, family="monospace")
-            ax.set_ylim(-2.6, per - 0.4); ax.set_xlim(0, vmax * 1.16)
-            ax.set_xlabel(xl, fontsize=11.5); ax.grid(axis="x", alpha=0.25, lw=0.8); ax.set_axisbelow(True)
-            if key == "ys":
-                ax.axvline(REF, color="#555", lw=0.9, ls="--")
-            ax.text(0.015, 0.012, f"ranks {1 + k * per}-{k * per + len(ch)}", transform=ax.transAxes, ha="left", va="bottom",
-                    fontsize=10, style="italic", color="#888888")
-        cms_label(axes[0])
-        axes[1].legend(handles=[Patch(fc=COL[g], ec="#333333", lw=0.5, label=BLK[g]) for g in COL], fontsize=9.5,
-                       loc="lower right", title="block", title_fontsize=9.5)
-        fig.suptitle(f"all {len(part)} features {title}", fontsize=14.5, y=0.982)
-        note = "every feature here was used"
-        if key == "ys":
-            note = f"dashed line = {REF:.1f}, all muons without binning; hatched = fewer than {MINBINS} usable bins"
-        fig.text(0.5, 0.008, note, ha="center", va="bottom", fontsize=10, style="italic", color="#444444")
-        fig.tight_layout(rect=[0, 0.028, 1, 0.955])
-        fig.subplots_adjust(top=0.935)
+# names of the note figures (TLatex). f = fraction of the jet energy, L = flight distance, I = relative isolation.
+NAME = {
+    "mu_pt": "Muon p_{T}", "mu_conept": "Muon p_{T}^{corr}", "mu_eta": "Muon #eta", "mu_phi": "Muon #phi",
+    "mu_dxy": "Muon d_{xy}", "mu_dxyerr": "Muon #sigma(d_{xy})", "mu_dxysig": "Muon d_{xy}/#sigma(d_{xy})",
+    "mu_dz": "Muon d_{z}", "mu_dzerr": "Muon #sigma(d_{z})", "mu_dzsig": "Muon d_{z}/#sigma(d_{z})",
+    "mu_ip3d": "Muon IP_{3D}", "mu_ip3derr": "Muon #sigma(IP_{3D})", "mu_invip3derr": "Muon 1/#sigma(IP_{3D})",
+    "mu_pfiso03": "Muon I_{PF}, #DeltaR < 0.3", "mu_pfiso03_chg": "Muon I_{PF}^{charged}, #DeltaR < 0.3",
+    "mu_pfiso04": "Muon I_{PF}, #DeltaR < 0.4", "mu_tkreliso": "Muon I_{tracker}, #DeltaR < 0.3",
+    "mu_ptErr": "Muon #sigma(p_{T})", "mu_ptErrRel": "Muon #sigma(p_{T})/p_{T}", "mu_segmentComp": "Muon segment comp.",
+    "mu_nStations": "Muon N_{stations}", "mu_nTrkLayers": "Muon N_{tracker layers}",
+    "mu_mvaLowPt": "Muon low-p_{T} MVA", "mu_softMva": "Muon soft MVA",
+    "mu_jetPtRelv2": "Muon p_{T}^{rel}", "mu_jetRelIso": "Muon I_{Jet}", "mu_jetNDauCharged": "Jet N_{charged}",
+    "jet_pt": "Jet p_{T}", "jet_rawpt": "Jet p_{T}^{raw}", "jet_eta": "Jet #eta", "jet_mass": "Jet mass", "jet_area": "Jet area",
+    "jet_dr_mu": "#DeltaR(Jet, #mu)", "jet_ptratio": "Muon p_{T}/Jet p_{T}",
+    "jet_chHEF": "Jet f_{charged hadron}", "jet_neHEF": "Jet f_{neutral hadron}", "jet_chEmEF": "Jet f_{charged EM}",
+    "jet_neEmEF": "Jet f_{neutral EM}", "jet_muEF": "Jet f_{muon}", "jet_muonSubtr": "Jet p_{T}^{muons}/p_{T}^{raw}",
+    "jet_nconst": "Jet N_{const}", "jet_nmuons": "Jet N_{muons}", "jet_nelectrons": "Jet N_{electrons}",
+    "jet_deepjet_b": "DeepJet b", "jet_deepjet_cvb": "DeepJet CvB", "jet_deepjet_cvl": "DeepJet CvL", "jet_deepjet_qg": "DeepJet QvG",
+    "sv_n": "N_{SV}", "sv_masssum": "#Sigma SV mass", "sv_mass": "SV mass", "sv_pt": "SV p_{T}", "sv_ptratio": "SV p_{T}/Jet p_{T}",
+    "sv_dlensig": "SV L_{3D}/#sigma(L_{3D})", "sv_dxysig": "SV L_{xy}/#sigma(L_{xy})", "sv_pangle": "SV pointing angle",
+    "sv_chi2": "SV #chi^{2}/ndof", "sv_ntracks": "SV N_{tracks}", "sv_dr_jet": "#DeltaR(SV, Jet)", "sv_dr_mu": "#DeltaR(SV, #mu)",
+    "ev_met": "p_{T}^{miss}", "ev_mt": "m_{T}(#mu, p_{T}^{miss})", "ev_dphi_mu_met": "#Delta#phi(#mu, p_{T}^{miss})", "ev_ht": "H_{T}",
+    "ev_njet25": "N_{Jet} (p_{T} > 25 GeV)", "ev_njet30": "N_{Jet} (p_{T} > 30 GeV)", "ev_njet40": "N_{Jet} (p_{T} > 40 GeV)",
+    "ev_njet60": "N_{Jet} (p_{T} > 60 GeV)", "ev_awayjet_pt": "Away-Jet p_{T}", "ev_awayjet_dr": "#DeltaR(away-Jet, #mu)",
+    "ev_awayjet_dphi": "#Delta#phi(away-Jet, #mu)", "ev_nPV": "N_{PV}", "ev_nPVsGood": "N_{PV}^{good}", "ev_rho": "#rho",
+    "ev_nTrueInt": "N_{PU}^{true}",
+}
+
+
+def tlx(b):
+    """NAME[b] with the subscript lifted where a descender (p or a parenthesis) would push it down in TLatex."""
+    return re.sub(r"(p|\((?:d|IP|L))_\{([^}]*)\}", r"\1_{#lower[-0.25]{\2}}", NAME[b])
+
+
+def root_figs():
+    """The analysis-note figures, in ROOT: the ranked gain (QCD-trained BDT), the ranked 1/<CvM>, and the plane of the two on
+    linear axes. Blocks and colours as on the deck pages. Needs the container.
+    ONLY=root YDEF=invcvm XB=_x2 RUN=2024_nomet python build_gain_score.py -> <KSDIR>/root_{gain_qcd,invcvm,plane}.{pdf,png}
+    ROOT does not embed the fonts; for the note: gs -sDEVICE=pdfwrite -dPDFSETTINGS=/prepress -dCompatibilityLevel=1.5 -dUseCropBox
+    -dAutoRotatePages=/None -dNOPAUSE -dBATCH -sOutputFile=out.pdf in.pdf"""
+    import ROOT
+    assert {r["branch"] for r in rows} == set(NAME) and len(set(NAME.values())) == len(NAME)
+    ROOT.gROOT.SetBatch(True); ROOT.gErrorIgnoreLevel = ROOT.kWarning
+    ROOT.gStyle.SetOptStat(0); ROOT.gStyle.SetOptTitle(0); ROOT.gStyle.SetLineScalePS(1.5)
+    col = {g: ROOT.TColor.GetColor(h) for g, h in COL.items()}
+    blk = {"muon": "Muon", "jet": "Jet", "tagger": "Jet tagger", "SV": "Secondary vertex (SV)", "event": "Event"}
+    keep = []
+
+    def text(x, y, t, size, font=42, align=12, color=ROOT.kBlack, ndc=False):
+        l = ROOT.TLatex(); l.SetTextFont(font); l.SetTextSize(size); l.SetTextAlign(align); l.SetTextColor(color)
+        (l.DrawLatexNDC if ndc else l.DrawLatex)(x, y, t); keep.append(l)
+
+    def vname(x, y, b, size, halign, font=42):   # variable name with its capital letters centred on y, whatever its subscripts
+        ROOT.gPad.Update()
+        px = ROOT.gPad.PixeltoY(0) - ROOT.gPad.PixeltoY(1)
+        cap = 0.72 * size * min(ROOT.gPad.GetWw() * ROOT.gPad.GetAbsWNDC(), ROOT.gPad.GetWh() * ROOT.gPad.GetAbsHNDC())
+        text(x, y - 0.5 * cap * px, tlx(b), size, font, 10 * halign + 1)
+
+    def line(x1, y1, x2, y2, style=2, width=1, color=ROOT.kGray + 2):
+        l = ROOT.TLine(x1, y1, x2, y2); l.SetLineStyle(style); l.SetLineWidth(width); l.SetLineColor(color); l.Draw(); keep.append(l)
+
+    def save(c, name):
         for ext in ("pdf", "png"):
-            fig.savefig(f"{KSDIR}/bars_{name}.{ext}", dpi=150, facecolor="white")
-        plt.close(fig)
-        print(f"[saved] {KSDIR}/bars_{name}.pdf  n={len(part)} top {part[0]['branch']} {part[0][key]:.1f}, "
-              f"never split on: {[r['branch'] for r in part if r['gain_qcd'] == 0]}, total gain {tot:.0f}")
+            c.SaveAs(f"{KSDIR}/root_{name}.{ext}")
+        print(f"[saved] {KSDIR}/root_{name}.pdf")
+
+    def ranked(key, xtitle, name, ref=None):
+        part = sorted(rows, key=lambda r: -r[key]); per = -(-len(part) // 2); vmax = part[0][key]
+        c = ROOT.TCanvas(f"c_{name}", "", 1200, 1320); keep.append(c)
+        for k in range(2):
+            c.cd(); pad = ROOT.TPad(f"p_{name}_{k}", "", 0.5 * k, 0, 0.5 * (k + 1), 1); pad.Draw(); pad.cd(); keep.append(pad)
+            pad.SetLeftMargin(0.36); pad.SetRightMargin(0.03); pad.SetTopMargin(0.045); pad.SetBottomMargin(0.065); pad.SetTickx(1); pad.SetTicky(0)
+            ch = part[k * per:(k + 1) * per]
+            h = ROOT.TH2F(f"h_{name}_{k}", "", 1, 0, vmax * 1.22, per, 0, per); keep.append(h)
+            ax, ay = h.GetXaxis(), h.GetYaxis()
+            ay.SetLabelSize(0); ay.SetTickLength(0)
+            ax.SetTitle(xtitle); ax.SetTitleFont(42); ax.SetTitleSize(0.040); ax.SetTitleOffset(0.80); ax.SetLabelFont(42); ax.SetLabelSize(0.034); ax.SetLabelOffset(0.0)
+            ax.SetNdivisions(505); ax.SetTickLength(0.012)
+            h.Draw("AXIS")
+            for i, r in enumerate(ch):
+                y = per - i - 0.5
+                for style in ([1001, 3354] if key == "ys" and r["low"] else [1001]):
+                    b = ROOT.TBox(0, y - 0.38, r[key], y + 0.38); b.SetFillStyle(style); b.SetLineColor(ROOT.kBlack); b.SetLineWidth(1)
+                    b.SetFillColor(col[r["group"]] if style == 1001 else ROOT.kBlack); b.Draw("l" if style == 1001 else ""); keep.append(b)
+                vname(-0.02 * vmax, y, r["branch"], 0.035, 3)
+                inside = ref is not None and r[key] < ref < r[key] + 0.122 * vmax   # do not print a value across the reference line
+                text((ref if inside else r[key]) + 0.015 * vmax, y, f"{r[key]:.1f}", 0.030, color=ROOT.kGray + 3)
+            if ref is not None:
+                line(ref, 0, ref, per, 2, 2, ROOT.kGray + 3)
+            h.Draw("AXIS SAME"); pad.RedrawAxis()
+            if k == 0:
+                text(0.36, 0.966, "CMS #scale[0.76]{#font[52]{Simulation}}", 0.045, 62, 11, ndc=True)
+            else:
+                text(0.97, 0.966, "2024 (13.6 TeV)", 0.036, 42, 31, ndc=True)
+                for n, g in enumerate(COL):   # legend, in frame coordinates
+                    yy = 6.4 - 1.25 * n
+                    b = ROOT.TBox(0.45 * vmax, yy - 0.32, 0.51 * vmax, yy + 0.32); b.SetFillColor(col[g]); b.SetLineColor(ROOT.kBlack); b.Draw("l"); keep.append(b)
+                    text(0.53 * vmax, yy, blk[g], 0.034)
+        save(c, name)
+
+    ranked("gain_qcd", "Gain in the flavour BDT", "gain_qcd")
+    ranked("ys", "Transfer score 1/<#hat{C}>", "invcvm", REF)
+
+    # ---- plane, linear axes, with the crowded low-gain region in an inset
+    gmed = float(np.median([r["gain_qcd"] for r in rows])); XCUT = 200.
+    c = ROOT.TCanvas("c_plane", "", 1200, 900); keep.append(c)
+
+    def frame(name, x0, x1, y0, y1, size, main):
+        h = ROOT.TH2F(name, "", 1, x0, x1, 1, y0, y1); keep.append(h)
+        for a, t in ((h.GetXaxis(), "Gain in the flavour BDT"), (h.GetYaxis(), "Transfer score 1/<#hat{C}>")):
+            a.SetTitle(t if main else ""); a.SetTitleFont(42); a.SetLabelFont(42); a.SetTitleSize(size * 1.12); a.SetLabelSize(size); a.SetNdivisions(506)
+        h.GetYaxis().SetTitleOffset(1.0); h.GetXaxis().SetTitleOffset(1.1)
+        h.Draw("AXIS")
+        b = ROOT.TBox(gmed, ymed, x1, y1); b.SetFillColorAlpha(ROOT.TColor.GetColor("#2a8a3e"), 0.09); b.Draw(); keep.append(b)
+        line(gmed, y0, gmed, y1); line(x0, ymed, x1, ymed)
+        return h
+
+    def points(x0, x1, y0, y1, size):
+        for g in COL:
+            for style, colr in ((20, col[g]), (24, ROOT.kBlack)):
+                gr = ROOT.TGraph()
+                for r in rows:
+                    if r["group"] == g and x0 <= r["gain_qcd"] <= x1 and y0 <= r["ys"] <= y1:
+                        gr.SetPoint(gr.GetN(), r["gain_qcd"], r["ys"])
+                if gr.GetN():
+                    gr.SetMarkerStyle(style); gr.SetMarkerSize(size); gr.SetMarkerColor(colr); gr.Draw("P SAME"); keep.append(gr)
+
+    c.SetLeftMargin(0.095); c.SetRightMargin(0.025); c.SetTopMargin(0.06); c.SetBottomMargin(0.11); c.SetTickx(1); c.SetTicky(1)
+    X1, Y1 = 2700., 95.
+    h = frame("plane", 0, X1, 0, Y1, 0.036, True); points(0, X1, 0, Y1, 1.25)
+    by = {r["branch"]: r for r in rows}
+    for b, dx, dy, al in (("jet_deepjet_b", 0, 3.2, 21), ("mu_softMva", 0, 3.2, 21), ("jet_deepjet_cvb", 35, -0.4, 12), ("jet_deepjet_cvl", 35, 0, 12),
+                          ("mu_pfiso04", 35, 2.9, 12), ("mu_ip3d", 35, 0, 12), ("sv_masssum", -30, 3.4, 21), ("mu_pt", 35, 0.4, 12), ("jet_deepjet_qg", 35, -0.8, 12)):
+        r = by[b]; vname(r["gain_qcd"] + dx, r["ys"] + dy, b, 0.030, al // 10, 62 if b == "sv_masssum" else 42)   # the selected input in bold
+    text(0.095, 0.95, "CMS #scale[0.76]{#font[52]{Simulation}}", 0.050, 62, 11, ndc=True); text(0.975, 0.95, "2024 (13.6 TeV)", 0.038, 42, 31, ndc=True)
+    lg = ROOT.TLegend(0.33, 0.130, 0.97, 0.180); lg.SetNColumns(5); lg.SetBorderSize(0); lg.SetFillStyle(0); lg.SetTextFont(42); lg.SetTextSize(0.027); lg.SetColumnSeparation(0.02)
+    for g in COL:
+        m = ROOT.TGraph(1); m.SetMarkerStyle(20); m.SetMarkerSize(1.3); m.SetMarkerColor(col[g]); keep.append(m); lg.AddEntry(m, blk[g], "p")
+    lg.Draw(); keep.append(lg)
+    h.Draw("AXIS SAME")
+    ins = ROOT.TPad("ins", "", 0.30, 0.425, 0.965, 0.93); ins.SetFillColor(0); ins.SetBorderMode(0); ins.Draw(); ins.cd(); keep.append(ins)
+    ins.SetLeftMargin(0.06); ins.SetRightMargin(0.015); ins.SetTopMargin(0.03); ins.SetBottomMargin(0.085); ins.SetTickx(1); ins.SetTicky(1)
+    IX0, IX1, IY0, IY1 = -30., 285., 5., 82.
+    h2 = frame("inset", IX0, IX1, IY0, IY1, 0.045, False); h2.GetXaxis().SetNdivisions(510); h2.GetXaxis().ChangeLabel(-1, -1, 0)
+    above = sorted([r for r in rows if gmed <= r["gain_qcd"] < XCUT and r["ys"] >= ymed], key=lambda r: -r["ys"])
+    left = sorted([r for r in rows if r["gain_qcd"] < gmed and r["ys"] > 29], key=lambda r: -r["ys"])   # away from the bulk, below the median gain
+    for grp, x, al, y0, dy in ((left, 40., 32, 79.6, 4.45), ([r for r in above if r["ys"] < 60], 206., 12, 50.4, 4.75)):
+        for i, r in enumerate(grp):
+            yl = y0 - dy * i
+            line(x + (1.5 if al == 32 else -1.5), yl, r["gain_qcd"], r["ys"], 1, 1, ROOT.kGray + 1)
+            vname(x, yl, r["branch"], 0.040, al // 10)
+    for r in above:
+        if r["ys"] >= 60:
+            vname(r["gain_qcd"] + 5, r["ys"], r["branch"], 0.040, 1)
+    points(IX0, XCUT, IY0, IY1, 1.15); h2.Draw("AXIS SAME")
+    save(c, "plane")
+    print("above both medians, gain < 200:", [(r["branch"], round(r["gain_qcd"], 1), round(r["ys"], 2)) for r in above])
 
 
-if os.environ.get("ONLY") == "bars":
-    bars(); sys.exit(0)
+if os.environ.get("ONLY") == "root":
+    root_figs(); sys.exit(0)
 
 UR_ANY = set()   # named on any full page of either model (green box or outside the zoom band) -> named on all of them
 for _t, _gk, _ml, _nt in MODELS:

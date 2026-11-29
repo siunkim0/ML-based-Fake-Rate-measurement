@@ -5489,3 +5489,21 @@ Files: `fakeflavor/data/ntuples_nff24wpks_ks_nomet`, `models/flavor_ks76_{qcd,tt
 `ks_cvm/gain_ks76_r24wp_nomet.json`, `ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2`, `FlavGain_vs_invCvM_2024_nomet.pdf`,
 `plots/idcase/svmass_transfer_2024_nomet.png`. Switches: `MEASREG=0` (`prep_ks.py`, `fakesel_overlay.py`,
 `svmass_transfer*.py`), `RUN=2024_nomet` (`build_gain_score.py`).
+
+## 4ao. The 2024 input selection with 74 candidates: same selected input (2026-11-29)
+
+§4an without `jet_ptrel` (the same quantity as `mu_jetPtRelv2`, computed by the analyzer) and without the all-NaN
+`jet_puIdDisc`; flavour BDTs retrained (`ks74`, `fakeflavor/RESULTS.md` §19). Rule unchanged, 1/<C> unchanged (it does not
+use the BDT), Σm_SV judged by its SV-muon score as in the note. No closure was used.
+
+| | 75 variables (§4an) | 74 |
+|---|---|---|
+| median gain / median 1/<C> | 108.07 / 19.45 | 110.86 / 19.45 |
+| Σm_SV gain (QCD BDT) | 289.2 | 471.9 |
+
+Admissible above both medians, by gain: QCD BDT `sv_masssum` 471.9, `sv_mass` 149.0, `mu_nStations` 134.5 (1/<C> 19.57),
+`jet_nconst` 129.8 (19.99). TTLJ BDT (median gain 90.3) `jet_nconst` 127.0, `sv_dr_jet` 119.3, `sv_masssum` 113.8. Excluded
+variables above both medians with a gain above Σm_SV: DeepJet b 2190.0, soft-muon MVA 1400.2, DeepJet CvL 737.3.
+
+Files: `models/flavor_ks74_{qcd,ttlj}_r24wp_nomet`, `ks_cvm/gain_ks74_r24wp_nomet.json`, `FlavGain_vs_invCvM_2024_nomet.pdf`
+and `flavgain_vs_invcvm.csv` (now 74; the 75-variable CSV is `flavgain_vs_invcvm_ks76.csv`).
