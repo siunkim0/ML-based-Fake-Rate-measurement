@@ -126,7 +126,8 @@ In NanoAODv13, the PUPPI jet reconstruction drops the jet of many soft displaced
 Nonprompt muons in Drell--Yan events come mostly from jets from initial-state radiation and from pileup.
 They need their own input selection, and this note does not cover them.
 
-Section~\ref{sec:samples} lists the simulated samples, and Section~\ref{sec:selection} defines the muons, jets, and event regions.
+Section~\ref{sec:samples} lists the simulated samples.
+Section~\ref{sec:objects} describes the reconstruction and selection of the electrons, muons, jets, and \ptmiss, and Section~\ref{sec:selection} defines the event regions.
 Section~\ref{sec:binned} describes the binned method and its limits.
 Section~\ref{sec:nff} describes the neural fake factor, and Section~\ref{sec:inputs} describes the input selection.
 Section~\ref{sec:closure} presents the closure test in \ttbar events, and Section~\ref{sec:results} discusses the results.
@@ -197,31 +198,92 @@ It writes one file per process, which the binned map, the network, the flavour c
 
 The event weight of a row is
 \begin{equation}
-w = \operatorname{sgn}(w_\text{gen}) \, \frac{\sigma L}{\sum_{\text{sample}} \operatorname{sgn}(w_\text{gen})} \, w_\text{PU} \, \mathrm{SF}_\text{reco},
+w = \operatorname{sgn}(w_\text{gen}) \, \frac{\sigma L}{\sum_{\text{sample}} \operatorname{sgn}(w_\text{gen})} \, w_\text{PU},
 \end{equation}
 where $w_\text{gen}$ is the generator weight and the sum runs over all generated events of the sample.
 The integrated luminosity $L = 108.95\fbinv$ is the 2024 value in the trigger table of the framework.
 The weight $w_\text{PU}$ reweights the number of pileup interactions to the 2024 data with the official pileup weights.
-The factor $\mathrm{SF}_\text{reco}$ is the muon reconstruction scale factor of the selected muon.
+The framework applies no muon reconstruction scale factor to Run~3 simulation, so the weight carries none.
 All QCD multijet events have positive generator weights, and 0.4\% of the \ttbar events have negative ones.
 
-\section{Object and event selection}\label{sec:selection}
+\section{Object reconstruction}\label{sec:objects}
 
-The objects and the measurement region follow the muon fake-rate measurement of Ref.~\cite{AN-25-154}.
-This section states where this note differs from it.
+The reconstruction of simulated events relies on the particle-flow (PF) algorithm~\cite{PRF-14-001}, which combines information from the CMS subdetectors to reconstruct and identify the particles of the event: muons, electrons, photons, and charged and neutral hadrons.
+This section describes how the PF candidates are used to reconstruct electrons and muons, and how they are combined into jets and the missing transverse momentum.
+The objects follow the muon fake-rate measurement of Ref.~\cite{AN-25-154}, and this section states where this note differs from it.
 
-\subsection{Loose and tight muons, and the cone-corrected \texorpdfstring{\pt}{pT}}\label{sec:muons}
+\subsection{Electrons}\label{sec:electrons}
 
-Muons must have $\pt > 10\GeV$ and $|\eta| < 2.4$.
+Electrons are reconstructed from a track in the silicon tracker matched to a supercluster of energy deposits in the ECAL~\cite{EGM-17-001}.
+The track is fitted with the Gaussian-sum filter algorithm, which accounts for the energy that the electron loses by bremsstrahlung.
+Electrons are identified with a BDT discriminant that combines cluster-shape, track-quality, and track-cluster matching variables, and the fractional momentum loss of the track between the innermost and outermost tracker layers~\cite{EGM-17-001}.
+The discriminant is trained with and without isolation variables, and this note uses the Run~3 version trained without them.
+
+This note uses electrons only to reject events.
+A veto electron has $\pt > 10\GeV$ and $|\eta| < 2.5$ outside the transition region between the barrel and the endcaps, and it passes the requirements of Table~\ref{tab:vetoele}.
+The selection follows the Run 3 loose electron selection of Ref.~\cite{AN-25-154}, with two changes.
+The requirement on $\text{SIP}_\text{3D}$ is $< 6$ instead of $< 8$.
+The requirements on $\Delta\phi_\text{in}$ and on the ECAL and HCAL particle-flow cluster isolation are dropped, because the SKNanoAnalyzer version used here does not provide these variables for NanoAODv15.
+% TODO: check whether SIP3D < 6 for the veto electron is intended; Ref. Table 10 has < 8 for the Run 3 loose WP.
+
+\begin{table}[htbp]
+\centering
+\topcaption{Veto electron selection.
+The BDT requirement is passed by an electron that passes the 90\% efficiency working point of the discriminant or that has a score above the value given for its region.
+The regions are defined by the supercluster pseudorapidity: the inner barrel has $|\eta_\text{SC}| < 0.8$, the outer barrel $0.8 \le |\eta_\text{SC}| < 1.444$, and the endcap $|\eta_\text{SC}| \ge 1.566$.
+Electrons in the transition region $1.444 \le |\eta_\text{SC}| < 1.566$ are not veto electrons.}
+\label{tab:vetoele}
+\begin{tabular}{lcc}
+\hline
+Requirement & Barrel & Endcap \\
+\hline
+$\sigma_{i\eta i\eta}$ & $< 0.013$ & $< 0.035$ \\
+$|\eta_\text{SC} - \eta|$ & $< 0.01$ & $< 0.015$ \\
+$H/E$ & $< 0.13$ & $< 0.13$ \\
+Tracker isolation, $\Delta R = 0.3$, over \pt & $< 0.2$ & $< 0.2$ \\
+Conversion veto & yes & yes \\
+Missing inner hits & $\le 1$ & $\le 1$ \\
+$|d_z|$ & $< 0.1\cm$ & $< 0.1\cm$ \\
+$\text{SIP}_\text{3D}$ & $< 6$ & $< 6$ \\
+$I_\text{mini}$ & $< 0.4$ & $< 0.4$ \\
+BDT score, inner / outer barrel & $> 0.8$ / $> 0.5$ & \NA \\
+BDT score & \NA & $> -0.8$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Muons}\label{sec:muons}
+
+Muons are reconstructed from tracks in the inner tracker and hits in the muon system~\cite{MUO-16-001}.
+A standalone muon is a track fitted to the hits of the muon system alone.
+A global muon combines a standalone muon with a tracker track in one fit, and a tracker muon is a tracker track matched to at least one segment in the muon system.
+The PF algorithm identifies muon candidates among the global and tracker muons.
+The muon momentum in simulation is corrected with the scale and resolution corrections of the muon physics object group.
+The scale correction is applied to muons with $\pt \ge 26\GeV$, and the resolution smearing to muons with $26 \le \pt \le 200\GeV$.
+Muons with $\pt < 26\GeV$ keep their reconstructed momentum.
+% Source: v15 SKNanoAnalyzer, MyCorrection::GetMuonScaleAndErrorScaRe and muon_scare_low_pt_threshold = 26 in data/Run3_v15_Run2_v15/2024/Correction/era_config.yml;
+% the 2026-11-26 production logs load MUO/Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15/2026-06-18/muon_scalesmearing.json.gz.
+
+Muons must have $\pt > 10\GeV$ and $|\eta| < 2.4$, and they must pass the medium identification of the muon physics object group~\cite{MUO-16-001}.
+A medium muon is a PF muon reconstructed as a global or a tracker muon, and at least 80\% of the hits of its tracker track must be valid.
+It must also pass one of two further requirements.
+The first requires a global muon with a normalized $\chi^2$ of the global fit below 3, a $\chi^2$ of the position match between the tracker and standalone tracks below 12, a $\chi^2$ of the track-kink finder below 20, and a segment compatibility above 0.303.
+The second requires only a segment compatibility above 0.451.
+
 Table~\ref{tab:muonid} lists the loose and tight selections.
-Both selections require the medium identification of the muon physics object group, a longitudinal impact parameter $|d_z| < 0.1\cm$ with respect to the primary vertex, and a relative tracker isolation below 0.4 in a cone of $\Delta R = 0.3$.
-The tracker isolation requirement emulates the isolation of the triggers in Section~\ref{sec:measreg}.
+Both selections require the medium identification, a longitudinal impact parameter $|d_z| < 0.1\cm$ with respect to the primary vertex, and a relative tracker isolation below 0.4.
+The tracker isolation is the scalar \pt sum of the tracks within $\Delta R = 0.3$ of the muon, divided by the muon \pt.
+It emulates the isolation of the triggers in Section~\ref{sec:measreg}.
 
 The two selections differ in two variables.
 The first is the three-dimensional impact-parameter significance SIP$_\text{3D}$, which is the distance of closest approach of the muon track to the primary vertex divided by its uncertainty.
-The second is the relative mini-isolation $I_\text{mini}$~\cite{Rehermann:2010vq}.
-It is the scalar \pt sum of the particle-flow candidates in a cone around the muon, corrected for pileup and divided by the muon \pt.
-The cone radius is $\Delta R = 10\GeV/\pt$, limited to the range from 0.05 to 0.2.
+The second is the relative mini-isolation~\cite{Rehermann:2010vq}
+\begin{equation}
+I_\text{mini} = \frac{\sum_\text{charged} \pt + \max\bigl(0,\, \sum_\text{neutral} \pt + \sum_\text{photon} \pt - \rho A_\text{eff} (R/0.3)^2\bigr)}{\pt^{\PGm}},
+\end{equation}
+where the sums run over the PF candidates in a cone of radius $R = 10\GeV/\pt$, limited to the range from 0.05 to 0.2.
+The charged sum uses only charged hadrons from the primary vertex.
+The neutral pileup contribution is estimated from the pileup energy density $\rho$ and the effective area $A_\text{eff}$.
 A loose muon has $|\text{SIP}_\text{3D}| < 5$ and $I_\text{mini} < 0.4$, and a tight muon has $|\text{SIP}_\text{3D}| < 3$ and $I_\text{mini} < 0.1$, so every tight muon is also a loose muon.
 
 Reference~\cite{AN-25-154} uses one loose selection for Run 2, with $|\text{SIP}_\text{3D}| < 5$ and $I_\text{mini} < 0.6$, and another for Run 3, with $|\text{SIP}_\text{3D}| < 8$ and $I_\text{mini} < 0.4$.
@@ -265,11 +327,16 @@ This note uses only nonprompt muons.
 
 \subsection{Jets, secondary vertices, and the source jet of a muon}\label{sec:jets}
 
-Jets are clustered from particle-flow candidates with the anti-$k_\mathrm{T}$ algorithm~\cite{Cacciari:2008gp} with a distance parameter of 0.4.
-The particle-flow candidates are weighted with the pileup-per-particle identification (PUPPI) algorithm~\cite{Bertolini:2014bba} before clustering.
-The jet energy corrections and the jet energy resolution smearing are applied.
+Jets are clustered from PF candidates with the anti-$k_\mathrm{T}$ algorithm~\cite{Cacciari:2008gp} with a distance parameter of 0.4.
+In Run~3 NanoAOD, the default jet collection consists of PUPPI jets.
+The pileup-per-particle identification (PUPPI) algorithm~\cite{Bertolini:2014bba,JME-18-001} computes for each PF candidate a weight between 0 and 1, from its compatibility with the primary vertex and from the particles around it, and rescales the four-momentum of the candidate by this weight before clustering.
+The jet energy is calibrated with the jet energy corrections~\cite{JME-13-004}, and the jet energy resolution in simulation is smeared to match that in data.
+
 The jets that enter the event selection must pass the tight jet identification and have $\pt > 25\GeV$ and $|\eta| < 2.5$.
-They must also be separated by $\Delta R > 0.4$ from the loose muon and from every veto electron.
+The tight identification is evaluated from the energy fractions and constituent multiplicities of the jet with the prescription of the JetMET physics object group for PUPPI jets.
+The jets must also be separated by $\Delta R > 0.4$ from the loose muon and from every veto electron.
+An event is rejected if it has a jet in a region that the 2024 jet veto map excludes.
+The jets checked against the map have $\pt > 15\GeV$, $|\eta| < 5.0$, pass the tight identification with the lepton veto, and have a charged and neutral electromagnetic energy fraction below 0.9.
 
 NanoAOD associates each muon with at most one jet, through the index \texttt{Muon\_jetIdx}.
 This jet is the source jet of the muon.
@@ -289,11 +356,21 @@ Otherwise the parton flavour of the jet decides between a light-quark (u, d, or 
 A source jet with no matching generator-level jet is a pileup jet.
 A muon is jet-less when it has no source jet, or when its source jet has neither a heavy-hadron nor a parton match.
 
-The missing transverse momentum \ptmiss is the magnitude of the negative vector \pt sum of the PUPPI-weighted particle-flow candidates.
-The transverse mass of the muon and \ptmiss is
+\subsection{Missing transverse momentum}\label{sec:met}
+
+The missing transverse momentum vector \ptvecmiss is the negative vector \pt sum of the PUPPI-weighted PF candidates of the event~\cite{JME-17-001}, and its magnitude is \ptmiss.
+This note uses the PUPPI \ptvecmiss stored in NanoAOD, which includes the type-1 correction that propagates the jet energy corrections to \ptvecmiss.
+It is not recomputed with the jet energy resolution smearing of Section~\ref{sec:jets}.
+The transverse mass of the muon and \ptvecmiss is
 \begin{equation}
 \mT = \sqrt{2 \pt \ptmiss \, \bigl[1 - \cos\Delta\phi(\PGm, \ptvecmiss)\bigr]}.
 \end{equation}
+The measurement and application regions have no requirement on \ptmiss or \mT (Section~\ref{sec:measreg}).
+
+\section{Event selection}\label{sec:selection}
+
+The measurement region and the application region use the objects of Section~\ref{sec:objects} and the same event selection.
+They differ only in the simulated process.
 
 \subsection{Measurement region in QCD multijet events}\label{sec:measreg}
 
@@ -308,17 +385,11 @@ Each muon therefore enters the measurement once.
 
 The event selection is the following:
 \begin{itemize}
-\item the event passes the noise filters and has no jet in the regions that the 2024 jet veto map excludes;
+\item the event passes the noise filters and the jet veto map (Section~\ref{sec:jets});
 \item the event has exactly one loose muon;
-\item the event has no veto electron;
+\item the event has no veto electron (Section~\ref{sec:electrons});
 \item the event has at least one away jet, which is a selected jet with $\pt > 40\GeV$ and $\Delta R > 0.7$ from the muon.
 \end{itemize}
-
-A veto electron has $\pt > 10\GeV$ and $|\eta| < 2.5$ outside the transition region between the barrel and the endcaps.
-It follows the Run 3 loose electron selection of Ref.~\cite{AN-25-154}, with two changes.
-The requirement on $\text{SIP}_\text{3D}$ is $< 6$ instead of $< 8$.
-The requirements on $\Delta\phi_\text{in}$ and on the ECAL and HCAL particle-flow cluster isolation are dropped, because the SKNanoAnalyzer version used here does not provide these variables for NanoAODv15.
-% TODO: check whether SIP3D < 6 for the veto electron is intended; Ref. Table 10 has < 8 for the Run 3 loose WP.
 
 In data, Ref.~\cite{AN-25-154} also requires $\ptmiss < 25\GeV$ and $\mT < 25\GeV$ to suppress prompt muons from \PW boson decays.
 This note uses only nonprompt muons from simulation, so it needs no such suppression.
