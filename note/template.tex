@@ -221,10 +221,14 @@ The discriminant is trained with and without isolation variables, and this note 
 
 This note uses electrons only to reject events.
 A veto electron has $\pt > 10\GeV$ and $|\eta| < 2.5$ outside the transition region between the barrel and the endcaps, and it passes the requirements of Table~\ref{tab:vetoele}.
-The selection follows the Run 3 loose electron selection of Ref.~\cite{AN-25-154}, with two changes.
+The selection follows the Run 3 loose electron selection of Ref.~\cite{AN-25-154}, with three changes.
 The requirement on $\text{SIP}_\text{3D}$ is $< 6$ instead of $< 8$.
-The requirements on $\Delta\phi_\text{in}$ and on the ECAL and HCAL particle-flow cluster isolation are dropped, because the SKNanoAnalyzer version used here does not provide these variables for NanoAODv15.
-% TODO: check whether SIP3D < 6 for the veto electron is intended; Ref. Table 10 has < 8 for the Run 3 loose WP.
+The standard NanoAODv15 does not store $\Delta\eta_\text{in}$, $\Delta\phi_\text{in}$, or the ECAL and HCAL particle-flow cluster isolation.
+The requirement on $\Delta\eta_\text{in}$ is therefore applied to $\eta_\text{SC} - \eta$, and the other three requirements are dropped.
+% TODO: SIP3D < 6 has no source. AN-25-154 Table 10 and every CMSSNU framework version of Pass_HcToWALooseRun3 use < 8.
+% It entered with the v13 fake.cc checkpoint 954a2c9 (2026-08-27) and was carried into the v15 port. Decide whether to rerun with < 8.
+% Source for the missing variables: CMSSW_15_0_X PhysicsTools/NanoAOD/python/electrons_cff.py, where DeltaEtaInSC, DeltaPhiInSeed,
+% ecalPFClusIso and hcalPFClusIso are only in _eleVarsExtra (added by egamma_custom_cff.addExtraEGammaVarsCustomize).
 
 \begin{table}[htbp]
 \centering
@@ -258,9 +262,7 @@ Muons are reconstructed from tracks in the inner tracker and hits in the muon sy
 A standalone muon is a track fitted to the hits of the muon system alone.
 A global muon combines a standalone muon with a tracker track in one fit, and a tracker muon is a tracker track matched to at least one segment in the muon system.
 The PF algorithm identifies muon candidates among the global and tracker muons.
-The muon momentum in simulation is corrected with the scale and resolution corrections of the muon physics object group.
-The scale correction is applied to muons with $\pt \ge 26\GeV$, and the resolution smearing to muons with $26 \le \pt \le 200\GeV$.
-Muons with $\pt < 26\GeV$ keep their reconstructed momentum.
+In simulation, muons with $\pt \ge 26\GeV$ get the momentum scale correction of the muon physics object group, and those with $26 \le \pt \le 200\GeV$ also get its resolution smearing.
 % Source: v15 SKNanoAnalyzer, MyCorrection::GetMuonScaleAndErrorScaRe and muon_scare_low_pt_threshold = 26 in data/Run3_v15_Run2_v15/2024/Correction/era_config.yml;
 % the 2026-11-26 production logs load MUO/Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15/2026-06-18/muon_scalesmearing.json.gz.
 
