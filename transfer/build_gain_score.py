@@ -56,6 +56,8 @@ src = open(f"{TOOLS}/fakesel_overlay.py").read()
 x2br = dict(re.findall(r'^\s*"(\w+)":\s*\("(\w+)",', src, re.M))
 _g = json.load(open(GAINJ))
 gain = {f: {"gain_qcd": _g["qcd"][f], "gain_ttlj": _g["ttlj"][f]} for f in _g["qcd"]}
+if RUN == "2024_nomet":
+    gain.pop("jet_puIdDisc")   # all-NaN for PUPPI jets: 75 candidate variables
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_cvm import wmean, MINBINS
@@ -316,6 +318,53 @@ def rank_bars_v2():
 
 if os.environ.get("ONLY") == "rank_v2":
     rank_bars_v2(); sys.exit(0)
+
+def bars():
+    """The gain (QCD-trained BDT) and the 1/<CvM> of every scored feature as ranked bars, both in the I_importance_all.png
+    format (flavor_v3/deck_figs.py fig_I). Blocks and colours are those of the plane.
+    ONLY=bars YDEF=invcvm XB=_x2 RUN=2024_nomet python build_gain_score.py -> <KSDIR>/bars_{gain_qcd,invcvm}.{pdf,png}"""
+    from matplotlib.patches import Patch
+    tot = sum(r["gain_qcd"] for r in rows)
+    for key, name, xl, title in (("gain_qcd", "gain_qcd", "gain", "by gain   \u2014   100% of the total gain"),
+                                 ("ys", TAGO, r"transfer score  $1/\langle\hat{C}\rangle$", r"by transfer score  $1/\langle\hat{C}\rangle$")):
+        part = sorted(rows, key=lambda r: -r[key])
+        per = -(-len(part) // 2)
+        vmax = part[0][key]
+        fig, axes = plt.subplots(1, 2, figsize=(11.2, 0.235 * per + 2.1))
+        for k, ax in enumerate(axes):
+            ch = part[k * per:(k + 1) * per]
+            yy = list(range(per))[::-1][:len(ch)]
+            for y, r in zip(yy, ch):
+                ax.barh(y, r[key], color=COL.get(r["group"], "#777"), edgecolor="#333333", linewidth=0.5,
+                        hatch="////" if key == "ys" and r["low"] else None)
+                ax.text(r[key] + vmax * 0.014, y, f"{r[key]:.1f}", va="center", fontsize=9, color="#444444", zorder=4,
+                        bbox=dict(fc="white", ec="none", pad=0.6))
+            ax.set_yticks(yy); ax.set_yticklabels([r["branch"] for r in ch], fontsize=10, family="monospace")
+            ax.set_ylim(-2.6, per - 0.4); ax.set_xlim(0, vmax * 1.16)
+            ax.set_xlabel(xl, fontsize=11.5); ax.grid(axis="x", alpha=0.25, lw=0.8); ax.set_axisbelow(True)
+            if key == "ys":
+                ax.axvline(REF, color="#555", lw=0.9, ls="--")
+            ax.text(0.015, 0.012, f"ranks {1 + k * per}-{k * per + len(ch)}", transform=ax.transAxes, ha="left", va="bottom",
+                    fontsize=10, style="italic", color="#888888")
+        cms_label(axes[0])
+        axes[1].legend(handles=[Patch(fc=COL[g], ec="#333333", lw=0.5, label=BLK[g]) for g in COL], fontsize=9.5,
+                       loc="lower right", title="block", title_fontsize=9.5)
+        fig.suptitle(f"all {len(part)} features {title}", fontsize=14.5, y=0.982)
+        note = "every feature here was used"
+        if key == "ys":
+            note = f"dashed line = {REF:.1f}, all muons without binning; hatched = fewer than {MINBINS} usable bins"
+        fig.text(0.5, 0.008, note, ha="center", va="bottom", fontsize=10, style="italic", color="#444444")
+        fig.tight_layout(rect=[0, 0.028, 1, 0.955])
+        fig.subplots_adjust(top=0.935)
+        for ext in ("pdf", "png"):
+            fig.savefig(f"{KSDIR}/bars_{name}.{ext}", dpi=150, facecolor="white")
+        plt.close(fig)
+        print(f"[saved] {KSDIR}/bars_{name}.pdf  n={len(part)} top {part[0]['branch']} {part[0][key]:.1f}, "
+              f"never split on: {[r['branch'] for r in part if r['gain_qcd'] == 0]}, total gain {tot:.0f}")
+
+
+if os.environ.get("ONLY") == "bars":
+    bars(); sys.exit(0)
 
 UR_ANY = set()   # named on any full page of either model (green box or outside the zoom band) -> named on all of them
 for _t, _gk, _ml, _nt in MODELS:

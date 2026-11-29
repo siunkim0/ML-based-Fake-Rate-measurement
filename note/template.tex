@@ -395,7 +395,8 @@ The event selection is the following:
 \end{itemize}
 
 In data, Ref.~\cite{AN-25-154} also requires $\ptmiss < 25\GeV$ and $\mT < 25\GeV$ to suppress prompt muons from \PW boson decays.
-This note uses only nonprompt muons from simulation, so it needs no such suppression.
+Its closure test in simulation leaves these requirements out (Section~6.1.3 of that reference).
+This note also uses only nonprompt muons from simulation, so it needs no such suppression.
 The fake-rate map, the comparisons of Section~\ref{sec:binned}, the input selection of Section~\ref{sec:inputs}, and the network are made without the \ptmiss and \mT requirements.
 
 The measurement region holds 5\,931\,309 simulated nonprompt loose muons.
@@ -680,7 +681,7 @@ The first score measures how much information a variable carries on the flavour 
 The second measures how well the SIP$_\text{3D}$ distributions of QCD multijet and \ttbar events agree once the muons are binned in the variable (Section~\ref{sec:cvm}).
 Before the ranking, three kinds of variables are excluded (Section~\ref{sec:excluded}).
 
-The candidates are 76 variables of the muon, of its source jet, of the secondary vertices in the source jet, and of the event (Appendix~\ref{app:inputs}).
+The candidates are 75 variables of the muon, of its source jet, of the secondary vertices in the source jet, and of the event (Appendix~\ref{app:inputs}).
 The inputs \ptcorr and $|\eta|$ of the binned map are kept in any case, so that the network has the information of the map.
 Both scores use the muons of the measurement region (Section~\ref{sec:measreg}) and of the application region (Section~\ref{sec:appreg}).
 
@@ -711,8 +712,7 @@ After these exclusions, only variables of the muon, of its source jet, and of th
 \subsection{Flavour information: gain in a four-class flavour BDT}\label{sec:flavgain}
 
 A boosted decision tree (BDT) classifies the flavour of the source jet of nonprompt muons into \PQb, \PQc, light-quark, and gluon jets.
-It uses all 76 candidate variables, including the excluded ones, so that the score of each admissible variable is measured in the presence of all others.
-The pileup identification of the jets is not defined for PUPPI jets, so 75 of the variables carry information.
+It uses all 75 candidate variables, including the excluded ones, so that the score of each admissible variable is measured in the presence of all others.
 
 The BDT is trained with XGBoost on the QCD multijet measurement region.
 Only muons from \PQb, \PQc, light-quark, and gluon jets enter, which gives 5\,748\,821 muons: 3\,870\,432 from \PQb jets, 1\,560\,333 from \PQc jets, 165\,223 from light-quark jets, and 152\,833 from gluon jets.
@@ -724,9 +724,18 @@ The best iteration is 399.
 Its one-versus-rest areas under the receiver operating characteristic curve on the test sample are 0.8805 for \PQb, 0.8064 for \PQc, 0.7789 for light-quark, and 0.7874 for gluon jets.
 
 The flavour score of a variable is its gain in this BDT, which is the average improvement of the loss over all splits on the variable.
+Figure~\ref{fig:gainrank} shows the gain of all variables.
 A second BDT, trained in the same way on 1\,338\,037 muons from \ttbar events, has its best iteration at 251.
 This note uses the BDT trained on QCD multijet events, the sample in which the fake factor is measured.
 Section~\ref{sec:selected} gives the outcome with the gain of the second BDT.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/bdt_gain_rank}
+\caption{Flavour score of the 75 candidate variables, which is their gain in the flavour BDT trained on QCD multijet events, in decreasing order.
+The colours give the kind of variable.}
+\label{fig:gainrank}
+\end{figure}
 
 \subsection{Transfer: QCD-to-\texorpdfstring{\ttbar}{ttbar} distance of the \texorpdfstring{SIP$_\text{3D}$}{SIP3D} distribution}\label{sec:cvm}
 
@@ -741,16 +750,25 @@ For two samples drawn from the same distribution, the expected value of $C_i^2$ 
 This floor is subtracted, $\hat{C}_i = \sqrt{\max(C_i^2 - (1/N^\text{QCD}_i + 1/N^{\ttbar}_i)/6,\, 0)}$, and bins with $N_i < 10$ in either process are skipped.
 The transfer score is $1/\langle\hat{C}\rangle$, where $\langle\hat{C}\rangle$ is the average of $\hat{C}_i$ over the bins, weighted by $N^\text{QCD}_i + N^{\ttbar}_i$.
 A large score means that the SIP$_\text{3D}$ distributions of the two processes agree within the bins of $X$.
+Figure~\ref{fig:transferrank} shows the transfer score of all variables.
 
 Without any binning, all loose nonprompt muons give $\hat{C} = 0.051$, which is a score of 19.6.
 Most variables leave the score near this value, and the median over the 75 variables is 19.45.
 Binning in \ptcorr lowers the score to 16.6, which is consistent with Fig.~\ref{fig:sip3d}: at fixed \ptcorr the two processes differ.
 
-The secondary-vertex variables are defined only for muons whose source jet has a secondary vertex, and their scores use these muons only.
+Except for the number of secondary vertices, the secondary-vertex variables are defined only for muons whose source jet has a secondary vertex, and their scores use these muons only.
 For these muons the SIP$_\text{3D}$ distributions of the two processes are already closer.
 Without any binning they give $\hat{C} = 0.014$, which is a score of 70.
-The high scores of the secondary-vertex variables in Fig.~\ref{fig:flavgain} therefore come mostly from the population they are computed on.
-Section~\ref{sec:selected} recomputes the score of the selected variable over all muons.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/transfer_rank}
+\caption{Transfer score $1/\langle\hat{C}\rangle$ of the 75 candidate variables, in decreasing order.
+The colours give the kind of variable.
+The scores of the secondary-vertex variables, except their number, use only the muons with a secondary vertex.
+The dashed line is the score of all loose nonprompt muons without binning, and the hatched bars have fewer than five bins with enough muons.}
+\label{fig:transferrank}
+\end{figure}
 
 \subsection{The selected input: the summed secondary-vertex mass}\label{sec:selected}
 
@@ -760,19 +778,9 @@ A variable above both medians both carries flavour information and transfers.
 In order of decreasing gain, the first variables above both medians are the DeepJet \PQb score, the soft-muon MVA score, the DeepJet CvL score, and the relative isolation in a cone of 0.4.
 All four are excluded (Section~\ref{sec:excluded}).
 The next variable is $\Sigma m_\text{SV}$, with a gain of 289.2.
-Its transfer score in Fig.~\ref{fig:flavgain} is 72.7, but that score uses only the muons with a secondary vertex (Section~\ref{sec:cvm}).
-Computed over all loose nonprompt muons, with the muons without a secondary vertex and the jet-less muons each in a bin of their own, the transfer score of $\Sigma m_\text{SV}$ is 29.3.
-This is above the median of 19.45, so $\Sigma m_\text{SV}$ passes the transfer requirement.
+Its transfer score is 72.7, above the median of 19.45, so $\Sigma m_\text{SV}$ passes the transfer requirement.
 It is the admissible variable with the largest flavour information among those that pass it.
 The inputs of the neural fake factor in this note are therefore \ptcorr, $|\eta|$, and $\Sigma m_\text{SV}$.
-
-Figure~\ref{fig:svtransfer} shows where the transfer score of $\Sigma m_\text{SV}$ comes from.
-What $\Sigma m_\text{SV}$ brings is the split into muons with and without a secondary vertex, not the vertex mass.
-Binning all muons in the number of secondary vertices alone gives a score of 30.5, close to the 29.3 of $\Sigma m_\text{SV}$.
-Among the muons with a secondary vertex, binning in $\Sigma m_\text{SV}$ lowers $\hat{C}$ by 2\%, from 0.0140 to 0.0138.
-The muons without a secondary vertex carry 70.0\% of the weight in QCD multijet events and 54.5\% in \ttbar events.
-Their SIP$_\text{3D}$ distributions differ between the two processes with $\hat{C} = 0.047$, close to the 0.051 of all muons without binning.
-$\Sigma m_\text{SV}$ therefore leaves the SIP$_\text{3D}$ difference of most muons in place, and its selection rests on its flavour information.
 
 Above both medians, the admissible variables after $\Sigma m_\text{SV}$ are the mass of the most significant secondary vertex, the number of constituents of the source jet, and the number of matched muon stations.
 The first describes one of the vertices whose masses $\Sigma m_\text{SV}$ sums.
@@ -790,20 +798,8 @@ The distance between the jet and the secondary vertex follows with 109.1, and $\
 \caption{Flavour score (horizontal, gain in the flavour BDT trained on QCD multijet events, logarithmic) against transfer score (vertical, $1/\langle\hat{C}\rangle$) for the 75 candidate variables.
 The colours give the kind of variable.
 The dashed lines are the medians of the two scores, and the variables above both are listed on the right, in order of decreasing gain.
-The scores of the secondary-vertex variables use only the muons with a secondary vertex (Section~\ref{sec:cvm}).}
+The scores of the secondary-vertex variables, except their number, use only the muons with a secondary vertex (Section~\ref{sec:cvm}).}
 \label{fig:flavgain}
-\end{figure}
-% TODO: recompute the other secondary-vertex variables over all muons (fakesel_overlay.py SVCUT) and redraw Fig. fig:flavgain.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/svmass_transfer_2024}
-\caption{Transfer score of $\Sigma m_\text{SV}$ over all muons.
-\cmsLeft: the plane of Fig.~\ref{fig:flavgain}, with $\Sigma m_\text{SV}$ moved from its score on the muons with a secondary vertex (open circle) to its score over all muons (star); open symbols are the other secondary-vertex variables, not recomputed.
-Middle: $\hat{C}_i$ in each bin of $\Sigma m_\text{SV}$, with the muons without a secondary vertex and the jet-less muons in bins of their own; the lines give $\hat{C}$ without binning for all muons and for the muons with a secondary vertex, and the average $\langle\hat{C}\rangle$ over all muons.
-\cmsRight: normalized SIP$_\text{3D}$ distributions of QCD multijet and \ttbar events, for muons without and with a secondary vertex.
-All panels use loose nonprompt muons of the measurement and application regions.}
-\label{fig:svtransfer}
 \end{figure}
 
 \section{Closure test in top quark pair events}\label{sec:closure}
@@ -940,7 +936,7 @@ Separating the jet-less muons changes nothing in \ttbar events, where $R$ moves 
 Separating the muons whose source jet has a secondary vertex from those whose source jet has none lowers $R$ to 1.082.
 This one split gives 0.040 of the 0.045 by which the network improves on the binned map.
 Splitting the vertex mass further at 1.8\GeV does not help, with $R = 1.084$.
-This is the same picture as in Section~\ref{sec:selected}: what $\Sigma m_\text{SV}$ brings is the presence of a vertex.
+What $\Sigma m_\text{SV}$ brings is therefore the presence of a vertex, not its mass.
 
 On the same muons, $R$ of the network is lower than $R$ of the 51-cell map by $0.0052 \pm 0.0004$.
 This uncertainty contains only the statistics of the \ttbar muons, because both estimators are applied to the same muons.
@@ -975,7 +971,6 @@ In QCD multijet events, both labels close within 1\%.
 In \ttbar events, the binned map gives $R = 1.028$ with the isolation requirement alone and $R = 1.236$ with the SIP$_\text{3D}$ requirement alone.
 The non-closure of the binned map in \ttbar events therefore comes from the SIP$_\text{3D}$ requirement, as Fig.~\ref{fig:sip3d} suggests.
 The categories of $\Sigma m_\text{SV}$ lower the ratio with the SIP$_\text{3D}$ requirement from 1.236 to 1.186, so they remove only a part of this shift.
-This agrees with Fig.~\ref{fig:svtransfer}: the muons without a secondary vertex, which are the majority, keep their SIP$_\text{3D}$ difference.
 This note does not train the network on the two requirements separately, so it does not test whether the remaining 7.7\% of the network has the same origin.
 
 \begin{table}[htbp]
@@ -1036,15 +1031,14 @@ It removes most of the \ptcorr dependence of the non-closure and leaves an overp
 A binned map with one split, into muons whose source jet has a secondary vertex and muons whose source jet has none, reaches 8.2\%.
 With one added input, about 90\% of the improvement therefore comes from the input, and the absence of bins adds 0.5 percentage points.
 The selected input helps through the presence of a vertex, not through its mass.
-It leaves in place the SIP$_\text{3D}$ difference of the muons without a secondary vertex, which carry most of the weight in both processes.
+It removes only a part of the SIP$_\text{3D}$ difference between the two processes.
 The network also overpredicts muons from \PQc jets by 33\% in \ttbar events, and by 34\% in the QCD multijet events it is trained on.
 
 The following steps are open:
 \begin{itemize}
 \item measure the variation of the network between trainings with different random seeds, which decides whether the 0.5-point difference from the binned map is significant;
 \item understand the 1.3\% overprediction of the network on its own QCD multijet test sample;
-\item recompute the transfer score of all secondary-vertex variables over all muons, and redraw Fig.~\ref{fig:flavgain};
-\item find an admissible input that describes the SIP$_\text{3D}$ difference of the muons without a secondary vertex, which no input of this note does;
+\item find an admissible input that describes the rest of the SIP$_\text{3D}$ difference between the two processes;
 \item extend the input set with a criterion fixed before its closure test, to the point where a binned map can no longer fill its cells, which is where the absence of bins in the network should matter;
 \item reduce the bias of \PQc jets, which is already present in the QCD multijet sample;
 \item select inputs for Drell--Yan events separately, because their nonprompt muons come mostly from jets from initial-state radiation and from pileup;
@@ -1057,7 +1051,7 @@ The following steps are open:
 \appendix
 \section{Input variables in QCD multijet and top quark pair events}\label{app:inputs}
 
-Table~\ref{tab:inputs} lists the 76 candidate variables of Section~\ref{sec:inputs}, which are the variables of the flavour BDT of Section~\ref{sec:flavgain}.
+Table~\ref{tab:inputs} lists the 75 candidate variables of Section~\ref{sec:inputs}, which are the variables of the flavour BDT of Section~\ref{sec:flavgain}.
 Two variables of the earlier Run~3 study, the TTH muon MVA score and the quark-gluon likelihood of the jet, do not exist in NanoAODv15.
 The variables of the source jet are those of the jet that NanoAOD associates with the muon (Section~\ref{sec:jets}).
 The selected jets and the away jet are those of Sections~\ref{sec:jets} and~\ref{sec:measreg}.
@@ -1074,8 +1068,8 @@ Figure~\ref{fig:inputs} shows the distributions of the three inputs for each fla
 
 {\small
 \begin{longtable}{p{0.235\textwidth}p{0.4\textwidth}lrr}
-\caption{The 76 candidate variables, their class (Section~\ref{sec:excluded}), and their flavour and transfer scores.
-The transfer scores marked with $^\dagger$ use only the muons with a secondary vertex (Section~\ref{sec:cvm}); the value in parentheses is the score of $\Sigma m_\text{SV}$ over all muons (Section~\ref{sec:selected}).}
+\caption{The 75 candidate variables, their class (Section~\ref{sec:excluded}), and their flavour and transfer scores.
+The transfer scores marked with $^\dagger$ use only the muons with a secondary vertex (Section~\ref{sec:cvm}).}
 \label{tab:inputs}\\
 \hline
 Variable & Definition & Class & Gain & $1/\langle\hat{C}\rangle$ \\
@@ -1139,10 +1133,9 @@ Variable & Definition & Class & Gain & $1/\langle\hat{C}\rangle$ \\
 \texttt{jet\_deepjet\_cvb} & DeepJet \PQc versus \PQb score & MVA & 811.2 & 17.2 \\
 \texttt{jet\_deepjet\_cvl} & DeepJet \PQc versus light score & MVA & 742.0 & 31.5 \\
 \texttt{jet\_deepjet\_qg} & DeepJet quark versus gluon score & MVA & 213.2 & 13.9 \\
-\texttt{jet\_puIdDisc} & Pileup jet identification score; not defined for PUPPI jets & MVA & 0.0 & \NA \\
 \multicolumn{5}{l}{\textit{Secondary vertices within $\Delta R < 0.4$ of the source jet}} \\
 \texttt{sv\_n} & Number of secondary vertices & adm. & 61.5 & 30.5 \\
-\texttt{sv\_masssum} & $\Sigma m_\text{SV}$, sum of their masses; the network uses it & input & 289.2 & 72.7$^\dagger$ (29.3) \\
+\texttt{sv\_masssum} & $\Sigma m_\text{SV}$, sum of their masses; the network uses it & input & 289.2 & 72.7$^\dagger$ \\
 \texttt{sv\_mass} & Mass of the vertex with the largest flight-distance significance & adm. & 235.3 & 67.5$^\dagger$ \\
 \texttt{sv\_pt} & \pt of that vertex & adm. & 92.0 & 39.0$^\dagger$ \\
 \texttt{sv\_ptratio} & Its \pt over the jet \pt & adm. & 85.1 & 49.0$^\dagger$ \\
