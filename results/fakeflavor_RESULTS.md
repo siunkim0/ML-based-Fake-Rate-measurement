@@ -933,3 +933,16 @@ The input to the analysis note's FlavGain figure
   `jet_deepjet_cvb`, `jet_deepjet_cvl`, `mu_pfiso04`, `jet_muEF`, `sv_masssum`, `sv_pangle`, `sv_mass`,
   `mu_tkreliso`, `jet_chHEF`, `ev_awayjet_pt`, `mu_segmentComp`, `jet_muonSubtr`, `ev_awayjet_dphi`,
   `mu_dxysig`, … (18 in all; the full list is on page 3 of the PDF).
+
+
+## 19. The 2024 KS-feature model without the MET / M_T cut, 2026-11-29
+
+`MEASREG=0` `prep_ks.py ntuples_nff24wpks ntuples_nff24wpks_ks_nomet`, `train.yaml` unchanged. QCD 5,748,821 rows
+(b 3,870,432, c 1,560,333, uds 165,223, g 152,833), TT 1,338,037 (1,222,614 / 97,399 / 10,609 / 7,415).
+
+| model | b | c | uds | g | best iter |
+|---|---|---|---|---|---|
+| `flavor_ks76_qcd_r24wp_nomet` | .8805 | .8064 | .7789 | .7874 | 399 |
+| `flavor_ks76_ttlj_r24wp_nomet` | .9046 | .8156 | .7992 | .8491 | 251 |
+
+Selection outcome: `neuralff/RESULTS.md` §4an.

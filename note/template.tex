@@ -225,8 +225,9 @@ The selection follows the Run 3 loose electron selection of Ref.~\cite{AN-25-154
 The requirement on $\text{SIP}_\text{3D}$ is $< 6$ instead of $< 8$.
 The standard NanoAODv15 does not store $\Delta\eta_\text{in}$, $\Delta\phi_\text{in}$, or the ECAL and HCAL particle-flow cluster isolation.
 The requirement on $\Delta\eta_\text{in}$ is therefore applied to $\eta_\text{SC} - \eta$, and the other three requirements are dropped.
-% TODO: SIP3D < 6 has no source. AN-25-154 Table 10 and every CMSSNU framework version of Pass_HcToWALooseRun3 use < 8.
-% It entered with the v13 fake.cc checkpoint 954a2c9 (2026-08-27) and was carried into the v15 port. Decide whether to rerun with < 8.
+% SIP3D < 6: AN-25-154 Table 10 prints < 8, but the AN analysis code (choij1589/SKNanoAnalyzer, Pass_HcToWALooseRun3) uses < 6
+% since 7765ffc (2025-09-17, "prepare for ANv4") and still at 77eb17f (2026-07-02, "freeze code for ANv13"), with the MVA cuts of Table 10.
+% CMSSNU/SKNanoAnalyzer has < 8 with other MVA cuts (0.5, -0.8, -0.5). TODO: ask which value is intended.
 % Source for the missing variables: CMSSW_15_0_X PhysicsTools/NanoAOD/python/electrons_cff.py, where DeltaEtaInSC, DeltaPhiInSeed,
 % ecalPFClusIso and hcalPFClusIso are only in _eleVarsExtra (added by egamma_custom_cff.addExtraEGammaVarsCustomize).
 
@@ -395,9 +396,7 @@ The event selection is the following:
 
 In data, Ref.~\cite{AN-25-154} also requires $\ptmiss < 25\GeV$ and $\mT < 25\GeV$ to suppress prompt muons from \PW boson decays.
 This note uses only nonprompt muons from simulation, so it needs no such suppression.
-The fake-rate map and the network of this note are measured without the \ptmiss and \mT requirements.
-The fake rates per flavour in Section~\ref{sec:flavour}, the distributions in Sections~\ref{sec:sip3d} and~\ref{sec:inputs}, and the flavour classifier of Section~\ref{sec:inputs} do apply them, in QCD multijet and \ttbar events alike.
-% TODO: Section 6 must justify ranking the inputs in a population (ptmiss, mT < 25 GeV) that differs from the one the closure uses.
+The fake-rate map, the comparisons of Section~\ref{sec:binned}, the input selection of Section~\ref{sec:inputs}, and the network are made without the \ptmiss and \mT requirements.
 
 The measurement region holds 5\,931\,309 simulated nonprompt loose muons.
 
@@ -435,6 +434,33 @@ N_\mathrm{T}^\text{exp} = \sum_{i \in \text{LNT}} w_i \, F(\vec{x}_i).
 In data, prompt muons must be removed both where $f$ is measured and where it is applied.
 This note uses only nonprompt muons from simulation, so neither subtraction enters.
 
+The method also applies to events with several leptons, as in Section~6.1 of Ref.~\cite{AN-25-154}.
+Each loose lepton is prompt (p) or nonprompt (f), and it passes the tight selection (T) or fails it (L).
+A prompt lepton is taken to pass always, and a nonprompt lepton $n$ passes with the probability $f_n$.
+For one lepton, the numbers of events by selection and by origin are then related by
+\begin{equation}
+\begin{pmatrix} N_\mathrm{T} \\ N_\mathrm{L} \end{pmatrix} =
+\begin{pmatrix} 1 & f_n \\ 0 & 1 - f_n \end{pmatrix}
+\begin{pmatrix} N_\mathrm{p} \\ N_\mathrm{f} \end{pmatrix},
+\end{equation}
+and for several leptons the matrix is the product of the one-lepton matrices.
+Inverting it gives the number of events in which every lepton is prompt.
+Subtracting this number from the events in which every lepton is tight leaves the events with at least one nonprompt lepton,
+\begin{equation}
+N_{\ge 1\mathrm{f}} = - \sum_{c \ne \text{all T}} \; \biggl[ \, \prod_{n \in \mathrm{L}(c)} (-F_n) \biggr] N_c, \qquad F_n = \frac{f_n}{1 - f_n},
+\label{eq:multilepton}
+\end{equation}
+where $c$ runs over the combinations of T and L, $N_c$ is the number of events with the combination $c$, and $\mathrm{L}(c)$ is the set of leptons that fail the tight selection in it.
+For two leptons, this is
+\begin{equation}
+N_{\ge 1\mathrm{f}} = F_1 N_\mathrm{LT} + F_2 N_\mathrm{TL} - F_1 F_2 N_\mathrm{LL}.
+\end{equation}
+The term with two failing leptons is negative because the first two terms both count the events with two nonprompt leptons.
+When $f$ depends on the properties of the lepton, each event gets the weight $-\prod_n [-F(\vec{x}_n)]$, where the product runs over its failing leptons.
+For one lepton, this is Eq.~(\ref{eq:estimate}).
+The weight contains the leptons only through their fake factors, so a neural fake factor enters it in the same way as a binned one.
+This note tests the closure in events with one loose muon only.
+
 The closure test applies the estimate to simulated events, in which the number of tight nonprompt muons is known.
 The closure ratio is
 \begin{equation}
@@ -456,7 +482,7 @@ This note calls this estimator the binned map.
 
 Figure~\ref{fig:frmap} shows the map.
 The fake rate falls with \ptcorr.
-In the three $|\eta|$ ranges, in increasing order, it is 0.532, 0.536, and 0.544 at $10 < \ptcorr < 12\GeV$, and 0.084, 0.105, and 0.144 at $50 < \ptcorr < 100\GeV$.
+In the three $|\eta|$ ranges, in increasing order, it is 0.531, 0.539, and 0.540 at $10 < \ptcorr < 12\GeV$, and 0.096, 0.112, and 0.154 at $50 < \ptcorr < 100\GeV$.
 At fixed \ptcorr, it rises with $|\eta|$.
 
 \begin{figure}[htbp]
@@ -464,7 +490,7 @@ At fixed \ptcorr, it rises with $|\eta|$.
 \includegraphics[width=0.65\textwidth]{figures/fr_map_ptcorr}
 \caption{Fake rate of nonprompt muons in the QCD multijet measurement region as a function of \ptcorr, in three ranges of $|\eta|$.
 This is the binned map.
-The vertical bars give the statistical uncertainty, and the horizontal bars give the bin width.
+The horizontal bars give the bin width, and no statistical uncertainty is drawn.
 Muons with $\ptcorr > 100\GeV$ enter the last bin.}
 \label{fig:frmap}
 \end{figure}
@@ -474,12 +500,12 @@ Muons with $\ptcorr > 100\GeV$ enter the last bin.}
 The binned map averages the fake rate over every property of the muon other than \ptcorr and $|\eta|$.
 The flavour of the source jet (Section~\ref{sec:jets}) is one of these properties.
 Figure~\ref{fig:frflavour} shows the fake rate in QCD multijet events for each flavour of the source jet.
-It uses the measurement region with the additional requirements $\ptmiss < 25\GeV$ and $\mT < 25\GeV$ (Section~\ref{sec:measreg}).
+It uses the same muons as the map in Fig.~\ref{fig:frmap}.
 
-Integrated over \ptcorr and $|\eta|$, the fake rate is 0.334 for \PQb jets, 0.272 for \PQc jets, 0.372 for light-quark jets, 0.366 for gluon jets, and 0.595 for jet-less muons.
+Integrated over \ptcorr and $|\eta|$, the fake rate is 0.323 for \PQb jets, 0.272 for \PQc jets, 0.377 for light-quark jets, 0.365 for gluon jets, and 0.586 for jet-less muons.
 The differences depend on \ptcorr.
-At $10 < \ptcorr < 12\GeV$, the fake rates for \PQb and \PQc jets are 0.512 and 0.503, and those for light-quark and gluon jets are 0.619 and 0.605.
-Above 50\GeV, the fake rate for \PQb jets is 0.085 and the one for light-quark jets is 0.223, which is 2.6 times larger.
+At $10 < \ptcorr < 12\GeV$, the fake rates for \PQb and \PQc jets are 0.514 and 0.501, and those for light-quark and gluon jets are 0.638 and 0.602.
+Above 50\GeV, the fake rate for \PQb jets is 0.092 and the one for light-quark jets is 0.219, which is 2.4 times larger.
 
 A map measured in a sample with one flavour composition therefore predicts the wrong fake rate in a sample with another composition, even at the same \ptcorr and $|\eta|$.
 The nonprompt muons in QCD multijet and in \ttbar events have different flavour compositions.
@@ -489,7 +515,6 @@ Among the tight nonprompt muons, 64\% come from \PQb jets and 20\% from \PQc jet
 \centering
 \includegraphics[width=0.65\textwidth]{figures/fr_flavour_ptcorr}
 \caption{Fake rate of nonprompt muons in QCD multijet events as a function of \ptcorr, for each flavour of the source jet, integrated over $|\eta|$.
-The fake rates use the measurement region with $\ptmiss < 25\GeV$ and $\mT < 25\GeV$.
 The vertical bars give the statistical uncertainty.}
 \label{fig:frflavour}
 \end{figure}
@@ -501,8 +526,8 @@ It lowers the bound on $I_\text{mini}$ from 0.4 to 0.1 and the bound on $|\text{
 The binned map describes how $f$ depends on these requirements only through \ptcorr and $|\eta|$.
 
 Figure~\ref{fig:sip3d} compares the mean SIP$_\text{3D}$ of loose nonprompt muons in QCD multijet and \ttbar events, as a function of \ptcorr and of $\eta$.
-Like Fig.~\ref{fig:frflavour}, it uses the measurement region with $\ptmiss < 25\GeV$ and $\mT < 25\GeV$, in both processes.
-The mean is larger in \ttbar events at every \ptcorr below 60\GeV, where most of the muons are, and in every $\eta$ bin.
+It uses the muons of the measurement region (Section~\ref{sec:measreg}) and of the application region (Section~\ref{sec:appreg}).
+The mean is larger in \ttbar events in every \ptcorr bin below 140\GeV, where most of the muons are, and in every $\eta$ bin.
 With a larger SIP$_\text{3D}$, fewer loose muons pass $|\text{SIP}_\text{3D}| < 3$.
 The fake rate in \ttbar events is then lower than the one a map from QCD multijet events predicts.
 Neither binning variable of the map describes this difference.
@@ -513,7 +538,6 @@ Section~\ref{sec:remaining} measures it directly: with $|\text{SIP}_\text{3D}| <
 \includegraphics[width=0.49\textwidth]{figures/sip3d_vs_ptcorr}
 \includegraphics[width=0.49\textwidth]{figures/sip3d_vs_eta}
 \caption{Mean SIP$_\text{3D}$ of loose nonprompt muons in QCD multijet (blue) and \ttbar (green) events, as a function of \ptcorr (\cmsLeft) and of $\eta$ (\cmsRight).
-Both use the measurement region with $\ptmiss < 25\GeV$ and $\mT < 25\GeV$.
 The vertical bars give the statistical uncertainty of the mean.}
 \label{fig:sip3d}
 \end{figure}
@@ -658,8 +682,7 @@ Before the ranking, three kinds of variables are excluded (Section~\ref{sec:excl
 
 The candidates are 76 variables of the muon, of its source jet, of the secondary vertices in the source jet, and of the event (Appendix~\ref{app:inputs}).
 The inputs \ptcorr and $|\eta|$ of the binned map are kept in any case, so that the network has the information of the map.
-Both scores use the measurement region with the additional requirements $\ptmiss < 25\GeV$ and $\mT < 25\GeV$, in QCD multijet and in \ttbar events.
-The network is trained, and the closure is tested, without these two requirements (Section~\ref{sec:measreg}).
+Both scores use the muons of the measurement region (Section~\ref{sec:measreg}) and of the application region (Section~\ref{sec:appreg}).
 
 \subsection{Excluded inputs: tight-selection proxies, jet taggers, and event variables}\label{sec:excluded}
 
@@ -691,18 +714,19 @@ A boosted decision tree (BDT) classifies the flavour of the source jet of nonpro
 It uses all 76 candidate variables, including the excluded ones, so that the score of each admissible variable is measured in the presence of all others.
 The pileup identification of the jets is not defined for PUPPI jets, so 75 of the variables carry information.
 
-The BDT is trained with XGBoost on the QCD multijet measurement region with $\ptmiss < 25\GeV$ and $\mT < 25\GeV$.
-Only muons from \PQb, \PQc, light-quark, and gluon jets enter, which gives 1\,044\,431 muons: 713\,125 from \PQb jets, 262\,234 from \PQc jets, 33\,330 from light-quark jets, and 35\,742 from gluon jets.
+The BDT is trained with XGBoost on the QCD multijet measurement region.
+Only muons from \PQb, \PQc, light-quark, and gluon jets enter, which gives 5\,748\,821 muons: 3\,870\,432 from \PQb jets, 1\,560\,333 from \PQc jets, 165\,223 from light-quark jets, and 152\,833 from gluon jets.
 The event weights are clipped at their 99.9\% quantile, and the four classes are weighted to the same total.
 The muons are split by event into 64\% for training, 16\% for validation, and 20\% for testing.
 The trees have a depth of at most 6, the learning rate is 0.05, and each tree uses 80\% of the muons and 80\% of the variables.
 The training stops when the validation loss has not improved for 60 trees, and the BDT at the best iteration, out of at most 1000, is kept.
-The best iteration is 207.
-Its one-versus-rest areas under the receiver operating characteristic curve on the test sample are 0.8765 for \PQb, 0.8016 for \PQc, 0.7789 for light-quark, and 0.7896 for gluon jets.
+The best iteration is 399.
+Its one-versus-rest areas under the receiver operating characteristic curve on the test sample are 0.8805 for \PQb, 0.8064 for \PQc, 0.7789 for light-quark, and 0.7874 for gluon jets.
 
 The flavour score of a variable is its gain in this BDT, which is the average improvement of the loss over all splits on the variable.
-A second BDT, trained in the same way on 59\,857 muons from \ttbar events, has its best iteration at 54.
-Its gains below rank 10 are dominated by statistical fluctuations, so this note uses the BDT trained on QCD multijet events.
+A second BDT, trained in the same way on 1\,338\,037 muons from \ttbar events, has its best iteration at 251.
+This note uses the BDT trained on QCD multijet events, the sample in which the fake factor is measured.
+Section~\ref{sec:selected} gives the outcome with the gain of the second BDT.
 
 \subsection{Transfer: QCD-to-\texorpdfstring{\ttbar}{ttbar} distance of the \texorpdfstring{SIP$_\text{3D}$}{SIP3D} distribution}\label{sec:cvm}
 
@@ -718,42 +742,47 @@ This floor is subtracted, $\hat{C}_i = \sqrt{\max(C_i^2 - (1/N^\text{QCD}_i + 1/
 The transfer score is $1/\langle\hat{C}\rangle$, where $\langle\hat{C}\rangle$ is the average of $\hat{C}_i$ over the bins, weighted by $N^\text{QCD}_i + N^{\ttbar}_i$.
 A large score means that the SIP$_\text{3D}$ distributions of the two processes agree within the bins of $X$.
 
-Without any binning, all loose nonprompt muons give $\hat{C} = 0.058$, which is a score of 17.
-Most variables leave the score near this value, and the median over the 75 variables is 17.48.
-Binning in \ptcorr lowers the score to 14.8, which is consistent with Fig.~\ref{fig:sip3d}: at fixed \ptcorr the two processes differ.
+Without any binning, all loose nonprompt muons give $\hat{C} = 0.051$, which is a score of 19.6.
+Most variables leave the score near this value, and the median over the 75 variables is 19.45.
+Binning in \ptcorr lowers the score to 16.6, which is consistent with Fig.~\ref{fig:sip3d}: at fixed \ptcorr the two processes differ.
 
 The secondary-vertex variables are defined only for muons whose source jet has a secondary vertex, and their scores use these muons only.
 For these muons the SIP$_\text{3D}$ distributions of the two processes are already closer.
-Without any binning they give $\hat{C} = 0.021$, which is a score of 47.
+Without any binning they give $\hat{C} = 0.014$, which is a score of 70.
 The high scores of the secondary-vertex variables in Fig.~\ref{fig:flavgain} therefore come mostly from the population they are computed on.
 Section~\ref{sec:selected} recomputes the score of the selected variable over all muons.
 
 \subsection{The selected input: the summed secondary-vertex mass}\label{sec:selected}
 
 Figure~\ref{fig:flavgain} shows the flavour score against the transfer score.
-The dashed lines are the medians of the two scores, 53.3 and 17.48.
+The dashed lines are the medians of the two scores, 108.1 and 19.45.
 A variable above both medians both carries flavour information and transfers.
-In order of decreasing gain, the first variables above both medians are the DeepJet \PQb, CvB, and CvL scores, the relative isolation in a cone of 0.4, and the muon energy fraction of the source jet.
-All five are excluded (Section~\ref{sec:excluded}).
-The next variable is $\Sigma m_\text{SV}$, with a gain of 86.7.
-Its transfer score in Fig.~\ref{fig:flavgain} is 50.1, but that score uses only the muons with a secondary vertex (Section~\ref{sec:cvm}).
-Computed over all loose nonprompt muons, with the muons without a secondary vertex and the jet-less muons each in a bin of their own, the transfer score of $\Sigma m_\text{SV}$ is 22.4.
-This is above the median of 17.48, so $\Sigma m_\text{SV}$ passes the transfer requirement.
+In order of decreasing gain, the first variables above both medians are the DeepJet \PQb score, the soft-muon MVA score, the DeepJet CvL score, and the relative isolation in a cone of 0.4.
+All four are excluded (Section~\ref{sec:excluded}).
+The next variable is $\Sigma m_\text{SV}$, with a gain of 289.2.
+Its transfer score in Fig.~\ref{fig:flavgain} is 72.7, but that score uses only the muons with a secondary vertex (Section~\ref{sec:cvm}).
+Computed over all loose nonprompt muons, with the muons without a secondary vertex and the jet-less muons each in a bin of their own, the transfer score of $\Sigma m_\text{SV}$ is 29.3.
+This is above the median of 19.45, so $\Sigma m_\text{SV}$ passes the transfer requirement.
 It is the admissible variable with the largest flavour information among those that pass it.
 The inputs of the neural fake factor in this note are therefore \ptcorr, $|\eta|$, and $\Sigma m_\text{SV}$.
 
 Figure~\ref{fig:svtransfer} shows where the transfer score of $\Sigma m_\text{SV}$ comes from.
 What $\Sigma m_\text{SV}$ brings is the split into muons with and without a secondary vertex, not the vertex mass.
-Binning all muons in the number of secondary vertices alone gives a score of 23.2, close to the 22.4 of $\Sigma m_\text{SV}$.
-Among the muons with a secondary vertex, binning in $\Sigma m_\text{SV}$ lowers $\hat{C}$ by 6\%, from 0.0212 to 0.0200.
-The muons without a secondary vertex carry 71\% of the weight in QCD multijet events and 58\% in \ttbar events.
-Their SIP$_\text{3D}$ distributions differ between the two processes with $\hat{C} = 0.056$, close to the 0.058 of all muons without binning.
+Binning all muons in the number of secondary vertices alone gives a score of 30.5, close to the 29.3 of $\Sigma m_\text{SV}$.
+Among the muons with a secondary vertex, binning in $\Sigma m_\text{SV}$ lowers $\hat{C}$ by 2\%, from 0.0140 to 0.0138.
+The muons without a secondary vertex carry 70.0\% of the weight in QCD multijet events and 54.5\% in \ttbar events.
+Their SIP$_\text{3D}$ distributions differ between the two processes with $\hat{C} = 0.047$, close to the 0.051 of all muons without binning.
 $\Sigma m_\text{SV}$ therefore leaves the SIP$_\text{3D}$ difference of most muons in place, and its selection rests on its flavour information.
 
-Above both medians, the admissible variables after $\Sigma m_\text{SV}$ are the pointing angle, the mass, and the \pt fraction of the most significant secondary vertex, the charged-hadron energy fraction of the source jet, and the segment compatibility of the muon.
-The secondary-vertex variables describe the same vertices whose masses $\Sigma m_\text{SV}$ sums.
+Above both medians, the admissible variables after $\Sigma m_\text{SV}$ are the mass of the most significant secondary vertex, the number of constituents of the source jet, and the number of matched muon stations.
+The first describes one of the vertices whose masses $\Sigma m_\text{SV}$ sums.
+The other two have transfer scores of 20.0 and 19.6, close to the 19.6 without binning.
 This note adds one input.
-Whether the charged-hadron energy fraction or the segment compatibility adds information beyond $\Sigma m_\text{SV}$ is left to a later study with a criterion fixed before its closure test.
+Whether the number of constituents or the number of stations adds information beyond $\Sigma m_\text{SV}$ is left to a later study with a criterion fixed before its closure test.
+
+The outcome depends on the BDT that gives the flavour score.
+With the gain of the BDT trained on \ttbar events, the first admissible variable above both medians is the number of constituents of the source jet, with a gain of 128.4.
+The distance between the jet and the secondary vertex follows with 109.1, and $\Sigma m_\text{SV}$ is third with 105.3.
 
 \begin{figure}[htbp]
 \centering
@@ -761,8 +790,7 @@ Whether the charged-hadron energy fraction or the segment compatibility adds inf
 \caption{Flavour score (horizontal, gain in the flavour BDT trained on QCD multijet events, logarithmic) against transfer score (vertical, $1/\langle\hat{C}\rangle$) for the 75 candidate variables.
 The colours give the kind of variable.
 The dashed lines are the medians of the two scores, and the variables above both are listed on the right, in order of decreasing gain.
-The scores of the secondary-vertex variables use only the muons with a secondary vertex (Section~\ref{sec:cvm}).
-Both scores use the measurement region with $\ptmiss < 25\GeV$ and $\mT < 25\GeV$.}
+The scores of the secondary-vertex variables use only the muons with a secondary vertex (Section~\ref{sec:cvm}).}
 \label{fig:flavgain}
 \end{figure}
 % TODO: recompute the other secondary-vertex variables over all muons (fakesel_overlay.py SVCUT) and redraw Fig. fig:flavgain.
@@ -774,7 +802,7 @@ Both scores use the measurement region with $\ptmiss < 25\GeV$ and $\mT < 25\GeV
 \cmsLeft: the plane of Fig.~\ref{fig:flavgain}, with $\Sigma m_\text{SV}$ moved from its score on the muons with a secondary vertex (open circle) to its score over all muons (star); open symbols are the other secondary-vertex variables, not recomputed.
 Middle: $\hat{C}_i$ in each bin of $\Sigma m_\text{SV}$, with the muons without a secondary vertex and the jet-less muons in bins of their own; the lines give $\hat{C}$ without binning for all muons and for the muons with a secondary vertex, and the average $\langle\hat{C}\rangle$ over all muons.
 \cmsRight: normalized SIP$_\text{3D}$ distributions of QCD multijet and \ttbar events, for muons without and with a secondary vertex.
-All panels use loose nonprompt muons in the measurement region with $\ptmiss < 25\GeV$ and $\mT < 25\GeV$.}
+All panels use loose nonprompt muons of the measurement and application regions.}
 \label{fig:svtransfer}
 \end{figure}
 
@@ -1016,7 +1044,6 @@ The following steps are open:
 \item measure the variation of the network between trainings with different random seeds, which decides whether the 0.5-point difference from the binned map is significant;
 \item understand the 1.3\% overprediction of the network on its own QCD multijet test sample;
 \item recompute the transfer score of all secondary-vertex variables over all muons, and redraw Fig.~\ref{fig:flavgain};
-\item rank the inputs in the population without the $\ptmiss$ and $\mT$ requirements, in which the network is trained and the closure is tested;
 \item find an admissible input that describes the SIP$_\text{3D}$ difference of the muons without a secondary vertex, which no input of this note does;
 \item extend the input set with a criterion fixed before its closure test, to the point where a binned map can no longer fill its cells, which is where the absence of bins in the network should matter;
 \item reduce the bias of \PQc jets, which is already present in the QCD multijet sample;
@@ -1063,85 +1090,85 @@ Variable & Definition & Class & Gain & $1/\langle\hat{C}\rangle$ \\
 \hline
 \endlastfoot
 \multicolumn{5}{l}{\textit{Muon}} \\
-\texttt{mu\_pt} & Transverse momentum & \pt & 94.1 & 14.9 \\
-\texttt{mu\_conept} & \ptcorr, Eq.~(\ref{eq:conept}); the network uses it & input & 74.2 & 14.8 \\
-\texttt{mu\_eta} & Pseudorapidity; the network uses $|\eta|$ & input & 48.4 & 17.7 \\
-\texttt{mu\_phi} & Azimuthal angle & adm. & 50.0 & 17.6 \\
-\texttt{mu\_dxy} & Transverse impact parameter & IP & 54.5 & 10.3 \\
-\texttt{mu\_dxyerr} & Uncertainty of the transverse impact parameter & IP & 51.1 & 11.9 \\
-\texttt{mu\_dxysig} & Transverse impact parameter over its uncertainty & IP & 58.1 & 26.2 \\
-\texttt{mu\_dz} & Longitudinal impact parameter & IP & 51.1 & 14.3 \\
-\texttt{mu\_dzerr} & Uncertainty of the longitudinal impact parameter & IP & 53.3 & 15.8 \\
-\texttt{mu\_dzsig} & Longitudinal impact parameter over its uncertainty & IP & 57.2 & 23.8 \\
-\texttt{mu\_ip3d} & Three-dimensional impact parameter & IP & 120.2 & 9.2 \\
-\texttt{mu\_ip3derr} & Its uncertainty, $|\text{IP}_\text{3D}|/\text{SIP}_\text{3D}$ & IP & 44.8 & 15.4 \\
-\texttt{mu\_invip3derr} & Inverse of that uncertainty & IP & 48.8 & 15.5 \\
-\texttt{mu\_pfiso03} & Relative particle-flow isolation, $\Delta R = 0.3$ & iso. & 52.6 & 17.2 \\
-\texttt{mu\_pfiso03\_chg} & Its charged-particle part & iso. & 55.7 & 17.4 \\
-\texttt{mu\_pfiso04} & Relative particle-flow isolation, $\Delta R = 0.4$ & iso. & 122.1 & 17.5 \\
-\texttt{mu\_tkreliso} & Relative tracker isolation, $\Delta R = 0.3$ & iso. & 65.0 & 17.6 \\
-\texttt{mu\_ptErr} & Uncertainty of the \pt & adm. & 63.8 & 15.9 \\
-\texttt{mu\_ptErrRel} & Relative uncertainty of the \pt & adm. & 55.7 & 17.2 \\
-\texttt{mu\_segmentComp} & Compatibility of the muon-system segments with a muon & adm. & 59.0 & 17.7 \\
-\texttt{mu\_nStations} & Number of matched muon stations & adm. & 54.4 & 17.1 \\
-\texttt{mu\_nTrkLayers} & Number of tracker layers with hits & adm. & 48.6 & 17.1 \\
-\texttt{mu\_mvaLowPt} & Low-\pt muon MVA score & MVA & 52.5 & 28.3 \\
-\texttt{mu\_softMva} & Soft-muon MVA score & MVA & 417.5 & 17.5 \\
-\texttt{mu\_jetPtRelv2} & Muon momentum transverse to the jet axis, muon subtracted (NanoAOD) & iso. & 53.5 & 17.2 \\
-\texttt{mu\_jetRelIso} & Isolation relative to the associated jet & iso. & 67.8 & 17.3 \\
-\texttt{mu\_jetNDauCharged} & Number of charged constituents of the associated jet & adm. & 59.7 & 16.6 \\
+\texttt{mu\_pt} & Transverse momentum & \pt & 239.1 & 16.6 \\
+\texttt{mu\_conept} & \ptcorr, Eq.~(\ref{eq:conept}); the network uses it & input & 168.0 & 16.6 \\
+\texttt{mu\_eta} & Pseudorapidity; the network uses $|\eta|$ & input & 104.2 & 19.3 \\
+\texttt{mu\_phi} & Azimuthal angle & adm. & 96.6 & 19.6 \\
+\texttt{mu\_dxy} & Transverse impact parameter & IP & 104.8 & 10.2 \\
+\texttt{mu\_dxyerr} & Uncertainty of the transverse impact parameter & IP & 106.2 & 11.3 \\
+\texttt{mu\_dxysig} & Transverse impact parameter over its uncertainty & IP & 114.9 & 26.0 \\
+\texttt{mu\_dz} & Longitudinal impact parameter & IP & 104.9 & 14.7 \\
+\texttt{mu\_dzerr} & Uncertainty of the longitudinal impact parameter & IP & 108.1 & 17.1 \\
+\texttt{mu\_dzsig} & Longitudinal impact parameter over its uncertainty & IP & 122.0 & 26.1 \\
+\texttt{mu\_ip3d} & Three-dimensional impact parameter & IP & 375.4 & 8.7 \\
+\texttt{mu\_ip3derr} & Its uncertainty, $|\text{IP}_\text{3D}|/\text{SIP}_\text{3D}$ & IP & 102.0 & 15.9 \\
+\texttt{mu\_invip3derr} & Inverse of that uncertainty & IP & 104.8 & 15.9 \\
+\texttt{mu\_pfiso03} & Relative particle-flow isolation, $\Delta R = 0.3$ & iso. & 102.2 & 19.1 \\
+\texttt{mu\_pfiso03\_chg} & Its charged-particle part & iso. & 112.3 & 19.2 \\
+\texttt{mu\_pfiso04} & Relative particle-flow isolation, $\Delta R = 0.4$ & iso. & 390.3 & 19.5 \\
+\texttt{mu\_tkreliso} & Relative tracker isolation, $\Delta R = 0.3$ & iso. & 180.8 & 19.4 \\
+\texttt{mu\_ptErr} & Uncertainty of the \pt & adm. & 163.6 & 17.8 \\
+\texttt{mu\_ptErrRel} & Relative uncertainty of the \pt & adm. & 132.4 & 19.4 \\
+\texttt{mu\_segmentComp} & Compatibility of the muon-system segments with a muon & adm. & 146.8 & 18.9 \\
+\texttt{mu\_nStations} & Number of matched muon stations & adm. & 134.4 & 19.6 \\
+\texttt{mu\_nTrkLayers} & Number of tracker layers with hits & adm. & 106.2 & 19.5 \\
+\texttt{mu\_mvaLowPt} & Low-\pt muon MVA score & MVA & 131.4 & 29.2 \\
+\texttt{mu\_softMva} & Soft-muon MVA score & MVA & 1408.9 & 19.7 \\
+\texttt{mu\_jetPtRelv2} & Muon momentum transverse to the jet axis, muon subtracted (NanoAOD) & iso. & 139.1 & 19.3 \\
+\texttt{mu\_jetRelIso} & Isolation relative to the associated jet & iso. & 127.3 & 19.0 \\
+\texttt{mu\_jetNDauCharged} & Number of charged constituents of the associated jet & adm. & 158.3 & 18.7 \\
 \multicolumn{5}{l}{\textit{Source jet}} \\
-\texttt{jet\_pt} & Corrected \pt & adm. & 50.5 & 15.9 \\
-\texttt{jet\_rawpt} & Uncorrected \pt & adm. & 52.3 & 16.0 \\
-\texttt{jet\_eta} & Pseudorapidity & adm. & 49.9 & 17.6 \\
-\texttt{jet\_mass} & Mass & adm. & 47.7 & 17.3 \\
-\texttt{jet\_area} & Catchment area & adm. & 47.2 & 17.3 \\
-\texttt{jet\_dr\_mu} & $\Delta R$ between the jet and the muon & adm. & 54.5 & 16.6 \\
-\texttt{jet\_ptratio} & Muon \pt over jet \pt & iso. & 53.8 & 17.3 \\
-\texttt{jet\_ptrel} & Muon momentum transverse to the jet axis, muon subtracted (analyzer) & iso. & 49.3 & 17.3 \\
-\texttt{jet\_chHEF} & Charged-hadron energy fraction & adm. & 60.4 & 17.5 \\
-\texttt{jet\_neHEF} & Neutral-hadron energy fraction & adm. & 50.5 & 17.5 \\
-\texttt{jet\_chEmEF} & Charged electromagnetic energy fraction & adm. & 43.4 & 17.0 \\
-\texttt{jet\_neEmEF} & Neutral electromagnetic energy fraction & adm. & 54.6 & 17.3 \\
-\texttt{jet\_muEF} & Muon energy fraction & iso. & 97.8 & 17.5 \\
-\texttt{jet\_muonSubtr} & Fraction of the uncorrected \pt carried by muons & iso. & 59.0 & 17.5 \\
-\texttt{jet\_nconst} & Number of constituents & adm. & 61.2 & 17.3 \\
-\texttt{jet\_nmuons} & Number of muons & adm. & 42.2 & 17.0 \\
-\texttt{jet\_nelectrons} & Number of electrons & adm. & 41.4 & 16.9 \\
-\texttt{jet\_deepjet\_b} & DeepJet \PQb score & MVA & 703.4 & 23.4 \\
-\texttt{jet\_deepjet\_cvb} & DeepJet \PQc versus \PQb score & MVA & 266.1 & 17.6 \\
-\texttt{jet\_deepjet\_cvl} & DeepJet \PQc versus light score & MVA & 216.7 & 31.3 \\
-\texttt{jet\_deepjet\_qg} & DeepJet quark versus gluon score & MVA & 86.5 & 14.3 \\
+\texttt{jet\_pt} & Corrected \pt & adm. & 104.1 & 18.2 \\
+\texttt{jet\_rawpt} & Uncorrected \pt & adm. & 104.5 & 18.1 \\
+\texttt{jet\_eta} & Pseudorapidity & adm. & 96.9 & 19.0 \\
+\texttt{jet\_mass} & Mass & adm. & 103.7 & 19.8 \\
+\texttt{jet\_area} & Catchment area & adm. & 91.2 & 19.4 \\
+\texttt{jet\_dr\_mu} & $\Delta R$ between the jet and the muon & adm. & 117.1 & 18.0 \\
+\texttt{jet\_ptratio} & Muon \pt over jet \pt & iso. & 97.6 & 18.9 \\
+\texttt{jet\_ptrel} & Muon momentum transverse to the jet axis, muon subtracted (analyzer) & iso. & 104.4 & 19.7 \\
+\texttt{jet\_chHEF} & Charged-hadron energy fraction & adm. & 138.9 & 19.0 \\
+\texttt{jet\_neHEF} & Neutral-hadron energy fraction & adm. & 117.5 & 19.1 \\
+\texttt{jet\_chEmEF} & Charged electromagnetic energy fraction & adm. & 89.8 & 19.5 \\
+\texttt{jet\_neEmEF} & Neutral electromagnetic energy fraction & adm. & 127.6 & 19.1 \\
+\texttt{jet\_muEF} & Muon energy fraction & iso. & 159.6 & 19.0 \\
+\texttt{jet\_muonSubtr} & Fraction of the uncorrected \pt carried by muons & iso. & 154.2 & 18.9 \\
+\texttt{jet\_nconst} & Number of constituents & adm. & 135.9 & 20.0 \\
+\texttt{jet\_nmuons} & Number of muons & adm. & 141.6 & 19.4 \\
+\texttt{jet\_nelectrons} & Number of electrons & adm. & 111.8 & 19.4 \\
+\texttt{jet\_deepjet\_b} & DeepJet \PQb score & MVA & 2345.4 & 22.3 \\
+\texttt{jet\_deepjet\_cvb} & DeepJet \PQc versus \PQb score & MVA & 811.2 & 17.2 \\
+\texttt{jet\_deepjet\_cvl} & DeepJet \PQc versus light score & MVA & 742.0 & 31.5 \\
+\texttt{jet\_deepjet\_qg} & DeepJet quark versus gluon score & MVA & 213.2 & 13.9 \\
 \texttt{jet\_puIdDisc} & Pileup jet identification score; not defined for PUPPI jets & MVA & 0.0 & \NA \\
 \multicolumn{5}{l}{\textit{Secondary vertices within $\Delta R < 0.4$ of the source jet}} \\
-\texttt{sv\_n} & Number of secondary vertices & adm. & 27.8 & 23.2 \\
-\texttt{sv\_masssum} & $\Sigma m_\text{SV}$, sum of their masses; the network uses it & input & 86.7 & 50.1$^\dagger$ (22.4) \\
-\texttt{sv\_mass} & Mass of the vertex with the largest flight-distance significance & adm. & 75.8 & 50.6$^\dagger$ \\
-\texttt{sv\_pt} & \pt of that vertex & adm. & 37.2 & 37.9$^\dagger$ \\
-\texttt{sv\_ptratio} & Its \pt over the jet \pt & adm. & 55.2 & 44.2$^\dagger$ \\
-\texttt{sv\_dlensig} & Its three-dimensional flight-distance significance & adm. & 39.4 & 73.8$^\dagger$ \\
-\texttt{sv\_dxysig} & Its transverse flight-distance significance & adm. & 42.5 & 72.2$^\dagger$ \\
-\texttt{sv\_pangle} & Its pointing angle & adm. & 83.6 & 38.8$^\dagger$ \\
-\texttt{sv\_chi2} & Its fit $\chi^2$ per degree of freedom & adm. & 30.0 & 56.8$^\dagger$ \\
-\texttt{sv\_ntracks} & Its number of tracks & adm. & 26.9 & 47.3$^\dagger$ \\
-\texttt{sv\_dr\_jet} & $\Delta R$ between it and the jet axis & adm. & 33.1 & 60.1$^\dagger$ \\
-\texttt{sv\_dr\_mu} & $\Delta R$ between it and the muon & adm. & 45.8 & 35.1$^\dagger$ \\
+\texttt{sv\_n} & Number of secondary vertices & adm. & 61.5 & 30.5 \\
+\texttt{sv\_masssum} & $\Sigma m_\text{SV}$, sum of their masses; the network uses it & input & 289.2 & 72.7$^\dagger$ (29.3) \\
+\texttt{sv\_mass} & Mass of the vertex with the largest flight-distance significance & adm. & 235.3 & 67.5$^\dagger$ \\
+\texttt{sv\_pt} & \pt of that vertex & adm. & 92.0 & 39.0$^\dagger$ \\
+\texttt{sv\_ptratio} & Its \pt over the jet \pt & adm. & 85.1 & 49.0$^\dagger$ \\
+\texttt{sv\_dlensig} & Its three-dimensional flight-distance significance & adm. & 101.2 & 54.3$^\dagger$ \\
+\texttt{sv\_dxysig} & Its transverse flight-distance significance & adm. & 88.7 & 53.9$^\dagger$ \\
+\texttt{sv\_pangle} & Its pointing angle & adm. & 97.2 & 44.3$^\dagger$ \\
+\texttt{sv\_chi2} & Its fit $\chi^2$ per degree of freedom & adm. & 76.8 & 77.5$^\dagger$ \\
+\texttt{sv\_ntracks} & Its number of tracks & adm. & 76.8 & 66.9$^\dagger$ \\
+\texttt{sv\_dr\_jet} & $\Delta R$ between it and the jet axis & adm. & 80.3 & 58.3$^\dagger$ \\
+\texttt{sv\_dr\_mu} & $\Delta R$ between it and the muon & adm. & 78.7 & 34.6$^\dagger$ \\
 \multicolumn{5}{l}{\textit{Event}} \\
-\texttt{ev\_met} & \ptmiss & event & 50.8 & 17.5 \\
-\texttt{ev\_mt} & \mT of the muon and \ptmiss & event & 50.6 & 17.5 \\
-\texttt{ev\_dphi\_mu\_met} & $\Delta\phi$ between the muon and \ptvecmiss & event & 49.4 & 17.6 \\
-\texttt{ev\_ht} & Scalar \pt sum of the selected jets & event & 47.4 & 37.8 \\
-\texttt{ev\_njet25} & Number of selected jets & event & 49.9 & 30.1 \\
-\texttt{ev\_njet30} & Number of selected jets with $\pt > 30\GeV$ & event & 52.9 & 28.3 \\
-\texttt{ev\_njet40} & Number of selected jets with $\pt > 40\GeV$ & event & 21.8 & 26.3 \\
-\texttt{ev\_njet60} & Number of selected jets with $\pt > 60\GeV$ & event & 20.8 & 23.8 \\
-\texttt{ev\_awayjet\_pt} & \pt of the leading away jet & event & 59.1 & 26.3 \\
-\texttt{ev\_awayjet\_dr} & $\Delta R$ between the leading away jet and the muon & event & 51.5 & 18.9 \\
-\texttt{ev\_awayjet\_dphi} & $\Delta\phi$ between the leading away jet and the muon & event & 58.5 & 18.2 \\
-\texttt{ev\_nPV} & Number of reconstructed primary vertices & event & 51.2 & 17.4 \\
-\texttt{ev\_nPVsGood} & Number of good primary vertices & event & 54.1 & 17.3 \\
-\texttt{ev\_rho} & Pileup energy density $\rho$ & event & 55.5 & 17.5 \\
-\texttt{ev\_nTrueInt} & True number of pileup interactions (simulation only) & event & 58.6 & 17.5 \\
+\texttt{ev\_met} & \ptmiss & event & 112.7 & 18.9 \\
+\texttt{ev\_mt} & \mT of the muon and \ptmiss & event & 105.8 & 17.8 \\
+\texttt{ev\_dphi\_mu\_met} & $\Delta\phi$ between the muon and \ptvecmiss & event & 170.8 & 18.6 \\
+\texttt{ev\_ht} & Scalar \pt sum of the selected jets & event & 97.9 & 47.5 \\
+\texttt{ev\_njet25} & Number of selected jets & event & 95.2 & 36.7 \\
+\texttt{ev\_njet30} & Number of selected jets with $\pt > 30\GeV$ & event & 80.5 & 36.5 \\
+\texttt{ev\_njet40} & Number of selected jets with $\pt > 40\GeV$ & event & 52.4 & 33.3 \\
+\texttt{ev\_njet60} & Number of selected jets with $\pt > 60\GeV$ & event & 91.2 & 31.4 \\
+\texttt{ev\_awayjet\_pt} & \pt of the leading away jet & event & 112.2 & 32.6 \\
+\texttt{ev\_awayjet\_dr} & $\Delta R$ between the leading away jet and the muon & event & 104.9 & 19.2 \\
+\texttt{ev\_awayjet\_dphi} & $\Delta\phi$ between the leading away jet and the muon & event & 145.6 & 19.9 \\
+\texttt{ev\_nPV} & Number of reconstructed primary vertices & event & 103.3 & 19.6 \\
+\texttt{ev\_nPVsGood} & Number of good primary vertices & event & 101.6 & 19.6 \\
+\texttt{ev\_rho} & Pileup energy density $\rho$ & event & 96.2 & 19.6 \\
+\texttt{ev\_nTrueInt} & True number of pileup interactions (simulation only) & event & 114.7 & 19.7 \\
 \end{longtable}
 }
 

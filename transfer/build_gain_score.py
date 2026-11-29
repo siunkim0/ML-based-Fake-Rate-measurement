@@ -13,12 +13,13 @@ TOOLS = os.environ.get("TRACK_TOOLS", "/data6/Users/snuintern2/hi/track/Tools")
 V22 = f"{TOOLS}/plots/v22_Run2"
 XB = os.environ.get("XB", "")                 # "" = 50 x bins, "_x2" = 100 x bins (continuous features)
 RUN = os.environ.get("RUN", "Run3")           # Run3 | Run2 (MatchWP productions nff3wp / nff2wp: loose SIP3D<5, MiniIso<0.4 in both)
-RUNLAB = {"Run3": "Run 3", "Run2": "Run 2", "2024": "2024"}[RUN]
+RUNLAB = {"Run3": "Run 3", "Run2": "Run 2", "2024": "2024", "2024_nomet": "2024"}[RUN]
 YV = os.environ.get("YVAR", "sip3d")             # sip3d | miniiso: which muon variable the QCD-vs-ttbar CvM compares
 YNAME = {"sip3d": "SIP3D", "miniiso": "MiniIso"}[YV]
 KSPRE = "ks_binbybin_MiniIso_QCDvsTTLJ" if YV == "miniiso" else "ks_binbybin_QCDvsTTLJ"
 # h2.root / CvM tag: fakesel_overlay VERSION v22_<H2TAG>, ks_binbybin H2TAG (2024 = the 2026-11-26 MatchWP_KS production)
-H2TAG = {"Run3": "Run3_MatchWP", "Run2": "Run2_MatchWP", "2024": "2024_KS"}[RUN]
+H2TAG = {"Run3": "Run3_MatchWP", "Run2": "Run2_MatchWP", "2024": "2024_KS",
+         "2024_nomet": "2024_KS_nomet"}[RUN]   # 2024_nomet = the same without MET < 25, MT < 25 (MEASREG=0)
 KSDIR = f"{V22}/ks_cvm/{KSPRE}_{H2TAG}{XB}"
 YDEF = os.environ.get("YDEF", "transfer")       # transfer = CvM(no cond)/<CvM> | invcvm = 1/<CvM>
 INV = YDEF == "invcvm"
@@ -30,9 +31,10 @@ NXB = "100" if XB.startswith("_x2") else "50"
 UNDEF = XB.endswith("_undef")   # every feature on ALL fake muons: muons without X in one "undefined" bin -> same CvM(no cond) for all
 POP = {"Run3": "Run 3 nff3wp: 2022+2022EE+2023+2023BPix, loose SIP3D<5, MiniIso<0.4",
        "Run2": "Run 2 nff2wp: 2016+2017+2018, loose SIP3D<5, MiniIso<0.4",
-       "2024": "2024 (NanoAODv15, MakeTree_MatchWP_KS/2024): loose SIP3D<5, MiniIso<0.4"}[RUN]
-MSUF = {"Run3": "r3wp", "Run2": "r2wp", "2024": "r24wp"}[RUN]
-KSSET = "ks76" if RUN == "2024" else "ks78"   # NanoAODv15 has no Muon_mvaTTH / Jet_qgl
+       "2024": "2024 (NanoAODv15, MakeTree_MatchWP_KS/2024): loose SIP3D<5, MiniIso<0.4",
+       "2024_nomet": "2024 (NanoAODv15, MakeTree_MatchWP_KS/2024): loose SIP3D<5, MiniIso<0.4, no MET/MT cut"}[RUN]
+MSUF = {"Run3": "r3wp", "Run2": "r2wp", "2024": "r24wp", "2024_nomet": "r24wp_nomet"}[RUN]
+KSSET = "ks76" if RUN.startswith("2024") else "ks78"   # NanoAODv15 has no Muon_mvaTTH / Jet_qgl
 # dump_gain.py: flavor_<KSSET>_{qcd,ttlj}_<MSUF>, get_score(gain)
 GAINJ = f"{V22}/ks_cvm/gain_{KSSET}_{MSUF}.json"
 COL = {"muon": "#2166ac", "jet": "#1b9850", "tagger": "#8e44ad", "SV": "#b03028", "event": "#b8860b"}
@@ -41,7 +43,8 @@ MODELS = [("qcd", "gain_qcd", "QCD-trained flavour BDT", ""),
           ("ttlj", "gain_ttlj", "ttbar-trained flavour BDT",
            {"Run3": "ttbar model stopped at round 61 on ~48k rows: gain ranks below ~10 are noisy",
             "Run2": "ttbar model stopped at round 86 (QCD: 534): its gain ranks below ~10 are noisy",
-            "2024": "ttbar model stopped at round 54 on ~60k rows (QCD: 207): gain ranks below ~10 are noisy"}[RUN])]
+            "2024": "ttbar model stopped at round 54 on ~60k rows (QCD: 207): gain ranks below ~10 are noisy",
+            "2024_nomet": ""}[RUN])]
 W, H = 13.333, 7.5
 
 

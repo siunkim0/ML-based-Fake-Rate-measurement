@@ -3,7 +3,9 @@
 Run from /data6/Users/snuintern2/BDT with .venv-fakeflavor/bin/python.
 Optional args: SRC DST (default ntuples_nff3 -> ntuples_nff3_ks). The SIP3D<5
 run uses the MatchWP production: ntuples_nff3wp -> ntuples_nff3wp_ks.
+MEASREG=0 keeps the rows above MET 25 / MT 25.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -16,6 +18,7 @@ from fakeflavor.features import FEATURES_KS78
 SRC = Path(sys.argv[1] if len(sys.argv) > 1 else "fakeflavor/data/ntuples_nff3")
 DST = Path(sys.argv[2] if len(sys.argv) > 2 else "fakeflavor/data/ntuples_nff3_ks")
 DST.mkdir(parents=True, exist_ok=True)
+MEASREG = os.environ.get('MEASREG', '1') not in ('0', '', 'false', 'False')
 
 for s in ["QCD_MuEnriched", "TTLJ"]:
     # Read, mask and write entirely through awkward: train.py reads with
@@ -23,8 +26,9 @@ for s in ["QCD_MuEnriched", "TTLJ"]:
     # every column, appended ones included (a pyarrow append_column does not).
     arr = ak.from_parquet(SRC / f"{s}.parquet")
     fl = ak.to_numpy(arr["flavor"])
-    keep = ((fl >= 0) & (fl <= 3) & (ak.to_numpy(arr["ev_met"]) < 25)
-            & (ak.to_numpy(arr["ev_mt"]) < 25))
+    keep = (fl >= 0) & (fl <= 3)
+    if MEASREG:
+        keep &= (ak.to_numpy(arr["ev_met"]) < 25) & (ak.to_numpy(arr["ev_mt"]) < 25)
     arr = arr[keep]
     ip = np.abs(ak.to_numpy(arr["mu_ip3d"]).astype(np.float64))
     sip = np.abs(ak.to_numpy(arr["mu_sip3d"]).astype(np.float64))

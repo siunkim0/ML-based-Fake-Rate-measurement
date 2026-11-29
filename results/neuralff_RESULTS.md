@@ -5423,3 +5423,69 @@ Loose without a SIP3D cut, miniIso < 0.4 (case 1, `jetless_vs_sip3d_ns3era_rootb
 | 5-15 | 0.042 / 0.013 | **0.476 / 0.253** | 0.074 / 0.029 |
 
 With v15 the 2024 category is Run-2-like in both variables.
+
+## 4am. Figures 1-3 of the analysis note without the MET / M_T cut (2026-11-29)
+
+`MET < 25, M_T < 25` is the MeasReg of AN-25-154 Section 6.1.2, which it applies in data against prompt leptons. The
+note's figures 1-3 inherited it from `fakerate_flavor.py` and `fakesel_overlay.py`, while the closure map and the
+networks are measured without it. All numbers below: 2024 v15, `MakeTree_MatchWP_KS` (veto electron SIP3D < 6), case-2
+WP, nonprompt muons, away jet > 40. The cut keeps 26.4% (QCD) and **4.4% (TTLJ)** of the weight (rows 1,092,951 of
+5,931,309 and 61,268 of 1,361,812). Gates: with the cut on, the new `MEASREG` switch of `fakerate_flavor.py`
+reproduces the published `_map.json` exactly and the old flavour numbers to every printed digit.
+
+Map, |eta| slices in increasing order (without the cut it is the map of the closure test):
+
+| conePt | with the cut | without |
+|---|---|---|
+| 10-12 | 0.5321 / 0.5360 / 0.5445 | 0.5315 / 0.5393 / 0.5397 |
+| 50-100 (+ overflow) | 0.0844 / 0.1048 / 0.1438 | 0.0964 / 0.1118 / 0.1542 |
+
+Fake rate per source-jet flavour (`flavor`, QCD, all |eta|):
+
+| flavour | integrated, with / without | 10-12, with / without | >= 50, with / without |
+|---|---|---|---|
+| b | 0.3337 / 0.3231 +- 0.0006 | 0.5115 / 0.5142 +- 0.0016 | 0.0848 / 0.0923 +- 0.0010 |
+| c | 0.2722 / 0.2715 +- 0.0009 | 0.5032 / 0.5014 +- 0.0028 | 0.1290 / 0.1541 +- 0.0020 |
+| uds | 0.3719 / 0.3769 +- 0.0028 | 0.6195 / 0.6385 +- 0.0068 | 0.2232 / 0.2193 +- 0.0071 |
+| g | 0.3662 / 0.3655 +- 0.0029 | 0.6047 / 0.6016 +- 0.0062 | 0.2133 / 0.2233 +- 0.0156 |
+| jet-less | 0.5949 / 0.5855 +- 0.0029 | 0.6286 / 0.6215 +- 0.0030 | 0.4297 / 0.1803 +- 0.0602 |
+
+<|SIP3D|> without the cut: TTLJ is above QCD in every conePt bin of the figure below 143 GeV and in all 48 eta bins
+(with the cut: below 103 GeV and in all 48). 10-12 GeV: 2.060 +- 0.003 (QCD) against 2.301 +- 0.005 (TTLJ).
+
+Still with the cut: the flavour BDT (`prep_ks.py`), the CvM scores, the gain vs 1/<CvM> plane, and the 1D distributions.
+
+Draw: `MEASREG=0 NN_OUT=plots/wp_sip_dr_v15_nomet/QCD/2024/nn SCHEME=map1d [NNPASS=dump]`, `MEASREG=0 OUTROOT=wp_sip_v15_nomet`
+(`fakerate_flavor.py`); `MEASREG=0 VERSION=v22_2024_KS_nomet SIP3DX=1` (`fakesel_overlay.py`), then `TREEERA=2024_KS_nomet`
+(`corr2d_compare.py`).
+
+## 4an. The 2024 input selection without the MET / M_T cut: Σm_SV again, but N_const now passes too (2026-11-29)
+
+The flavour BDT, the CvM scores and the plane of §4am's last line, redone without `MET < 25, M_T < 25` on
+`MakeTree_MatchWP_KS` (veto electron SIP3D < 6). Rule fixed before the run, unchanged from the note: 76 candidates, same
+exclusion classes, above the medians of gain and 1/<C> over the 75 scored variables, largest gain among the admissible
+ones, Σm_SV judged by its all-muon score. No closure was used. Gates: the BDT retrained on the with-cut input gives best
+iteration 207 and AUC .8765 / .8016 / .7789 / .7896 again; the numpy scores equal the ROOT ones (16.61 / 30.49 / 72.72).
+
+| | with the cut | without |
+|---|---|---|
+| BDT rows QCD / TTLJ | 1,044,431 / 59,857 | 5,748,821 / 1,338,037 |
+| best iteration QCD / TTLJ | 207 / 54 | 399 / 251 |
+| median gain / median 1/<C> | 53.34 / 17.48 | 108.07 / 19.45 |
+| 1/C of all muons, unbinned | 17.2 | 19.6 |
+| Σm_SV gain | 86.7 | 289.2 |
+| Σm_SV 1/<C>, SV muons only / all muons | 50.08 / 22.43 | 72.72 / 29.31 |
+| `sv_n` 1/<C> | 23.16 | 30.49 |
+| `mu_conept` 1/<C> | 14.80 | 16.61 |
+| `jet_nconst` gain / 1/<C> | 61.2 / 17.30 (below) | 135.9 / 19.99 (above) |
+
+Admissible above both medians, by gain: QCD BDT `sv_masssum` 289.2, `sv_mass` 235.3, `jet_nconst` 135.9 (1/<C> 19.99),
+`mu_nStations` 134.4 (19.57). **TTLJ BDT: `jet_nconst` 128.4, `sv_dr_jet` 109.1, `sv_masssum` 105.3.** The earlier reason
+for the QCD BDT (noisy TTLJ gains on 59,857 rows) does not hold without the cut. `jet_nconst`'s margin on 1/<C> is 0.54
+and its score is within 0.4 of the unbinned one. Σm_SV on SV muons lowers C by 1.7% (0.0140 -> 0.0138); no-SV muons with
+a jet have C = 0.047.
+
+Files: `fakeflavor/data/ntuples_nff24wpks_ks_nomet`, `models/flavor_ks76_{qcd,ttlj}_r24wp_nomet`,
+`ks_cvm/gain_ks76_r24wp_nomet.json`, `ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2`, `FlavGain_vs_invCvM_2024_nomet.pdf`,
+`plots/idcase/svmass_transfer_2024_nomet.png`. Switches: `MEASREG=0` (`prep_ks.py`, `fakesel_overlay.py`,
+`svmass_transfer*.py`), `RUN=2024_nomet` (`build_gain_score.py`).

@@ -10,7 +10,10 @@ import sys
 NN_PT_EDGES = [10., 12., 14., 17., 20., 30., 50., 100.]
 NN_ETA_EDGES = [0., 0.9, 1.6, 2.4]
 NN_FLAV = {"b": 0, "c": 1, "uds": 2, "g": 3, "jetless": -1}     # flavor_dr codes (4 = pileup is dropped)
-NN_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "plots", "wp_sip_dr_v15", "QCD", "2024", "nn")
+NN_OUT = os.environ.get("NN_OUT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "plots", "wp_sip_dr_v15",
+                                                  "QCD", "2024", "nn")   # its parent holds _map.json and the map figures
+
+MEASREG = os.environ.get('MEASREG', '1') not in ('0', '', 'false', 'False')   # 0: no MET < 25, MT < 25 (as in fakesel_overlay.py)
 
 
 MAP_COLS = ['mu_conept', 'mu_abseta', 'isTight', 'isPrompt', 'ev_met', 'ev_mt', 'ev_hasAway40',
@@ -28,8 +31,9 @@ def binned_map(cols):
     w = np.where(lowpath, np.asarray(cols['w_mu8'], float) * np.asarray(cols['pass_mu8']).astype(bool),
                  np.asarray(cols['w_mu17'], float) * np.asarray(cols['pass_mu17']).astype(bool))
     tight = np.asarray(cols['isTight']).astype(bool)
-    meas = (~np.asarray(cols['isPrompt']).astype(bool)) & (np.asarray(cols['ev_met']) < 25) \
-        & (np.asarray(cols['ev_mt']) < 25) & np.asarray(cols['ev_hasAway40']).astype(bool) & (w != 0)
+    meas = (~np.asarray(cols['isPrompt']).astype(bool)) & np.asarray(cols['ev_hasAway40']).astype(bool) & (w != 0)
+    if MEASREG:
+        meas &= (np.asarray(cols['ev_met']) < 25) & (np.asarray(cols['ev_mt']) < 25)
     ip = np.digitize(pt, NN_PT_EDGES) - 1
     ie = np.digitize(eta, NN_ETA_EDGES) - 1
     ok = meas & (ip >= 0) & (ip < len(NN_PT_EDGES) - 1) & (ie >= 0) & (ie < len(NN_ETA_EDGES) - 1)
@@ -499,7 +503,7 @@ def build_tree_hists():
     ROOT.EnableImplicitMT(4)
     flavCol = os.environ.get('FLAVCOL') or ("flavor" if scheme == "recoflav" else "genflavor")   # FLAVCOL=flavor_dr: dR<0.4 jet instead of jetIdx
     df = (ROOT.RDataFrame("mu", files)
-          .Filter("!isData && !isPrompt && ev_met < 25 && ev_mt < 25 && ev_hasAway40", "meas")
+          .Filter("!isData && !isPrompt && ev_hasAway40" + (" && ev_met < 25 && ev_mt < 25" if MEASREG else ""), "meas")
           .Define("xc", f"std::min((double)mu_conept, {ptCorrEdges[-1] - 0.1})")
           .Define("isT", treeTight))
     res = {}
