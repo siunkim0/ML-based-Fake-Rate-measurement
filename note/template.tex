@@ -25,6 +25,7 @@
 \author*[snu]{Siun Kim}
 \author[snu]{Jin Choi}
 \author[snu]{Youngwan Kim}
+\author[snu]{Unki Yang}
 
 % >> Date
 % The date is in yyyy/mm/dd format. Today has been
@@ -95,11 +96,11 @@ Second, the tight selection tightens two requirements of the loose selection: th
 At the same $\ptcorr$ and $|\eta|$, nonprompt muons pass the SIP$_\text{3D}$ requirement at a different rate in \ttbar events than in QCD multijet events (Section~\ref{sec:sip3d}).
 
 The closure test in simulation measures the combined effect.
-A map measured in simulated QCD multijet events overpredicts the number of nonprompt muons in simulated single-muon \ttbar events by 12\% (Section~\ref{sec:binnedclosure}).
+A map measured in simulated QCD multijet events overpredicts the number of nonprompt muons in simulated single-muon \ttbar events by 12.2\% (Section~\ref{sec:binnedclosure}).
 Analyses cover such a non-closure with a systematic uncertainty.
 When nonprompt muons are a main background, this uncertainty can limit the sensitivity of the analysis.
 
-A binned map can take more variables only through more bins, and each added variable divides the events of the measurement region among more bins.
+A binned map can take more variables only through more bins, and each added variable divides the events of the measurement region among more bins, so each bin has fewer events and a larger statistical uncertainty.
 Reference~\cite{NeuralFF} replaces the map with a neural fake factor.
 A neural network is trained to separate tight muons from loose-but-not-tight muons.
 With the binary cross-entropy loss weighted by the event weights, the network output $q$ estimates $\ln F$, so each muon gets its own fake factor $F = e^{q}$.
@@ -112,12 +113,12 @@ In QCD multijet events, large \ptmiss comes from a mismeasured jet.
 In semileptonic \ttbar events, \ptmiss comes from the neutrino of the \PW boson decay.
 A dependence on \ptmiss that the network learns in QCD multijet events therefore does not hold in \ttbar events (Section~\ref{sec:excluded}).
 
-This note selects the inputs with criteria that use no closure result (Section~\ref{sec:inputs}).
+This note selects the inputs with criteria that use no closure result, to avoid any bias in the closure test (Section~\ref{sec:inputs}).
 An input must carry information on the flavour of the source jet, which is measured by its gain in a four-class flavour classifier.
 In bins of the input, the SIP$_\text{3D}$ distribution of nonprompt muons must agree between QCD multijet and \ttbar events.
 Variables that enter the tight selection, jet taggers that use the muon impact parameter, and event-level variables are excluded before this ranking.
 The selection adds the summed mass of the secondary vertices in the source jet, $\Sigma m_\text{SV}$, to $\ptcorr$ and $|\eta|$.
-With these three inputs, the overprediction in single-muon \ttbar events falls from 12\% to 8\% (Section~\ref{sec:ttclosure}).
+With these three inputs, the overprediction in single-muon \ttbar events falls from 12.2\% to 7.7\% (Section~\ref{sec:ttclosure}).
 
 The study uses simulated 2024 events at $\sqrt{s} = 13.6\TeV$, reconstructed in the NanoAODv15 format.
 The network is trained on muon-enriched QCD multijet events and applied to semileptonic \ttbar events.
@@ -447,7 +448,7 @@ The overprediction appears in all $\eta$ bins except the two outermost ones, at 
 The lower panels of Fig.~\ref{fig:closuremap} show the observed over the expected yield, which is $1/R$.
 In the QCD multijet sample that the map is measured on, the same test gives $R = 1.002 \pm 0.005$ (Section~\ref{sec:closure}).
 
-An analysis that applies this map to \ttbar events has to cover the 12\% non-closure with a systematic uncertainty on the nonprompt background.
+An analysis that applies this map to \ttbar events has to cover the 12.2\% non-closure with a systematic uncertainty on the nonprompt background.
 
 \begin{figure}[htbp]
 \centering
