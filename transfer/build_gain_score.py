@@ -10,6 +10,7 @@ plt.rcParams["font.family"] = "serif"
 plt.rcParams["font.serif"] = ["Times New Roman", "Nimbus Roman", "Liberation Serif", "DejaVu Serif"]
 
 TOOLS = os.environ.get("TRACK_TOOLS", "/data6/Users/snuintern2/hi/track/Tools")
+NN_BDT = os.environ.get("NN_BDT", "/data6/Users/snuintern2/BDT")
 V22 = f"{TOOLS}/plots/v22_Run2"
 XB = os.environ.get("XB", "")                 # "" = 50 x bins, "_x2" = 100 x bins (continuous features)
 RUN = os.environ.get("RUN", "Run3")           # Run3 | Run2 (MatchWP productions nff3wp / nff2wp: loose SIP3D<5, MiniIso<0.4 in both)
@@ -354,9 +355,9 @@ def tlx(b):
 
 
 def root_figs():
-    """The analysis-note figures, in ROOT: the ranked gain (QCD-trained BDT), the ranked 1/<CvM>, and the plane of the two on
-    linear axes. Blocks and colours as on the deck pages. Needs the container.
-    ONLY=root YDEF=invcvm XB=_x2 RUN=2024_nomet python build_gain_score.py -> <KSDIR>/root_{gain_qcd,invcvm,plane}.{pdf,png}
+    """The analysis-note figures, in ROOT: the ranked gain (QCD-trained BDT), the ranked 1/<CvM>, the plane of the two on linear
+    axes, and the confusion matrix of the QCD-trained BDT. Blocks and colours as on the deck pages. Needs the container.
+    ONLY=root YDEF=invcvm XB=_x2 RUN=2024_nomet python build_gain_score.py -> <KSDIR>/root_{gain_qcd,invcvm,plane,confusion}.{pdf,png}
     ROOT does not embed the fonts; for the note: gs -sDEVICE=pdfwrite -dPDFSETTINGS=/prepress -dCompatibilityLevel=1.5 -dUseCropBox
     -dAutoRotatePages=/None -dNOPAUSE -dBATCH -sOutputFile=out.pdf in.pdf"""
     import ROOT
@@ -476,6 +477,35 @@ def root_figs():
     points(IX0, XCUT, IY0, IY1, 1.15); h2.Draw("AXIS SAME")
     save(c, "plane")
     print("above both medians, gain < 200:", [(r["branch"], round(r["gain_qcd"], 1), round(r["ys"], 2)) for r in above])
+
+    # ---- confusion matrix of the QCD-trained flavour BDT on its test sample (written by fakeflavor.evaluate)
+    cmj = f"{NN_BDT}/fakeflavor/plots/flavor_{KSSET}_nomet/flavor_{KSSET}_qcd_{MSUF}/confusion.json"
+    if not os.path.exists(cmj):
+        return
+    cm = json.load(open(cmj)); lab = {"b": "b", "c": "c", "uds": "Light quark", "g": "Gluon"}
+    c = ROOT.TCanvas("c_confusion", "", 950, 800); keep.append(c)
+    c.SetLeftMargin(0.235); c.SetRightMargin(0.145); c.SetTopMargin(0.065); c.SetBottomMargin(0.115); c.SetTicks(0, 0)
+    stops, rgb = np.array([0., 0.35, 1.]), [ROOT.gROOT.GetColor(ROOT.TColor.GetColor(h)) for h in ("#f7fbff", "#9ec5e8", "#1f5a9e")]
+    ROOT.TColor.CreateGradientColorTable(3, stops, *[np.array([getattr(k, f)() for k in rgb]) for f in ("GetRed", "GetGreen", "GetBlue")], 100)
+    ROOT.gStyle.SetNumberContours(100)
+    h = ROOT.TH2F("confusion", "", 4, 0, 4, 4, 0, 4); keep.append(h)
+    for i in range(4):
+        for j in range(4):
+            h.SetBinContent(j + 1, 4 - i, 100 * cm["pred_given_true"][i][j])
+    h.SetMinimum(0); h.SetMaximum(70)
+    for a, t, off in ((h.GetXaxis(), "Predicted flavour", 1.2), (h.GetYaxis(), "True flavour", 2.5)):
+        a.SetTitle(t); a.SetTitleFont(42); a.SetTitleSize(0.044); a.SetTitleOffset(off); a.SetLabelSize(0); a.SetTickLength(0); a.SetNdivisions(4)
+    z = h.GetZaxis(); z.SetTitle("Fraction of the true flavour [%]"); z.SetTitleFont(42); z.SetLabelFont(42); z.SetTitleSize(0.040); z.SetLabelSize(0.036); z.SetTitleOffset(1.05); z.SetNdivisions(507)
+    h.Draw("COLZ")
+    for i in range(1, 4):
+        line(i, 0, i, 4, 1, 2, ROOT.kWhite); line(0, i, 4, i, 1, 2, ROOT.kWhite)
+    for i, k in enumerate(cm["classes"]):
+        text(i + 0.5, -0.20, lab[k], 0.042, 42, 21); text(-0.06, 3.5 - i, lab[k], 0.042, 42, 32)
+        for j in range(4):
+            v = 100 * cm["pred_given_true"][i][j]
+            text(j + 0.5, 3.5 - i, f"{v:.1f}", 0.052, 62 if i == j else 42, 22, ROOT.kWhite if v > 40 else ROOT.kBlack)
+    text(0.235, 0.948, "CMS #scale[0.76]{#font[52]{Simulation}}", 0.050, 62, 11, ndc=True); text(0.855, 0.948, "2024 (13.6 TeV)", 0.040, 42, 31, ndc=True)
+    save(c, "confusion")
 
 
 if os.environ.get("ONLY") == "root":

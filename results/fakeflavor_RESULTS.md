@@ -957,3 +957,23 @@ analyzer's own version of `mu_jetPtRelv2`. Same rows, split, seed and `train.yam
 
 The gains of strongly correlated inputs move between the two trainings: `sv_masssum` 289.2 -> 471.9 while `sv_mass`
 235.3 -> 149.0, `jet_muEF` 159.6 -> 188.2. Selection outcome: `neuralff/RESULTS.md` §4ao.
+
+Confusion matrix of `flavor_ks74_qcd_r24wp_nomet` on its test sample (2026-11-30; argmax of the class-balanced
+probabilities, training weights, P(pred | true) in %, statistical uncertainty at most 0.7). `evaluate.py` writes it to
+`plots/flavor_ks74_nomet/flavor_ks74_qcd_r24wp_nomet/confusion.json`; AUCs of the same rows reproduce the table above.
+
+| true \ predicted | b | c | uds | g | same, training sample (diagonal) |
+|---|---|---|---|---|---|
+| b | 62.8 | 23.7 | 6.5 | 7.0 | 63.5 |
+| c | 14.6 | 61.7 | 12.1 | 11.6 | 63.4 |
+| uds | 5.3 | 20.0 | 47.5 | 27.2 | 61.1 |
+| g | 6.2 | 17.5 | 28.6 | 47.8 | 63.3 |
+
+Overtrained in uds and g: training / test AUC .8899 / .8806 (b), .8336 / .8064 (c), .8561 / .7793 (uds),
+.8648 / .7878 (g). b and c hold.
+
+Permutation importance on the same test sample (one-off, 2 permutations per variable, rise of the class-balanced log
+loss, 1.0010 unpermuted): Spearman correlation with the gain 0.83 over the 74 variables. `sv_masssum` is 5th by gain,
+25th by total gain and 22nd by permutation (+0.0017; DeepJet CvL +0.277, soft MVA +0.189, CvB +0.175, DeepJet b +0.135),
+because the DeepJet scores carry most of the same information. Admissible and above the transfer median, by permutation:
+`jet_mass` (+0.0024, transfer 19.8), `jet_nconst` (+0.0020, 20.0), `sv_masssum` (+0.0017, 72.7), `sv_mass` (+0.0014, 67.5).
