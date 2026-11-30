@@ -32,6 +32,7 @@ neuralff/context/session_2026-11/train_split.sh	/data6/Users/snuintern2/BDT/neur
 neuralff/context/session_2026-11/dump_idcase.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/dump_idcase.py
 neuralff/context/session_2026-11/figs_idcase.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/figs_idcase.py
 neuralff/context/session_2026-11/draw_r24.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/draw_r24.py
+neuralff/context/session_2026-11/jetless_vs_sip3d_root.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/jetless_vs_sip3d_root.py
 neuralff/context/session_2026-11/logs/train_qcd24wp_sv3.log	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/logs/train_qcd24wp_sv3.log
 neuralff/context/session_2026-11/logs/train_qcd24wp_paper5.log	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/logs/train_qcd24wp_paper5.log
 neuralff/context/session_2026-11/logs/train_qcd24wp_sv1.log	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/logs/train_qcd24wp_sv1.log
