@@ -14,14 +14,16 @@ F = e^q = f/(1−f) is the fake factor and f = σ(q) is the fake rate a binned m
 - **tight:** loose plus |SIP3D| < 3 and miniIso < 0.1;
 - **conePt** = pT · (1 + max(0, miniIso − 0.1)).
 
+No figure has a MET or M_T requirement (`MEASREG=0` in the commands below; the default `MEASREG=1` adds MET < 25, M_T < 25).
+
 ## The figures
 
 | # | figure | made by | output (a copy of each is shipped in `figures/<#>_*/`) |
 |---|---|---|---|
-| 1 | fake rate vs conePt, per \|η\| slice | `fakerate/fakerate_flavor.py` `SCHEME=map1d` | `fakerate/plots/wp_sip_dr_v15/QCD/2024/FR_binned_curves.png` |
-| 2 | fake rate per source-jet flavour (jetIdx) | `fakerate/fakerate_flavor.py` `SOURCE=tree` | `fakerate/plots/wp_sip_v15/QCD/muon/reco/2024_{etaInt,eta1,eta2,eta3}.png` |
-| 3 | ⟨SIP3D⟩ vs each feature, QCD / tt / DY | `transfer/fakesel_overlay.py` → `transfer/corr2d_compare.py` | `transfer/plots/v22_Run2/profiles_SIP3D/compare_TTLJ_DY_QCD_fakeregion_2024_KS/` |
-| 4 | flavour-BDT gain vs 1/⟨CvM⟩ | `fakeflavor.train` → `transfer/dump_gain.py`; `transfer/ks_binbybin.py` → `transfer/build_gain_score.py` | `transfer/plots/v22_Run2/deck/6_FlavGain_transfer/FlavGain_vs_invCvM_2024.pdf` |
+| 1 | fake rate vs conePt, per \|η\| slice | `fakerate/fakerate_flavor.py` `SCHEME=map1d` | `fakerate/plots/wp_sip_dr_v15_nomet/QCD/2024/FR_binned_curves.png` |
+| 2 | fake rate per source-jet flavour (jetIdx) | `fakerate/fakerate_flavor.py` `SOURCE=tree` | `fakerate/plots/wp_sip_v15_nomet/QCD/muon/reco/2024_{etaInt,eta1,eta2,eta3}.png` |
+| 3 | ⟨SIP3D⟩ vs each feature, QCD / tt | `transfer/fakesel_overlay.py` → `transfer/corr2d_compare.py` | `transfer/plots/v22_Run2/profiles_SIP3D/compare_TTLJ_QCD_fakeregion_2024_KS_nomet/` |
+| 4 | flavour-BDT gain vs 1/⟨CvM⟩ | `fakeflavor.train` → `transfer/dump_gain.py`; `transfer/ks_binbybin.py` → `transfer/build_gain_score.py` | `transfer/plots/v22_Run2/deck/6_FlavGain_transfer/FlavGain_vs_invCvM_2024_nomet.pdf` |
 | 5 | feature distributions, QCD / tt / DY | `transfer/fakesel_overlay.py` → `transfer/make_feature_deck.py` | `transfer/plots/v22_Run2/deck/v22_2024_KS_QCD_TTLJ_DY.pdf` |
 | 6 | closure in QCD, tt and DY (binned map vs network) | `neuralff.train` → `dump_idcase.py` → `closure_root` → `draw_r24.py`, `figs_idcase.py` | `neuralff/plots/idcase/run2024_case2_full{,/paper5,_sv1}/` |
 
@@ -67,35 +69,35 @@ python -m fakeflavor.skim --config fakeflavor/config/samples_nff24wpks_tt.yaml -
 python -m fakeflavor.skim --config fakeflavor/config/samples_nff24wpksdy.yaml  --out fakeflavor/data/ntuples_nff24wpksdy --keep-all-flavors
 ```
 
-**3. Figure 1:** run `SCHEME=map1d NNPASS=dump python fakerate/fakerate_flavor.py` (venv) to write `_map.json`, then `SCHEME=map1d python fakerate/fakerate_flavor.py` (container) to draw it. No model is needed. `SCHEME=map2d` draws the same map as a table.
+**3. Figure 1:** set `export MEASREG=0 NN_OUT=$PWD/fakerate/plots/wp_sip_dr_v15_nomet/QCD/2024/nn` and create that directory. Run `SCHEME=map1d NNPASS=dump python fakerate/fakerate_flavor.py` (venv) to write `_map.json`, then `SCHEME=map1d python fakerate/fakerate_flavor.py` (container) to draw it. No model is needed. `SCHEME=map2d` draws the same map as a table.
 
 **4. Figure 2** (container):
 ```bash
-TREELAYOUT=v15 TREEBASE=$SKNANO_OUTPUT/fake/MakeTree_MatchWP_KS JETLESS=1 SOURCE=tree SCHEME=recoflav SAMPLE=QCD \
-  OUTROOT=wp_sip_v15 ERA_LABEL=2024 ERAS=2024 TIGHT="fabs(mu_sip3d) < 3 && mu_miniiso < 0.1" \
-  WP_NOTE="loose: |SIP3D| < 5, miniIso < 0.4;tight: |SIP3D| < 3, miniIso < 0.1" python fakerate/fakerate_flavor.py
+MEASREG=0 TREELAYOUT=v15 TREEBASE=$SKNANO_OUTPUT/fake/MakeTree_MatchWP_KS JETLESS=1 SOURCE=tree SCHEME=recoflav SAMPLE=QCD \
+  OUTROOT=wp_sip_v15_nomet ERA_LABEL=2024 ERAS=2024 TIGHT="fabs(mu_sip3d) < 3 && mu_miniiso < 0.1" \
+  WP_NOTE="" python fakerate/fakerate_flavor.py
 ```
 
 **5. Figures 3–5** (container, from `transfer/`). Set `X="TREEDIR=$SKNANO_OUTPUT/fake/MakeTree_MatchWP_KS TREESUB=2024 TAG=none ERA=2024"`.
 ```bash
-for S in QCD TTLJ DY; do env $X VERSION=v22_2024_KS YHI=5 SAMPLE=$S FAKEONLY=1 SIP3DX=1 python fakesel_overlay.py; done   # h2.root
-for S in QCD TTLJ;    do env $X VERSION=v22_2024_KS_x2 XNBMULT=2 YHI=5 SAMPLE=$S FAKEONLY=1 SIP3DX=1 python fakesel_overlay.py; done
+for S in QCD TTLJ;    do env $X MEASREG=0 VERSION=v22_2024_KS_nomet YHI=5 SAMPLE=$S FAKEONLY=1 SIP3DX=1 python fakesel_overlay.py; done   # h2.root
+for S in QCD TTLJ;    do env $X MEASREG=0 VERSION=v22_2024_KS_nomet_x2 XNBMULT=2 YHI=5 SAMPLE=$S FAKEONLY=1 SIP3DX=1 python fakesel_overlay.py; done
 for S in QCD TTLJ DY; do env $X VERSION=v22_2024_KS SAMPLE=$S FAKEONLY=1 python fakesel_overlay.py; done          # 1D panels
-TREE2D=1 COMPARE=TTLJ_DY_QCD ERAS=2024 TREEERA=2024_KS python corr2d_compare.py                                  # figure 3
-TREE2D=1 COMPARE=TTLJ_DY_QCD ERAS=2024 TREEERA=2024_KS TREEEVENTS=1 XONLY=IP3DErr,InvIP3DErr,NAwayJet40,NAwayJetB40 python corr2d_compare.py
-TREE2D=1 COMPARE=TTLJ_DY_QCD ERAS=2024 TREEERA=2024_KS TREEEVENTS=1 TREENORM=1 XONLY=JetNConst python corr2d_compare.py
-for H in 2024_KS 2024_KS_x2; do ERA=2024 H2TAG=$H python ks_binbybin.py; done                                   # CvM per feature
+TREE2D=1 COMPARE=TTLJ_QCD ERAS=2024 TREEERA=2024_KS_nomet VOLUME=2 python corr2d_compare.py                      # figure 3
+TREE2D=1 COMPARE=TTLJ_QCD ERAS=2024 TREEERA=2024_KS_nomet TREEEVENTS=1 XONLY=IP3DErr,InvIP3DErr,NAwayJet40,NAwayJetB40 python corr2d_compare.py
+TREE2D=1 COMPARE=TTLJ_QCD ERAS=2024 TREEERA=2024_KS_nomet TREEEVENTS=1 TREENORM=1 XONLY=JetNConst python corr2d_compare.py
+for H in 2024_KS_nomet 2024_KS_nomet_x2; do ERA=2024 H2TAG=$H python ks_binbybin.py; done                                   # CvM per feature
 ```
 Run the rest of figure 4 and figure 5 in the venv:
 ```bash
-python fakeflavor/prep_ks.py fakeflavor/data/ntuples_nff24wpks fakeflavor/data/ntuples_nff24wpks_ks
+MEASREG=0 python fakeflavor/prep_ks.py fakeflavor/data/ntuples_nff24wpks fakeflavor/data/ntuples_nff24wpks_ks_nomet
 for s in QCD_MuEnriched:qcd TTLJ:ttlj; do
-  python -m fakeflavor.train --target flavor --config fakeflavor/config/train.yaml --feature-set ks76 \
-    --ntuples fakeflavor/data/ntuples_nff24wpks_ks/${s%%:*}.parquet --plot-dir fakeflavor/plots/flavor_ks76 \
-    --out fakeflavor/data/models/flavor_ks76_${s##*:}_r24wp.json
+  python -m fakeflavor.train --target flavor --config fakeflavor/config/train.yaml --feature-set ks74 \
+    --ntuples fakeflavor/data/ntuples_nff24wpks_ks_nomet/${s%%:*}.parquet --plot-dir fakeflavor/plots/flavor_ks74_nomet \
+    --out fakeflavor/data/models/flavor_ks74_${s##*:}_r24wp_nomet.json
 done
-python transfer/dump_gain.py $TRACK_TOOLS/plots/v22_Run2/ks_cvm/gain_ks76_r24wp.json r24wp ks76
-RUN=2024 YDEF=invcvm XB=_x2 python transfer/build_gain_score.py                                                   # figure 4
+python transfer/dump_gain.py $TRACK_TOOLS/plots/v22_Run2/ks_cvm/gain_ks74_r24wp_nomet.json r24wp_nomet ks74
+RUN=2024_nomet YDEF=invcvm XB=_x2 python transfer/build_gain_score.py                                                   # figure 4
 VERSION=v22_2024_KS SAMPLES=QCD,TTLJ,DY python transfer/make_feature_deck.py                                     # figure 5
 ```
 
@@ -116,7 +118,9 @@ The binned map, `flat`, is measured on the same QCD parquet.
 
 ## Numbers a rerun must reproduce
 
-Measured 2026-11-26 from this package. The frozen inputs in `$NEURALFR_INPUTS` give exactly these numbers.
+Measured 2026-11-26 from this package; figures 1, 2 and 4 without the MET / M_T cut on 2026-11-29 in the working trees.
+The frozen inputs in `$NEURALFR_INPUTS` give the figure 1, 5 and 6 numbers. The `_nomet` intermediates of figures 2, 3 and 4
+(histograms, flavour BDTs, gains, CvM scores) are not frozen: the commands above rebuild them from the analyzer output and the parquets.
 
 **Figure 6, closure (Expected / Observed, MC; QCD 1L on the held-out test split):**
 
@@ -134,16 +138,16 @@ Measured 2026-11-26 from this package. The frozen inputs in `$NEURALFR_INPUTS` g
 
 | conePt [GeV] | \|η\| < 0.9 | 0.9–1.6 | 1.6–2.4 |
 |---|---|---|---|
-| 10–12 | 0.532 | 0.536 | 0.545 |
-| 50–100 | 0.084 | 0.105 | 0.144 |
+| 10–12 | 0.531 | 0.539 | 0.540 |
+| 50–100 | 0.096 | 0.112 | 0.154 |
 
-**Figure 2** (\|η\|-inclusive, measurement region):
-- fake rate by source-jet flavour: b 0.334, c 0.272, uds 0.372, g 0.366, jet-less 0.595;
+**Figure 2** (\|η\|-inclusive):
+- fake rate by source-jet flavour: b 0.323, c 0.272, uds 0.377, g 0.366, jet-less 0.586;
 - jetIdx and ΔR < 0.4 matching give the same label to 99.94% of the weighted muons.
 
 **Figure 4** (flavour BDTs, one-vs-rest test AUC b / c / uds / g):
-- `flavor_ks76_qcd_r24wp`: .8765 / .8016 / .7789 / .7896, best iteration 207;
-- `flavor_ks76_ttlj_r24wp`: .8731 / .7803 / .7098 / .7367, best iteration 54 (≈60k rows, so its gain ranks below ~10 are noise).
+- `flavor_ks74_qcd_r24wp_nomet`: .8806 / .8064 / .7793 / .7878, best iteration 410;
+- `flavor_ks74_ttlj_r24wp_nomet`: .9047 / .8162 / .7981 / .8506, best iteration 247.
 
 **Production:**
 - the 2026-11-26 analyzer output is the 2026-11-16 one plus 17 columns: 15/15 samples, all 98 old columns byte-identical;

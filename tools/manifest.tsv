@@ -61,11 +61,11 @@ results/neuralff_RESULTS.md	/data6/Users/snuintern2/BDT/neuralff/RESULTS.md
 results/fakeflavor_RESULTS.md	/data6/Users/snuintern2/BDT/fakeflavor/RESULTS.md
 transfer/make_feature_deck.py	/data6/Users/snuintern2/hi/track/Tools/make_feature_deck.py
 # --- the analysis-note figures (outputs, shipped so a rerun can be compared)
-figures/01_fr_vs_conept/FR_binned_curves.png	/data6/Users/snuintern2/fake/Tools/plots/wp_sip_dr_v15/QCD/2024/FR_binned_curves.png
-figures/01_fr_vs_conept/FR_binned.png	/data6/Users/snuintern2/fake/Tools/plots/wp_sip_dr_v15/QCD/2024/FR_binned.png
-figures/02_fr_by_flavour	/data6/Users/snuintern2/fake/Tools/plots/wp_sip_v15/QCD/muon/reco
-figures/03_sip3d_profiles	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/profiles_SIP3D/compare_TTLJ_DY_QCD_fakeregion_2024_KS
-figures/04_flavgain_vs_invcvm/FlavGain_vs_invCvM_2024.pdf	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/deck/6_FlavGain_transfer/FlavGain_vs_invCvM_2024.pdf
+figures/01_fr_vs_conept/FR_binned_curves.png	/data6/Users/snuintern2/fake/Tools/plots/wp_sip_dr_v15_nomet/QCD/2024/FR_binned_curves.png
+figures/01_fr_vs_conept/FR_binned.png	/data6/Users/snuintern2/fake/Tools/plots/wp_sip_dr_v15_nomet/QCD/2024/FR_binned.png
+figures/02_fr_by_flavour	/data6/Users/snuintern2/fake/Tools/plots/wp_sip_v15_nomet/QCD/muon/reco
+figures/03_sip3d_profiles	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/profiles_SIP3D/compare_TTLJ_QCD_fakeregion_2024_KS_nomet
+figures/04_flavgain_vs_invcvm/FlavGain_vs_invCvM_2024_nomet.pdf	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/deck/6_FlavGain_transfer/FlavGain_vs_invCvM_2024_nomet.pdf
 figures/05_feature_distributions/v22_2024_KS_QCD_TTLJ_DY.pdf	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/deck/v22_2024_KS_QCD_TTLJ_DY.pdf
 figures/06_closure/run2024_case2_full/qcd1L	/data6/Users/snuintern2/BDT/neuralff/plots/idcase/run2024_case2_full/qcd1L
 figures/06_closure/run2024_case2_full/tt1L	/data6/Users/snuintern2/BDT/neuralff/plots/idcase/run2024_case2_full/tt1L
