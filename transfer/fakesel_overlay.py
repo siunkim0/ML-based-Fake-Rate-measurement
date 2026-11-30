@@ -41,7 +41,7 @@ VERSION = os.environ.get('VERSION', f'v22_{ERA}')
 LUMI_FB = {'2016preVFP': 19.52, '2016postVFP': 16.81,
            '2017': 41.48, '2018': 59.83,
            '2022': 7.91, '2022EE': 26.67, '2023': 17.79, '2023BPix': 9.45,
-           '2024': 108.95}   # v15_SKNanoAnalyzer data/Run3_v15_Run2_v15/2024/Trigger/HLT_Path.json
+           '2024': 109.0}   # 108.95 in v15_SKNanoAnalyzer data/Run3_v15_Run2_v15/2024/Trigger/HLT_Path.json, rounded for the label
 # 합본 era.
 COMBOS  = {'2016': ['2016preVFP', '2016postVFP'],
            'Run2': ['2016preVFP', '2016postVFP', '2017', '2018'],
@@ -87,6 +87,9 @@ OUTPRE   = "flavidxfake_" if FAKEONLY else "flavidx_"
 OUTDIR   = f"{TRACK_TOOLS}/plots/{'' if VERSION == 'v22_Run2' else 'old/'}{VERSION}/{SAMPLE}/{SUBDIR}"
 os.makedirs(OUTDIR, exist_ok=True)
 LUMISTR = "L_{int} = " + LUMI + " fb^{-1} (" + SQRTS + "TeV)"
+LUMIDX = 0.
+if ERA == "2024" and not TRILEP:   # fake.cc trees: prescaled Mu8 / Mu17
+    LUMISTR = "2024, Prescaled (13.6 TeV)"; LUMIDX = 0.015
 SAMPLE_TITLE = {"QCD":  "QCD #mu-enriched",
                 "TTLJ": "TTLJ (semileptonic t#bar{t})",
                 "DY":   "DY#rightarrow#it{ll} + jets",
@@ -1076,7 +1079,7 @@ for var, (_branch, xTitle, binning, logy, _cut) in VARS.items():
         h.Draw("hist" if first else "hist same")
         first = False
 
-    leg = ROOT.TLegend(0.62, 0.55, 0.93, 0.88)
+    leg = ROOT.TLegend(0.71, 0.63, 0.93, 0.88); leg.SetMargin(0.35)
     leg.SetFillStyle(0); leg.SetBorderSize(0); leg.SetTextSize(0.028)
     for label, h in hists.items():
         leg.AddEntry(h, f"{label} ({100.*yields[label]/tot:.1f}%)", "l")
@@ -1086,15 +1089,15 @@ for var, (_branch, xTitle, binning, logy, _cut) in VARS.items():
     lat = ROOT.TLatex(); lat.SetTextFont(42); lat.SetTextSize(0.033)
     # 오른쪽 끝을 frame 오른쪽 축선(= 1 - right margin)에 고정한다. 왼쪽 정렬 고정
     # x 로 두면 문자열 길이가 era 마다 달라(19.52 vs 7.91, 13TeV vs 13.6TeV)
-    # 끝점이 제각각이 된다.
+    # 끝점이 제각각이 된다. LUMIDX: ROOT ends the "Prescaled" label short of the frame line.
     lat.SetTextAlign(31)
-    lat.DrawLatexNDC(1.0 - cvs.GetRightMargin(), 0.91, LUMISTR)
+    lat.DrawLatexNDC(1.0 - cvs.GetRightMargin() + LUMIDX, 0.91, LUMISTR)
     lat.SetTextAlign(11)
     lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.17, 0.85, "CMS #scale[0.76]{#font[52]{Simulation}}")
     lat.SetTextFont(42); lat.SetTextSize(0.03)
     # selection / 매칭 / prompt 제거 설명 세 줄은 유저 요청으로 뺐다 (deck 본문에
     # 이미 적혀 있고, 범례와 세로로 겹쳐 읽기 어려웠다). 남는 건 sample 이름뿐.
-    lat.DrawLatexNDC(0.17, 0.75, SAMPLE_TITLE)
+    lat.DrawLatexNDC(0.17, 0.81, SAMPLE_TITLE)
 
     outpath = os.path.join(OUTDIR, OUTPRE + var + os.environ.get('OUTSUF', '') + ".png")
     cvs.SaveAs(outpath)

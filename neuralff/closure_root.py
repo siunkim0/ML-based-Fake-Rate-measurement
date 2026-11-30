@@ -2565,6 +2565,9 @@ def draw_cms(args) -> None:
                 cfg["dataLabel"] = "MC, Observed"
                 cfg["legend"] = (0.62, 0.58, 0.94, 0.88)
                 elabel = "MC, Expected"
+            if getattr(args, "prescaled", False):
+                cfg["lumiText"] = f"{shown}, Prescaled"
+                cfg["lumiTextDX"] = 0.0165
             cv = StackedCanvas(obs, {elabel: exp}, cfg)
             cv.drawPadUp()
             # 4-digit y labels collide with the axis title on a square pad.
@@ -3366,6 +3369,8 @@ def main() -> None:
     p.add_argument("--simulation", action="store_true",
                    help="--draw-cms: 'CMS Simulation' on one line with no 'Work in "
                         "progress', and the legend reads 'MC, Observed' / 'MC, Expected'")
+    p.add_argument("--prescaled", action="store_true",
+                   help="--draw-cms: '<era>, Prescaled' in place of '<era>, <lumi> fb^-1' (Mu8 / Mu17 selections)")
     p.add_argument("--legend-arms", action="store_true",
                    help="--summary: label each neural arm by its name instead of "
                         "the bare 'neural' (for figures with several neural arms)")

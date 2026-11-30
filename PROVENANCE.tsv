@@ -19,8 +19,8 @@ neuralff/train.py	/data6/Users/snuintern2/BDT/neuralff/train.py	3a628e2	clean	69
 neuralff/fakefactor.py	/data6/Users/snuintern2/BDT/neuralff/fakefactor.py	3a628e2	clean	99ef94b77f3ce0ecfde616a689e21821ffbbd5615c22de2f1581fb7aa07b13b9
 neuralff/compare.py	/data6/Users/snuintern2/BDT/neuralff/compare.py	3a628e2	clean	07d18a1fdcdfd5ccb6a52f48783de6e731aff3300024cb9ea2f7dadaf92fcdac
 neuralff/transfer.py	/data6/Users/snuintern2/BDT/neuralff/transfer.py	3a628e2	clean	d2830d62bc0411306de7575f3055c705f675ee66cbf169c3bf914c777a8954ff
-neuralff/closure_root.py	/data6/Users/snuintern2/BDT/neuralff/closure_root.py	3a628e2	clean	01a49d30446cb866e1d06a33a5c21a964a45e401f4126d3ce8db0df004cf2585
-neuralff/plotter.py	/data6/Users/snuintern2/BDT/neuralff/plotter.py	3a628e2	clean	4d0ed60eb502a66f1201e20797ce4367a5dedabfbfeec4e76e03ae4f210ea42a
+neuralff/closure_root.py	/data6/Users/snuintern2/BDT/neuralff/closure_root.py	3a628e2	modified	1116031b5f48405426ced69fe7a0e6acc0320fac034886461d67f528045bbaf5
+neuralff/plotter.py	/data6/Users/snuintern2/BDT/neuralff/plotter.py	3a628e2	modified	67800b6d7ca1ed42eb9510dd1af47456cfc377cbf646560c71b8e840a0169e51
 neuralff/Plotter.py	/data6/Users/snuintern2/BDT/neuralff/Plotter.py	3a628e2	clean	9e980d56b831bbaa7309fb11fd26183fd435a8ab6697cacbede8a9ba564d28b0
 neuralff/deck_figs.py	/data6/Users/snuintern2/BDT/neuralff/deck_figs.py	3a628e2	clean	d499c70beef79c2af0cb7bc80f6950b11348eb6296b3f750b2c88744bb897fce
 neuralff/config/nff3_wp.yaml	/data6/Users/snuintern2/BDT/neuralff/config/nff3_wp.yaml	3a628e2	clean	77f6277f59d5af20d22b2d9cbe2dd60568bf67c43ee114b9121a0ddad7ebb1e7
@@ -28,13 +28,13 @@ neuralff/context/session_2026-11/v15_to_ttree.py	/data6/Users/snuintern2/BDT/neu
 neuralff/context/session_2026-11/train_split.sh	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/train_split.sh	3a628e2	clean	a01a27c50d0e42c27a41e6b1d112c90588392ff5079a21b022c220c322d79c68
 neuralff/context/session_2026-11/dump_idcase.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/dump_idcase.py	3a628e2	clean	99061317e81c8d6a2deda81d890ff544698c6c5c8c53af39349eacc28483ce12
 neuralff/context/session_2026-11/figs_idcase.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/figs_idcase.py	3a628e2	clean	8c862f8a16cae54e05daacef592bb5af8049ee09801b2e94793ca1f9a8b9fbd6
-neuralff/context/session_2026-11/draw_r24.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/draw_r24.py	3a628e2	clean	8200485152bcdb955b936050d5eb575adc265b686e5fd575e286fdae35f85073
+neuralff/context/session_2026-11/draw_r24.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/draw_r24.py	3a628e2	modified	81b1badaab046808b0796953833b0755b7c5685d45b22fa09af550d3c48bf689
 neuralff/context/session_2026-11/logs/train_qcd24wp_sv3.log	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/logs/train_qcd24wp_sv3.log	3a628e2	clean	2383d509af53f0887f54fdf9b779b708343ecffe686c73c52c7cae605361ac2e
 neuralff/context/session_2026-11/logs/train_qcd24wp_paper5.log	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/logs/train_qcd24wp_paper5.log	3a628e2	clean	31ad6d88b16c02c5dd438ad68465762adf92d2424db40b155a0c2f24b0bb1d2b
 neuralff/context/session_2026-11/logs/train_qcd24wp_sv1.log	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/logs/train_qcd24wp_sv1.log	3a628e2	clean	7e442640eba81240bd3d9530c6f03cda1e8f56988d6c69fc004ef9e25880bb91
-fakerate/fakerate_flavor.py	/data6/Users/snuintern2/fake/Tools/fakerate_flavor.py	93b902b	modified	431eaf2500ad61d65a5422565761ece93cdf672b5942a0781a4f3f8f9edfaecf
-transfer/fakesel_overlay.py	/data6/Users/snuintern2/hi/track/Tools/fakesel_overlay.py	-	not in git	4d862c071334053b9e0ddae01c98aad697ffcffc24c904d1be01687f2fbd5a94
-transfer/corr2d_compare.py	/data6/Users/snuintern2/hi/track/Tools/corr2d_compare.py	-	not in git	a77fd372081e11c852002065f641616b48fd20cfe7834fee32dcf8fbaee15a85
+fakerate/fakerate_flavor.py	/data6/Users/snuintern2/fake/Tools/fakerate_flavor.py	93b902b	modified	5a5b5ad68c0a309c5ac917669a48632a57e79ee400f02ee9457230f2d95351e3
+transfer/fakesel_overlay.py	/data6/Users/snuintern2/hi/track/Tools/fakesel_overlay.py	-	not in git	b9dba16d826354e983584ea3ed0f0fa8bf8cf506ca611c67412bdbe5cf487b4a
+transfer/corr2d_compare.py	/data6/Users/snuintern2/hi/track/Tools/corr2d_compare.py	-	not in git	81ad74e3d968ef7385a203ad31fe4cc66d858340f728ced76a18bd736ecfc86e
 transfer/ks_binbybin.py	/data6/Users/snuintern2/hi/track/Tools/ks_binbybin.py	-	not in git	f449012af0acae3cf5a54963b4b6370af7b5bf1ad07521665b7a202f4c959384
 transfer/build_dranked.py	/data6/Users/snuintern2/hi/track/Tools/build_dranked.py	-	not in git	c79a60c8646492ba2fee81527189c6f40efb3eecacf23558830b07a686be6df9
 transfer/build_cvm.py	/data6/Users/snuintern2/hi/track/Tools/build_cvm.py	-	not in git	5f21c8db5a7689e825a1a63872b4e850050ddf286e0c32c68192d1f2d79f4006

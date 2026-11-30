@@ -38,7 +38,7 @@ _LUMI_ERA = {'2016preVFP': 19.5, '2016postVFP': 16.8, '2017': 41.5, '2018': 59.8
 if os.environ.get('ERAS'):
     ERAS_R2 = [e.strip() for e in os.environ['ERAS'].split(',') if e.strip()]
     _sqrts = "13.6" if any(e in RUN3 for e in ERAS_R2) else "13"
-    LUMISTR = "L_{int} = %.1f fb^{-1} (%sTeV)" % (sum(_LUMI_ERA[e] for e in ERAS_R2), _sqrts)
+    LUMISTR = "L_{int} = %g fb^{-1} (%sTeV)" % (sum(_LUMI_ERA[e] for e in ERAS_R2), _sqrts)
 RUNLABEL = ("+".join(ERAS_R2) if os.environ.get('ERAS') else "Run 2")
 
 SAMPLESETS = {
@@ -163,6 +163,8 @@ OUTSFX = ""
 # x 변수 목록은 파일에서 읽고, TREEERA(기본 ERAS 의 첫 era) 가 파일 위치를 정한다.
 # 통계가 모자란 bin (유효 entry < TREENEFF, 기본 10) 은 평균이 흔들리므로 그리지 않는다.
 TREE2D = os.environ.get('TREE2D', '0') not in ('0', '', 'false', 'False')
+if TREE2D and ERAS_R2 == ['2024']:   # fake.cc trees: prescaled Mu8 / Mu17
+    LUMISTR = "2024, Prescaled (13.6 TeV)"
 if TREE2D:
     BIASED = False
     TREEERA = os.environ.get('TREEERA') or ERAS_R2[0]

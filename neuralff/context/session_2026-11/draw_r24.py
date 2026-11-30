@@ -25,7 +25,7 @@ jobs.append((f"{B}/_raw/r24_sv1/tt1L/2024.npz", f"{B}/run2024_case2_full_sv1/tt1
              "flat,sv3,sv1", ["--legend-arms"], "mu_pt,mu_conept,mu_eta"))
 for npz, out, reg, arms, extra, vars2 in jobs:
     rr = RR if reg == "tt1L" else []
-    run("--draw-cms", "--simulation", "--only-arms", arms, *rr, "--npz", npz, "--out", out)
+    run("--draw-cms", "--simulation", "--prescaled", "--only-arms", arms, *rr, "--npz", npz, "--out", out)
     run("--summary", *extra, "--only-arms", arms, *rr, "--npz", npz, "--out", out)
     run("--summary", *extra, "--only-arms", arms, "--only-vars", vars2, *rr, "--npz", npz, "--out", out)
 print("DRAW_DONE")

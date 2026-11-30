@@ -380,7 +380,7 @@ def map1d_draw():
     lg.Draw()
     cms_ = TLatex(); cms_.SetTextSize(0.045); cms_.SetTextFont(62); cms_.DrawLatexNDC(0.12, 0.93, "CMS #scale[0.76]{#font[52]{Simulation}}")
     lab_ = TLatex(); lab_.SetTextSize(0.033); lab_.SetTextFont(42); lab_.SetTextAlign(31)
-    lab_.DrawLatexNDC(0.92, 0.93, "2024 (v15), QCD MuEnriched")
+    lab_.DrawLatexNDC(0.913, 0.93, "2024, QCD MuEnriched")
     c.RedrawAxis()
     c.SaveAs(os.path.join(os.path.dirname(NN_OUT), "FR_binned_curves.png"))
 
@@ -629,7 +629,7 @@ def draw_one(iy, tag_suffix, eta_text):
     # build one overlay canvas: all flavors for the given eta selection
     c = TCanvas(f"c_{scheme}_{iy}", "", 800, 600)
     c.SetGrid(); c.SetLeftMargin(0.12); c.SetTopMargin(0.08)
-    legend = TLegend(0.60, 0.60, 0.90, 0.88)
+    legend = TLegend(0.72, 0.60, 0.90, 0.88); legend.SetMargin(0.42)
     legend.SetFillStyle(0); legend.SetBorderSize(0); legend.SetTextSize(0.032)
 
     graphs = []
@@ -661,7 +661,9 @@ def draw_one(iy, tag_suffix, eta_text):
     if os.environ.get('FLAVCOL') == "flavor_dr":
         schemeName = "reco-jet (dR<0.4)"
     note = f" ({matchNote})" if (jetless and scheme == "recoflav" and source == "hist") else ""
-    label.DrawLatexNDC(0.92, 0.93, f"{eraLabel}, {sampleLabel}, {schemeName} flavor{note}")
+    # SOURCE=tree: the jetIdx reco-jet flavour is the default and is not named
+    flavNote = "" if source == "tree" and schemeName == "reco-jet" else f", {schemeName} flavor{note}"
+    label.DrawLatexNDC(0.913, 0.93, f"{eraLabel}, {sampleLabel}{flavNote}")
     if eta_text:
         TLatex().DrawLatexNDC(0.15, 0.84, eta_text)
     wpNote = os.environ.get('WP_NOTE', "loose |SIP3D|<5, tight |SIP3D|<3, no miniIso")
