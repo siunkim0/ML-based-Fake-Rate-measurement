@@ -1,0 +1,150 @@
+#!/bin/bash
+# Reproduce the figures of the analysis note from this repository, and compare them with note/figures/.
+#
+#   bash note/make_figures.sh            every figure
+#   bash note/make_figures.sh 4 9 10 11  only these figure numbers (1 to 14, as in the note)
+#   INSTALL=1 bash note/make_figures.sh  also copy the new figures into note/figures/
+#
+# The new figures go to note/build/figures/. The comparison is byte by byte for a PNG and pixel by pixel for a PDF.
+# Run on ai-tamsa1 or tamsa2 (gs and pdftoppm are needed for figures 5 to 8). It reads
+#   $NEURALFR_INPUTS   the frozen QCD parquet (figure 1) and closure npz (4, 9, 10, 11), checked against SHA256SUMS
+#   $SKNANO_OUTPUT     the analyzer output fake/MakeTree_MatchWP_KS/2024 (2, 3, 12)
+#   the json in this repository (5 to 8, 13, 14). README.md says how each input is made.
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+export NEURALFR_BDT=$ROOT NN_BDT=$ROOT TRACK_TOOLS=$ROOT/transfer
+export SKNANO_OUTPUT=${SKNANO_OUTPUT:-/gv0/Users/snuintern2/SKNanoOutput}
+STORE=${NEURALFR_INPUTS:-/gv0/Users/snuintern2/neuralfr_inputs}
+SIF=${SIF:-/data6/Users/snuintern2/private-el9.sif}
+PYTHON=${PYTHON:-$([ -x .venv/bin/python ] && echo "$ROOT/.venv/bin/python" || echo /data6/Users/snuintern2/BDT/.venv-fakeflavor/bin/python)}
+OUT=$ROOT/note/build/figures
+LOG=$OUT/log
+mkdir -p "$LOG"
+
+[ $# -eq 0 ] && set -- 1 2 3 4 5 6 7 8 9 10 11 12 13 14
+want() { local f n; for f in "$@"; do for n in $FIGS; do [ "$f" = "$n" ] && return 0; done; done; return 1; }
+FIGS="$*"
+
+# run a command of the venv / of the container (ROOT); the output goes to a log
+venv() { local log=$LOG/$1.txt; shift; "$@" > "$log" 2>&1 || { tail -20 "$log"; exit 1; }; }
+root() {
+	local log=$LOG/$1.txt; shift
+	singularity exec -B /gv0 -B "$ROOT" "$SIF" bash -c '
+		unset PYTHONHOME PYTHONPATH; export MAMBA_ROOT_PREFIX=/opt/conda
+		eval "$(/opt/conda/bin/micromamba shell hook -s bash)"; micromamba activate Nano
+		cd "$1" && shift && exec env "$@"' _ "$@" > "$log" 2>&1 || { tail -20 "$log"; exit 1; }
+}
+# a frozen input: check its sha256, print its path
+frozen() { (cd "$STORE" && grep "  $1\$" "$ROOT/SHA256SUMS" | sha256sum -c --quiet -) >&2 && echo "$STORE/$1"; }
+# ROOT does not embed the PDF fonts
+embed() {
+	gs -q -dNOPAUSE -dBATCH -sDEVICE=pdfwrite -dCompatibilityLevel=1.5 -dPDFSETTINGS=/prepress -dEmbedAllFonts=true \
+		-dSubsetFonts=true -dAutoRotatePages=/None -dUseCropBox -sOutputFile="$2" "$1"
+}
+NFAIL=0
+# keep <note figure> <source>: copy to the output folder and compare with note/figures
+keep() {
+	local new=$OUT/$1 old=$ROOT/note/figures/$1 same=no
+	case $1 in
+		*.pdf) embed "$2" "$new"
+			[ "$(pdftoppm -r 150 "$new" | sha256sum)" = "$(pdftoppm -r 150 "$old" | sha256sum)" ] && same=yes ;;
+		*) cp "$2" "$new"; cmp -s "$new" "$old" && same=yes ;;
+	esac
+	if [ $same = yes ]; then echo "  identical  $1"; else echo "  DIFFERS    $1"; NFAIL=$((NFAIL + 1)); fi
+	if [ "${INSTALL:-0}" = 1 ]; then cp "$new" "$old"; fi
+}
+
+TREES=$SKNANO_OUTPUT/fake/MakeTree_MatchWP_KS
+OVERLAY="TREEDIR=$TREES TREESUB=2024 TAG=none ERA=2024 FAKEONLY=1"
+PROF=transfer/plots/v22_Run2/profiles_SIP3D/compare_TTLJ_QCD_fakeregion_2024_KS_nomet_note   # its own tag: two variables only
+KS=transfer/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2
+JL=neuralff/plots/jetless/fr_selection_2017_2022EE_2024
+
+if want 1; then
+	echo "Figure 1: fake-rate map"
+	D=fakerate/plots/wp_sip_dr_v15_nomet/QCD/2024
+	mkdir -p $D
+	P=$(frozen fakeflavor/data/ntuples_nff24wpks/QCD_MuEnriched.parquet)
+	venv fig1_map env MEASREG=0 NN_OUT="$ROOT/$D/nn" FR_PARQUET="$P" SCHEME=map1d NNPASS=dump "$PYTHON" fakerate/fakerate_flavor.py
+	root fig1_draw "$ROOT" MEASREG=0 NN_OUT="$ROOT/$D/nn" SCHEME=map1d python fakerate/fakerate_flavor.py
+	keep fr_map_ptcorr.png $D/FR_binned_curves.png
+fi
+
+if want 2; then
+	echo "Figure 2: fake rate by source-jet flavour"
+	root fig2 "$ROOT" MEASREG=0 TREELAYOUT=v15 TREEBASE="$TREES" JETLESS=1 SOURCE=tree SCHEME=recoflav SAMPLE=QCD \
+		OUTROOT=wp_sip_v15_nomet ERA_LABEL=2024 ERAS=2024 TIGHT="fabs(mu_sip3d) < 3 && mu_miniiso < 0.1" WP_NOTE= \
+		python fakerate/fakerate_flavor.py
+	keep fr_flavour_ptcorr.png fakerate/plots/wp_sip_v15_nomet/QCD/muon/reco/2024_etaInt.png
+fi
+
+if want 3; then
+	echo "Figure 3: mean SIP3D"
+	for S in QCD TTLJ; do
+		root fig3_$S "$ROOT/transfer" $OVERLAY MEASREG=0 VERSION=v22_2024_KS_nomet_note YHI=5 SAMPLE=$S SIP3DX=1 SIP3DX_ONLY=ConePt,MuEta \
+			python fakesel_overlay.py
+	done
+	root fig3_draw "$ROOT/transfer" TREE2D=1 COMPARE=TTLJ_QCD ERAS=2024 TREEERA=2024_KS_nomet_note VOLUME=2 python corr2d_compare.py
+	keep sip3d_vs_ptcorr.png $PROF/SIP3D_vs_ConePt_volov.png
+	keep sip3d_vs_eta.png $PROF/SIP3D_vs_MuEta_volov.png
+fi
+
+closure() { # <region> <extra arguments>: the per-variable panels of the binned map (flat) and of the network (sv1)
+	local npz; npz=$(frozen neuralff/plots/idcase/_raw/r24_sv1/$1/2024.npz)
+	root closure_$1 "$ROOT" python -m neuralff.closure_root --draw-cms --simulation --prescaled --only-arms flat,sv1 "${@:2}" \
+		--npz "$npz" --out neuralff/plots/idcase/run2024_case2_full_sv1/$1/2024
+}
+C=neuralff/plots/idcase/run2024_case2_full_sv1
+if want 4 10 11; then
+	echo "Figures 4, 10, 11: closure in single-muon ttbar events"
+	closure tt1L --ratio-range 0.5,1.5
+	if want 4; then
+		keep closure_map_tt_ptcorr.png $C/tt1L/2024/closure_flat_mu_conept.png
+		keep closure_map_tt_eta.png $C/tt1L/2024/closure_flat_mu_eta.png
+	fi
+	if want 10; then
+		keep closure_nn_tt_ptcorr.png $C/tt1L/2024/closure_sv1_mu_conept.png
+		keep closure_nn_tt_eta.png $C/tt1L/2024/closure_sv1_mu_eta.png
+	fi
+	if want 11; then
+		keep closure_nn_tt_met.png $C/tt1L/2024/closure_sv1_ev_met.png
+		keep closure_nn_tt_njet.png $C/tt1L/2024/closure_sv1_ev_njet40.png
+	fi
+fi
+if want 9; then
+	echo "Figure 9: closure in QCD multijet events"
+	closure qcd1L
+	keep closure_nn_qcd_ptcorr.png $C/qcd1L/2024/closure_sv1_mu_conept.png
+	keep closure_nn_qcd_eta.png $C/qcd1L/2024/closure_sv1_mu_eta.png
+fi
+
+if want 5 6 7 8; then
+	echo "Figures 5 to 8: flavour BDT and transfer score"
+	root fig5to8 "$ROOT/transfer" RUN=2024_nomet YDEF=invcvm XB=_x2 ONLY=root python build_gain_score.py
+	if want 5; then keep bdt_confusion.pdf $KS/root_confusion.pdf; fi
+	if want 6; then keep bdt_gain_rank.pdf $KS/root_gain_qcd.pdf; fi
+	if want 7; then keep transfer_rank.pdf $KS/root_invcvm.pdf; fi
+	if want 8; then keep flavgain_vs_invcvm.pdf $KS/root_plane.pdf; fi
+fi
+
+if want 12; then
+	echo "Figure 12: network inputs"
+	for S in QCD TTLJ; do
+		root fig12_$S "$ROOT/transfer" $OVERLAY VERSION=v22_2024_KS SAMPLE=$S python fakesel_overlay.py
+		D=transfer/plots/old/v22_2024_KS/$S/pfMatchedJet_fake
+		if [ $S = QCD ]; then T=qcd; else T=tt; fi
+		keep dist_${T}_ptcorr.png $D/flavidxfake_Muon_ConePt.png
+		keep dist_${T}_eta.png $D/flavidxfake_Muon_Eta.png
+		keep dist_${T}_svmass.png $D/flavidxfake_Muon_SVMassSum.png
+	done
+fi
+
+if want 13 14; then
+	echo "Figures 13, 14: jet-less muons"
+	root fig13_14 "$ROOT" python neuralff/context/session_2026-11/jetless_vs_sip3d_root.py pt_wp_3era sip3d_ns_3era
+	if want 13; then keep jetless_vs_pt_3era.png $JL/F_jetless_vs_pt_wp_2017_2022EE_2024_root.png; fi
+	if want 14; then keep jetless_vs_sip3d_3era.png $JL/F_jetless_vs_sip3d_2017_2022EE_2024_root.png; fi
+fi
+
+if [ $NFAIL -eq 0 ]; then echo "all figures match note/figures"; else echo "$NFAIL figure(s) differ from note/figures"; exit 1; fi

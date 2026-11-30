@@ -35,6 +35,9 @@ neuralff/context/session_2026-11/draw_r24.py	/data6/Users/snuintern2/BDT/neuralf
 neuralff/context/session_2026-11/jetless_vs_sip3d_root.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/jetless_vs_sip3d_root.py
 neuralff/plots/jetless/_data/jetless_vs_pt_wp_3era_rootbins.json	/data6/Users/snuintern2/BDT/neuralff/plots/jetless/_data/jetless_vs_pt_wp_3era_rootbins.json
 neuralff/plots/jetless/_data/jetless_vs_sip3d_ns3era_rootbins.json	/data6/Users/snuintern2/BDT/neuralff/plots/jetless/_data/jetless_vs_sip3d_ns3era_rootbins.json
+fakeflavor/plots/flavor_ks74_nomet/flavor_ks74_qcd_r24wp_nomet/confusion.json	/data6/Users/snuintern2/BDT/fakeflavor/plots/flavor_ks74_nomet/flavor_ks74_qcd_r24wp_nomet/confusion.json
+transfer/plots/v22_Run2/ks_cvm/gain_ks74_r24wp_nomet.json	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/ks_cvm/gain_ks74_r24wp_nomet.json
+transfer/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2/ks_bin_incl.json	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2/ks_bin_incl.json
 neuralff/context/session_2026-11/logs/train_qcd24wp_sv3.log	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/logs/train_qcd24wp_sv3.log
 neuralff/context/session_2026-11/logs/train_qcd24wp_paper5.log	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/logs/train_qcd24wp_paper5.log
 neuralff/context/session_2026-11/logs/train_qcd24wp_sv1.log	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/logs/train_qcd24wp_sv1.log

@@ -27,6 +27,15 @@ No figure has a MET or M_T requirement (`MEASREG=0` in the commands below; the d
 | 5 | feature distributions, QCD / tt / DY | `transfer/fakesel_overlay.py` → `transfer/make_feature_deck.py` | `transfer/plots/v22_Run2/deck/v22_2024_KS_QCD_TTLJ_DY.pdf` |
 | 6 | closure in QCD, tt and DY (binned map vs network) | `neuralff.train` → `dump_idcase.py` → `closure_root` → `draw_r24.py`, `figs_idcase.py` | `neuralff/plots/idcase/run2024_case2_full{,/paper5,_sv1}/` |
 
+## The figures of the analysis note
+
+```bash
+bash note/make_figures.sh            # all 24 figure files of note/figures/, drawn again and compared with the committed ones
+bash note/make_figures.sh 5 6 7 8    # only these figure numbers of the note
+```
+It needs no setup beyond this checkout (about 10 minutes), reads the frozen inputs, the analyzer output and the json shipped
+here, and writes to `note/build/figures/`. `INSTALL=1` also copies the new figures into `note/figures/`.
+
 ## Setup
 
 ```bash
@@ -97,6 +106,9 @@ for s in QCD_MuEnriched:qcd TTLJ:ttlj; do
     --out fakeflavor/data/models/flavor_ks74_${s##*:}_r24wp_nomet.json
 done
 python transfer/dump_gain.py $TRACK_TOOLS/plots/v22_Run2/ks_cvm/gain_ks74_r24wp_nomet.json r24wp_nomet ks74
+python -m fakeflavor.evaluate --config fakeflavor/config/train.yaml --plot-dir fakeflavor/plots/flavor_ks74_nomet \
+  --model fakeflavor/data/models/flavor_ks74_qcd_r24wp_nomet.json \
+  --ntuples fakeflavor/data/ntuples_nff24wpks_ks_nomet/QCD_MuEnriched.parquet                                     # confusion.json
 RUN=2024_nomet YDEF=invcvm XB=_x2 python transfer/build_gain_score.py                                                   # figure 4
 VERSION=v22_2024_KS SAMPLES=QCD,TTLJ,DY python transfer/make_feature_deck.py                                     # figure 5
 ```
