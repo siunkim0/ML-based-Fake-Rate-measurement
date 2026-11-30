@@ -189,7 +189,7 @@ QCD multijet & \texttt{/QCD\_Bin-PT-15to20\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_py
 
 The QCD multijet samples are the central NanoAODv15 datasets, and the \ttbar sample is a private NanoAODv15 production with the same schema.
 Both are stored in the RNTuple format.
-The SKNanoAnalyzer framework, version 2.0, reads them and writes one row per event that passes a preselection looser than the measurement region of Section~\ref{sec:measreg}.
+One row is written per event that passes a preselection looser than the measurement region of Section~\ref{sec:measreg}.
 The event must pass the noise filters and the jet veto map, and it must have exactly one loose muon, no veto electron, and an away jet with $\pt > 30\GeV$.
 It must also pass the Mu8 or the Mu17 trigger with the muon \pt and \ptcorr requirements of that trigger.
 The row holds the loose muon, its source jet and the secondary vertices in that jet (Section~\ref{sec:jets}), the event variables, the generator-level labels, and one event weight for each trigger.
@@ -202,9 +202,9 @@ The event weight of a row is
 w = \operatorname{sgn}(w_\text{gen}) \, \frac{\sigma L}{\sum_{\text{sample}} \operatorname{sgn}(w_\text{gen})} \, w_\text{PU},
 \end{equation}
 where $w_\text{gen}$ is the generator weight and the sum runs over all generated events of the sample.
-The integrated luminosity $L = 108.95\fbinv$ is the 2024 value in the trigger table of the framework.
+The integrated luminosity $L = 108.95\fbinv$ is the 2024 value in the trigger table of the analysis framework.
 The weight $w_\text{PU}$ reweights the number of pileup interactions to the 2024 data with the official pileup weights.
-The framework applies no muon reconstruction scale factor to Run~3 simulation, so the weight carries none.
+The analysis framework applies no muon reconstruction scale factor to Run~3 simulation, so the weight carries none.
 All QCD multijet events have positive generator weights, and 0.4\% of the \ttbar events have negative ones.
 
 \section{Object reconstruction}\label{sec:objects}
@@ -228,7 +228,7 @@ The standard NanoAODv15 does not store $\Delta\eta_\text{in}$, $\Delta\phi_\text
 The requirement on $\Delta\eta_\text{in}$ is therefore applied to $\eta_\text{SC} - \eta$, and the other three requirements are dropped.
 % SIP3D < 6: AN-25-154 Table 10 prints < 8, but the AN analysis code (choij1589/SKNanoAnalyzer, Pass_HcToWALooseRun3) uses < 6
 % since 7765ffc (2025-09-17, "prepare for ANv4") and still at 77eb17f (2026-07-02, "freeze code for ANv13"), with the MVA cuts of Table 10.
-% CMSSNU/SKNanoAnalyzer has < 8 with other MVA cuts (0.5, -0.8, -0.5). TODO: ask which value is intended.
+% CMSSNU/SKNanoAnalyzer has < 8 with other MVA cuts (0.5, -0.8, -0.5). < 6 confirmed on 2026-11-30.
 % Source for the missing variables: CMSSW_15_0_X PhysicsTools/NanoAOD/python/electrons_cff.py, where DeltaEtaInSC, DeltaPhiInSeed,
 % ecalPFClusIso and hcalPFClusIso are only in _eleVarsExtra (added by egamma_custom_cff.addExtraEGammaVarsCustomize).
 
@@ -652,7 +652,7 @@ The loss is the weighted binary cross-entropy averaged over the muons of a batch
 The last term is the penalty on the output in Eq.~(12) of Ref.~\cite{NeuralFF}, and this note sets $\lambda = 0$.
 The penalty pulls $q$ toward zero, which pulls $f$ toward 0.5.
 The binned map has $f < 0.5$ in every cell except those of the lowest \ptcorr bin (Fig.~\ref{fig:frmap}), so the penalty biases $f$ upward.
-In an earlier Run~2 study, $\lambda = 0.01$ raised the closure ratio of the transfer from QCD multijet to \ttbar events by 0.21 to 0.23 for each of four input sets.
+In an earlier Run~2 study, $\lambda = 0.01$ raised the average fake rate on the QCD multijet test sample to 1.08 times its true value for both input sets that were compared, whereas $\lambda = 0$ gave the true value within 0.2\%.
 The QCD multijet samples have only positive generator weights (Section~\ref{sec:skim}), so every muon enters the loss with a positive weight.
 
 \subsection{Training sample, data split, and model selection}\label{sec:training}
