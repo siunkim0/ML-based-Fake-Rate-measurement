@@ -28,7 +28,7 @@ TOOLS = os.environ.get("TRACK_TOOLS", "/data6/Users/snuintern2/hi/track/Tools")
 VERSION = os.environ.get("VERSION", "v22_2024_KS")
 SAMPLES = os.environ.get("SAMPLES", "QCD,TTLJ,DY").split(",")
 TITLE = os.environ.get("TITLE", "Feature distributions of fake muons, 2024")
-NOTE = os.environ.get("NOTE", "2024, 109 fb$^{-1}$ (13.6 TeV)  ·  fake.cc measurement region, away jet pT > 40 GeV  ·  "
+NOTE = os.environ.get("NOTE", "2024, Prescaled (13.6 TeV)  ·  fake.cc measurement region, away jet pT > 40 GeV  ·  "
                               "loose: POG Medium, |dZ| < 0.1, TkRelIso < 0.4, SIP3D < 5, miniIso < 0.4  ·  "
                               "prompt muons removed  ·  normalised per flavour")
 SRC = f"{TOOLS}/plots/{'' if VERSION == 'v22_Run2' else 'old/'}{VERSION}"
