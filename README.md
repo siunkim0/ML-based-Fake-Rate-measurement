@@ -30,7 +30,7 @@ No figure has a MET or M_T requirement (`MEASREG=0` in the commands below; the d
 ## The figures of the analysis note
 
 ```bash
-bash note/make_figures.sh            # all 36 figure files of note/figures/, drawn again and compared with the committed ones
+bash note/make_figures.sh            # all 37 figure files of note/figures/, drawn again and compared with the committed ones
 bash note/make_figures.sh 5 6 7 8    # only these figure numbers of the note
 ```
 It needs no setup beyond this checkout (about 10 minutes), reads the frozen inputs, the analyzer output and the json and npz
@@ -128,7 +128,7 @@ The feature sets are defined in `neuralff/config/nff3_wp.yaml`:
 
 The binned map, `flat`, is measured on the same QCD parquet.
 
-**7. Three-muon closure** (Figures 12 and 13 of the note). The analyzer is `closnff`, in the same module as `fake`.
+**7. Three-muon closure** (Figures 13 and 14 of the note). The analyzer is `closnff`, in the same module as `fake`.
 Submit it with `SKNano.py -a closnff -i TTLL_powheg -e 2024 -n 100 --userflags MatchWP,OpenJet --failure-policy skip-event --max-event-errors -1`.
 ```bash
 V15_ANALYZER=closnff V15_TREE=clos V15_FLAGS=MatchWP_OpenJet V15_TAG=closwp \

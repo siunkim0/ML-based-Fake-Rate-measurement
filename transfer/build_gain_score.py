@@ -355,9 +355,9 @@ def tlx(b):
 
 
 def root_figs():
-    """The analysis-note figures, in ROOT: the ranked gain (QCD-trained BDT), the ranked 1/<CvM>, the plane of the two on linear
+    """The analysis-note figures, in ROOT: the ranked gain (QCD- and ttbar-trained BDT), the ranked 1/<CvM>, the plane of the two on linear
     axes, and the confusion matrix of the QCD-trained BDT. Blocks and colours as on the deck pages. Needs the container.
-    ONLY=root YDEF=invcvm XB=_x2 RUN=2024_nomet python build_gain_score.py -> <KSDIR>/root_{gain_qcd,invcvm,plane,confusion}.{pdf,png}
+    ONLY=root YDEF=invcvm XB=_x2 RUN=2024_nomet python build_gain_score.py -> <KSDIR>/root_{gain_qcd,gain_ttlj,invcvm,plane,confusion}.{pdf,png}
     ROOT does not embed the fonts; for the note: gs -sDEVICE=pdfwrite -dPDFSETTINGS=/prepress -dCompatibilityLevel=1.5 -dUseCropBox
     -dAutoRotatePages=/None -dNOPAUSE -dBATCH -sOutputFile=out.pdf in.pdf"""
     import ROOT
@@ -421,6 +421,7 @@ def root_figs():
         save(c, name)
 
     ranked("gain_qcd", "Gain in the flavour BDT", "gain_qcd")
+    ranked("gain_ttlj", "Gain in the flavour BDT (t#bar{t})", "gain_ttlj")
     ranked("ys", "Transfer score 1/<#hat{C}>", "invcvm", REF)
 
     # ---- plane, linear axes, with the crowded low-gain region in an inset

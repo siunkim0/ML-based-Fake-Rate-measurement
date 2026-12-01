@@ -747,7 +747,7 @@ The statistical uncertainties are at most 0.7 percentage points.}
 
 The flavour score of a variable is its gain in this BDT, which is the average improvement of the loss over all splits on the variable.
 Figure~\ref{fig:gainrank} shows the gain of all variables.
-A second BDT, trained in the same way on 1\,338\,037 muons from \ttbar events, has its best iteration at 247.
+A second BDT, trained in the same way on 1\,338\,037 muons from \ttbar events, has its best iteration at 247, and Fig.~\ref{fig:gainrank_tt} shows its gain.
 This note uses the BDT trained on QCD multijet events, the sample in which the fake factor is measured.
 Section~\ref{sec:selected} gives the outcome with the gain of the second BDT.
 
@@ -758,6 +758,14 @@ Section~\ref{sec:selected} gives the outcome with the gain of the second BDT.
 The colours give the kind of variable.
 Table~\ref{tab:inputs} defines the variables; $f$ is a fraction of the jet energy, $I$ a relative isolation, $L$ the flight distance of the secondary vertex, and $\sigma$ an uncertainty.}
 \label{fig:gainrank}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/bdt_gain_rank_tt}
+\caption{Gain of the 74 candidate variables in the flavour BDT trained on \ttbar events, in decreasing order.
+The colours and the variables are as in Fig.~\ref{fig:gainrank}.}
+\label{fig:gainrank_tt}
 \end{figure}
 
 \subsection{Transfer: QCD-to-\texorpdfstring{\ttbar}{ttbar} distance of the \texorpdfstring{SIP$_\text{3D}$}{SIP3D} distribution}\label{sec:cvm}
@@ -801,7 +809,8 @@ In order of decreasing gain, the first variables above both medians are the Deep
 All three are excluded (Section~\ref{sec:excluded}).
 The next variable is the \sumsv, with a gain of 471.9.
 Its transfer score is 72.7, above the median of 19.45, so the \sumsv passes the transfer requirement.
-It is the admissible variable with the largest flavour information among those that pass it.
+Computed over all loose nonprompt muons, with the muons without a secondary vertex and the jet-less muons in bins of their own, the score is 29.3, against 19.6 without binning.
+The \sumsv is the admissible variable with the largest flavour information among those that pass this requirement.
 The inputs of the neural fake factor in this note are therefore \ptcorr, $|\eta|$, and the \sumsv.
 
 Above both medians, the admissible variables after the \sumsv are the mass of the most significant secondary vertex, the number of matched muon stations, and the number of constituents of the source jet.
