@@ -6,5 +6,6 @@
 
 #pragma link C++ class DY+;
 #pragma link C++ class fake+;
+#pragma link C++ class closnff+;
 
 #endif

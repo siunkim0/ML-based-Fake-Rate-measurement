@@ -144,7 +144,7 @@ This note uses no collision data.
 
 The Monte Carlo (MC) simulated samples are listed in Table~\ref{tab:samples}.
 The QCD multijet samples, which require a generated muon, give the measurement region of the binned map and the training sample of the neural fake factor.
-The \ttbar sample gives the application region of the closure test.
+The semileptonic \ttbar sample gives the application region of the closure test, and the dileptonic \ttbar sample gives the three-muon events of Section~\ref{sec:trilepton}.
 % TODO: confirm the MuEnriched filter threshold in McM; the 5 GeV comes from the Run3Summer23 sample name (MuEnrichedPt5).
 XSDB has no cross sections for the Summer24 QCD multijet samples yet, so the values of the Run3Summer23 samples with the same $\hat{p}_\mathrm{T}$ bins are used.
 The expected and observed yields of a closure test come from the same sample, so their ratio depends on neither the integrated luminosity nor the \ttbar cross section.
@@ -175,11 +175,13 @@ QCD multijet & \texttt{/QCD\_Bin-PT-15to20\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_py
  & \texttt{/QCD\_Bin-PT-800to1000\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 3.913$^{3}$ \\
  & \texttt{/QCD\_Bin-PT-1000\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 1.323$^{3}$ \\
 \ttbar & \texttt{/TTtoLNu2Q\_TuneCP5\_13p6TeV\_powheg-pythia8}$^{2}$ & 405.7$^{4}$ \\
+ & \texttt{/TTto2L2Nu\_TuneCP5\_13p6TeV\_powheg-pythia8}$^{2}$ & 98.04$^{5}$ \\
 \hline
 \multicolumn{3}{l}{$^{1}$ \texttt{/RunIII2024Summer24NanoAODv15-150X\_mcRun3\_2024\_realistic\_v2-v2/NANOAODSIM}} \\
 \multicolumn{3}{l}{$^{2}$ Private NanoAODv15 production} \\
 \multicolumn{3}{l}{$^{3}$ XSDB values of the Run3Summer23 samples with the same $\hat{p}_\mathrm{T}$ bins} \\
 \multicolumn{3}{l}{$^{4}$ NNLO+NNLL, $923.6\unit{pb}~\cite{Czakon:2011xx} \times 2 \times (3 \times 0.1086) \times 0.6741$~\cite{ParticleDataGroup:2024cfk}} \\
+\multicolumn{3}{l}{$^{5}$ NNLO+NNLL, $923.6\unit{pb}~\cite{Czakon:2011xx} \times (3 \times 0.1086)^2$~\cite{ParticleDataGroup:2024cfk}} \\
 \hline
 \end{tabular}
 \end{table}
@@ -187,7 +189,7 @@ QCD multijet & \texttt{/QCD\_Bin-PT-15to20\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_py
 
 \subsection{Skimming of MC samples}\label{sec:skim}
 
-The QCD multijet samples are the central NanoAODv15 datasets, and the \ttbar sample is a private NanoAODv15 production with the same schema.
+The QCD multijet samples are the central NanoAODv15 datasets, and the \ttbar samples are private NanoAODv15 productions with the same schema.
 Both are stored in the RNTuple format.
 One row is written per event that passes a preselection looser than the measurement region of Section~\ref{sec:measreg}.
 The event must pass the noise filters and the jet veto map, and it must have exactly one loose muon, no veto electron, and an away jet with $\pt > 30\GeV$.
@@ -464,7 +466,7 @@ The term with two failing leptons is negative because the first two terms both c
 When $f$ depends on the properties of the lepton, each event gets the weight $-\prod_n [-F(\vec{x}_n)]$, where the product runs over its failing leptons.
 For one lepton, this is Eq.~(\ref{eq:estimate}).
 The weight contains the leptons only through their fake factors, so a neural fake factor enters it in the same way as a binned one.
-This note tests the closure in events with one loose muon only.
+This note tests the closure in events with one loose muon, and with Eq.~(\ref{eq:multilepton}) in events with three loose muons (Section~\ref{sec:trilepton}).
 
 The closure test applies the estimate to simulated events, in which the number of tight nonprompt muons is known.
 The closure ratio is
@@ -833,7 +835,7 @@ With the binned map, a muon receives the fake factor of its cell (Section~\ref{s
 With the network, it receives $F = f/(1-f)$ with $f = \sigma(q)$, limited as in Section~\ref{sec:ratio}.
 The observed number sums the weights of the tight nonprompt muons.
 
-The test uses two samples.
+The test uses two samples, and Section~\ref{sec:trilepton} adds a third.
 The first is the test sample of the QCD multijet measurement region (Section~\ref{sec:training}), with 1\,482\,827 loose nonprompt muons that the network did not see in training.
 The binned map is measured on all muons of the measurement region, these included, so in QCD multijet events its closure is not a test on independent muons.
 The second sample is the single-muon \ttbar events of Section~\ref{sec:appreg}, with 1\,361\,812 loose nonprompt muons that neither estimator saw.
@@ -943,6 +945,58 @@ All & 100 & $1.002 \pm 0.005$ & $1.013 \pm 0.005$ & 100 & $1.122 \pm 0.003$ & $1
 \end{tabular}
 \end{table}
 
+\subsection{Three-muon top quark pair events}\label{sec:trilepton}
+
+The single-muon \ttbar events have the same event selection as the measurement region.
+An analysis applies the fake factor in a signal region with other triggers, more leptons, and more jets.
+This section tests the closure in such a region, the three-muon signal region of Ref.~\cite{AN-25-154}, in which that reference tests its closure too.
+
+The test uses dileptonic \ttbar events, in which two muons come from the \PW boson decays and the third one is nonprompt.
+The event must have exactly three loose muons, with $\pt > 20$, 10, and 10\GeV and a sum of charges of $\pm 1$, and no veto electron.
+Both pairs of muons of opposite charge must have a mass above 12\GeV, computed with \ptcorr.
+The event must pass the dimuon trigger \texttt{HLT\_Mu17\_TrkIsoVVL\_Mu8\_TrkIsoVVL\_DZ\_Mass3p8}, which is not prescaled.
+It must have at least two jets with $\pt > 20\GeV$ and $|\eta| < 2.5$, and at least one of them must be tagged as a \PQb jet.
+Reference~\cite{AN-25-154} uses the medium working point of the DeepJet algorithm.
+For 2024, the b-tagging group provides working points only for the UParT algorithm, so this note uses its medium working point.
+The other requirements follow Section~\ref{sec:selection} and Ref.~\cite{AN-25-154}.
+
+The expected number is Eq.~(\ref{eq:multilepton}): each event with at least one muon that fails the tight selection enters with the weight $-\prod_n[-F(\vec{x}_n)]$ over its failing muons.
+The binned map and the network are those of the single-muon test, and nothing is measured again.
+The observed number sums the events in which all three muons are tight and at least one of them is nonprompt, which are the events that Eq.~(\ref{eq:multilepton}) predicts.
+The region holds 17\,105 such events, and 78\,240 events have at least one failing muon.
+The region, the two estimators, and the distributions shown were fixed before the closure ratio was computed.
+The requirement of a nonprompt muon was added after a first evaluation without it.
+Without it, the observed number also contains events with three prompt muons, which are 3.7\% of the events with a nonprompt muon, and the ratios are $1.083 \pm 0.012$ for the binned map and $1.035 \pm 0.012$ for the network.
+
+The network gives $R = 1.073 \pm 0.012$, against $R = 1.123 \pm 0.012$ for the binned map.
+The two ratios are equal within their uncertainties to those of the single-muon events, 1.077 and 1.122.
+The difference between the two estimators is $0.050 \pm 0.003$, where the uncertainty takes into account that both are applied to the same events.
+The non-closure of the single-muon events is therefore reproduced in the signal region, and the network reduces it by the same amount.
+
+Figure~\ref{fig:closure3mu} shows the test as a function of the mass of the pair of opposite-charge muons with the lower and with the higher mass, and of \ptcorr of the muon outside the pair closest to the \PZ boson mass.
+In four ranges of each variable, the ratio of the observed to the expected number lies between 0.91 and 0.96 for the network and between 0.87 and 0.92 for the binned map.
+With the expected number scaled to the observed one, $\chi^2$ per degree of freedom is 0.60, 0.73, and 1.22 for the three distributions with the network, and 0.67, 0.82, and 1.42 with the binned map, for 38 degrees of freedom.
+The shapes of the three distributions therefore agree for the network, and its non-closure is a difference in the normalization.
+Without the scaling, $\chi^2$ per degree of freedom falls from 3.9, 3.6, and 4.7 for the binned map to 1.7, 1.6, and 2.3 for the network.
+
+In the three-muon events, \PQb jets give 93\% of the observed events, and the network lowers their ratio from $1.126 \pm 0.013$ to $1.056 \pm 0.012$.
+For the other flavours, the uncertainties are 0.06 and larger.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.32\textwidth]{figures/closure_map_tt3mu_lowmass}
+\includegraphics[width=0.32\textwidth]{figures/closure_map_tt3mu_highmass}
+\includegraphics[width=0.32\textwidth]{figures/closure_map_tt3mu_pt} \\
+\includegraphics[width=0.32\textwidth]{figures/closure_nn_tt3mu_lowmass}
+\includegraphics[width=0.32\textwidth]{figures/closure_nn_tt3mu_highmass}
+\includegraphics[width=0.32\textwidth]{figures/closure_nn_tt3mu_pt}
+\caption{Closure test in three-muon \ttbar events with the binned map (top) and with the network (bottom).
+The variables are the lower (left) and the higher (middle) mass of the two pairs of muons of opposite charge, and \ptcorr of the muon that does not belong to the pair closest to the \PZ boson mass (right).
+The observed number is the number of events with three tight muons, of which at least one is nonprompt.
+The points, histogram, and bands are as in Fig.~\ref{fig:closurenn_tt}.}
+\label{fig:closure3mu}
+\end{figure}
+
 \section{Results}\label{sec:results}
 
 \subsection{Remaining biases: the \texorpdfstring{SIP$_\text{3D}$}{SIP3D} shift and \texorpdfstring{\PQc}{c} jets}\label{sec:remaining}
@@ -1013,6 +1067,7 @@ The selection adds the \sumsv, the summed mass of the secondary vertices in the 
 
 With these three inputs, the network overpredicts the tight nonprompt muons in single-muon \ttbar events by 7.7\%, against 12.2\% for the binned map.
 It removes most of the \ptcorr dependence of the non-closure and leaves an overprediction that is close to uniform in every variable studied.
+In the three-muon signal region of Ref.~\cite{AN-25-154}, the overprediction is 7.3\% with the network and 12.3\% with the binned map.
 Categories of the \sumsv in a binned map remove only a part of the SIP$_\text{3D}$ difference between the two processes.
 The network also overpredicts muons from \PQc jets by 33\% in \ttbar events, and by 34\% in the QCD multijet events it is trained on.
 

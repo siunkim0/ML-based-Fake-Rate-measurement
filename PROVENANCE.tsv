@@ -24,7 +24,7 @@ neuralff/plotter.py	/data6/Users/snuintern2/BDT/neuralff/plotter.py	3a628e2	modi
 neuralff/Plotter.py	/data6/Users/snuintern2/BDT/neuralff/Plotter.py	3a628e2	clean	9e980d56b831bbaa7309fb11fd26183fd435a8ab6697cacbede8a9ba564d28b0
 neuralff/deck_figs.py	/data6/Users/snuintern2/BDT/neuralff/deck_figs.py	3a628e2	clean	d499c70beef79c2af0cb7bc80f6950b11348eb6296b3f750b2c88744bb897fce
 neuralff/config/nff3_wp.yaml	/data6/Users/snuintern2/BDT/neuralff/config/nff3_wp.yaml	3a628e2	clean	77f6277f59d5af20d22b2d9cbe2dd60568bf67c43ee114b9121a0ddad7ebb1e7
-neuralff/context/session_2026-11/v15_to_ttree.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/v15_to_ttree.py	3a628e2	clean	09f7042c3c2f43755d3b254f0a613cf8a8e32496769c3089995df42f9e702351
+neuralff/context/session_2026-11/v15_to_ttree.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/v15_to_ttree.py	3a628e2	modified	34e66fe64bc179c180e6914ddfcc2cbca4e83995687ddfba2416c48ce1ed22c9
 neuralff/context/session_2026-11/train_split.sh	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/train_split.sh	3a628e2	clean	a01a27c50d0e42c27a41e6b1d112c90588392ff5079a21b022c220c322d79c68
 neuralff/context/session_2026-11/dump_idcase.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/dump_idcase.py	3a628e2	clean	99061317e81c8d6a2deda81d890ff544698c6c5c8c53af39349eacc28483ce12
 neuralff/context/session_2026-11/figs_idcase.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/figs_idcase.py	3a628e2	clean	8c862f8a16cae54e05daacef592bb5af8049ee09801b2e94793ca1f9a8b9fbd6
@@ -32,6 +32,7 @@ neuralff/context/session_2026-11/draw_r24.py	/data6/Users/snuintern2/BDT/neuralf
 neuralff/context/session_2026-11/jetless_vs_sip3d_root.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/jetless_vs_sip3d_root.py	3a628e2	untracked	baa222c91cec3c5159d39f9309409d38460fa7489e27f36b8a9c585f1b30eb80
 neuralff/plots/jetless/_data/jetless_vs_pt_wp_3era_rootbins.json	/data6/Users/snuintern2/BDT/neuralff/plots/jetless/_data/jetless_vs_pt_wp_3era_rootbins.json	3a628e2	ignored	dc3fb84e2cdf065d73c3865f7f0634e8be71ca2fb5bec6fec4c27b9f5caac3bf
 neuralff/plots/jetless/_data/jetless_vs_sip3d_ns3era_rootbins.json	/data6/Users/snuintern2/BDT/neuralff/plots/jetless/_data/jetless_vs_sip3d_ns3era_rootbins.json	3a628e2	ignored	b23efe181566972009c883d0a2e6d775623a60e06c4c42ff9ddaadddc980a533
+neuralff/plots/idcase/run2024_tt3L_sv1/2024_truthfake.npz	/data6/Users/snuintern2/BDT/neuralff/plots/idcase/run2024_tt3L_sv1/2024_truthfake.npz	3a628e2	ignored	df4077a6ed8513c63dc93ce3abc86ae985be30e56e15c36265872b6af49d1d6f
 fakeflavor/plots/flavor_ks74_nomet/flavor_ks74_qcd_r24wp_nomet/confusion.json	/data6/Users/snuintern2/BDT/fakeflavor/plots/flavor_ks74_nomet/flavor_ks74_qcd_r24wp_nomet/confusion.json	3a628e2	ignored	96341c23791b8b66147180392d3229f5cd7b0f722863ab01e785354151bdd43d
 transfer/plots/v22_Run2/ks_cvm/gain_ks74_r24wp_nomet.json	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/ks_cvm/gain_ks74_r24wp_nomet.json	-	not in git	3ad6a7e84a346bdd4bf3dd4a8559a247156538da292e2bb94f1557aab69b7874
 transfer/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2/ks_bin_incl.json	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2/ks_bin_incl.json	-	not in git	f72fdf0f9ac40a4b0c254a039892d5d29114c4c24460e6ccf959a9ea38e16178
@@ -46,15 +47,17 @@ transfer/build_dranked.py	/data6/Users/snuintern2/hi/track/Tools/build_dranked.p
 transfer/build_cvm.py	/data6/Users/snuintern2/hi/track/Tools/build_cvm.py	-	not in git	5f21c8db5a7689e825a1a63872b4e850050ddf286e0c32c68192d1f2d79f4006
 transfer/build_gain_score.py	/data6/Users/snuintern2/hi/track/Tools/build_gain_score.py	-	not in git	357310af3867bd429355798df16f41c413a7e7adcc3b0bef0945a31393790fac
 transfer/dump_gain.py	/data6/Users/snuintern2/hi/track/Tools/dump_gain.py	-	not in git	6978d9cbcbdf9b2298b24daca81a4badaf7cf512bdde26c65d452277704e3a20
-analyzer/siunkim_Analyzers/CMakeLists.txt	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/CMakeLists.txt	40d97ce	clean	bf8dafa88f23021acb77bd24b73ad235b5f1b4189820098f719ccec5398ad2e3
+analyzer/siunkim_Analyzers/CMakeLists.txt	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/CMakeLists.txt	40d97ce	modified	6831a6f7a74b14b386774093029ea411e63ae99c70b90db4597dd4bb5afcf6b7
 analyzer/siunkim_Analyzers/include/siunkim/fake.h	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/include/siunkim/fake.h	40d97ce	clean	74210533d8da04afdb5d06a233a5cf9c4c8bb34e03f1472ae929729facd740ae
 analyzer/siunkim_Analyzers/include/siunkim/DY.h	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/include/siunkim/DY.h	40d97ce	clean	94c0757c1319a6b13237bf0b081a4969c3d5883297a79761867b409cb447c160
-analyzer/siunkim_Analyzers/include/siunkim/LinkDef.hpp	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/include/siunkim/LinkDef.hpp	40d97ce	clean	f3484baa047748dc80f1be49ff88a24b58485f1eed4aae1c74957d7971eec687
+analyzer/siunkim_Analyzers/include/siunkim/closnff.h	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/include/siunkim/closnff.h	40d97ce	untracked	f1bb20968150114e90fbd43166a4ab7908e609133f47226edd84b79e7a28adf6
+analyzer/siunkim_Analyzers/src/closnff.cc	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/src/closnff.cc	40d97ce	untracked	a0e44a8c9fa17ba166f6c7e5099f19d86ab65c5ae7ac3947f7a60df42b657114
+analyzer/siunkim_Analyzers/include/siunkim/LinkDef.hpp	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/include/siunkim/LinkDef.hpp	40d97ce	modified	7392e7469eff9aac5c1d2a307999664c3f8643baa06a37ed47093591c1927cff
 analyzer/siunkim_Analyzers/src/fake.cc	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/src/fake.cc	40d97ce	clean	26c535fe6da3305ddf1187f4f6dbfacd35d3bf9e2b5b7209834b13edd3ea3be0
 analyzer/siunkim_Analyzers/src/DY.cc	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/src/DY.cc	40d97ce	clean	a1607799a2eeb4acc1d7e607348cf6853cae5ce1f293dd4ccdbb6af52f83c42b
 analyzer/fake.sh	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/scripts/submission/fake.sh	40d97ce	clean	5130226307f5b14705890987755dbf09e57233d77fe74c72db1abc00fe6208c1
 analyzer/sknano_v15.patch	git-diff /data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer e0e68b2 python/SKNano.py setup.sh config/config.default data/Run3_v15_Run2_v15/2024/Sample/CommonSampleInfo.json	40d97ce	diff vs e0e68b2	795f373363ab470b38154433edc9a55fd05cf14c9cdafa20e64b05de04c3510b
-results/neuralff_RESULTS.md	/data6/Users/snuintern2/BDT/neuralff/RESULTS.md	3a628e2	modified	6381dde57b7e0be27e249be80d0cdf689fe648603944ddcaec581f3ece06edad
+results/neuralff_RESULTS.md	/data6/Users/snuintern2/BDT/neuralff/RESULTS.md	3a628e2	modified	b5dc4e5f148511223a98242f54d6a4faa5c82b5e4f6eff63c77adb2b55c70e11
 results/fakeflavor_RESULTS.md	/data6/Users/snuintern2/BDT/fakeflavor/RESULTS.md	3a628e2	modified	ed4aaac25c363a93c9b66a92e941b04ee06d87cf411f11b6b29718c045ebe91d
 transfer/make_feature_deck.py	/data6/Users/snuintern2/hi/track/Tools/make_feature_deck.py	-	not in git	5154181aff05279b111742c5f3eaff6c27462b89c1683372d0fe1a12b4f5ced8
 figures/01_fr_vs_conept/FR_binned_curves.png	/data6/Users/snuintern2/fake/Tools/plots/wp_sip_dr_v15_nomet/QCD/2024/FR_binned_curves.png	93b902b	ignored	8bf741fbdcb3c38a9e2828b733396723b268fdc7cd71c21638bee2c50cc9f71e

@@ -30,11 +30,11 @@ No figure has a MET or M_T requirement (`MEASREG=0` in the commands below; the d
 ## The figures of the analysis note
 
 ```bash
-bash note/make_figures.sh            # all 24 figure files of note/figures/, drawn again and compared with the committed ones
+bash note/make_figures.sh            # all 30 figure files of note/figures/, drawn again and compared with the committed ones
 bash note/make_figures.sh 5 6 7 8    # only these figure numbers of the note
 ```
-It needs no setup beyond this checkout (about 10 minutes), reads the frozen inputs, the analyzer output and the json shipped
-here, and writes to `note/build/figures/`. `INSTALL=1` also copies the new figures into `note/figures/`.
+It needs no setup beyond this checkout (about 10 minutes), reads the frozen inputs, the analyzer output and the json and npz
+shipped here, and writes to `note/build/figures/`. `INSTALL=1` also copies the new figures into `note/figures/`.
 
 ## Setup
 
@@ -127,6 +127,18 @@ The feature sets are defined in `neuralff/config/nff3_wp.yaml`:
 - `paper5` = conePt, |η|, MET, M_T, N_jet (the inputs of arXiv:2511.06972).
 
 The binned map, `flat`, is measured on the same QCD parquet.
+
+**7. Three-muon closure** (Figure 12 of the note). The analyzer is `closnff`, in the same module as `fake`.
+Submit it with `SKNano.py -a closnff -i TTLL_powheg -e 2024 -n 100 --userflags MatchWP,OpenJet --failure-policy skip-event --max-event-errors -1`.
+```bash
+V15_ANALYZER=closnff V15_TREE=clos V15_FLAGS=MatchWP_OpenJet V15_TAG=closwp \
+  python neuralff/context/session_2026-11/v15_to_ttree.py TTLL_powheg.root                                        # container
+python -m neuralff.closure_root --dump --trilepton --channel 3mu --by-flavour --truth-fake --config neuralff/config/nff3_wp.yaml \
+  --source qcd24wp --arms sv1 --source-ntuples fakeflavor/data/ntuples_nff24wpks/QCD_MuEnriched.parquet \
+  --closnff fakeflavor/data/v15_ttree --closnff-glob '2024_closwp/TTLL_powheg.root' --select 'ev_njet >= 2, ev_nbjet >= 1' \
+  --label 2024 --npz neuralff/plots/idcase/run2024_tt3L_sv1/2024_truthfake.npz                                    # venv
+```
+The result is shipped as that npz. `--truth-fake` keeps the observed events with at least one nonprompt muon.
 
 ## Numbers a rerun must reproduce
 

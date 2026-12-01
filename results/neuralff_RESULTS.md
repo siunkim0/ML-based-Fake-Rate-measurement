@@ -5507,3 +5507,31 @@ variables above both medians with a gain above Σm_SV: DeepJet b 2190.0, soft-mu
 
 Files: `models/flavor_ks74_{qcd,ttlj}_r24wp_nomet`, `ks_cvm/gain_ks74_r24wp_nomet.json`, `FlavGain_vs_invCvM_2024_nomet.pdf`
 and `flavgain_vs_invcvm.csv` (now 74; the 75-variable CSV is `flavgain_vs_invcvm_ks76.csv`).
+
+## 4ap. 2024 trilepton closure of `sv1` in the AN-25-154 mu-mu-mu signal region (2026-11-30)
+
+Analyzer: `closnff` ported to SKNano 2.0 (`siunkim_Analyzers`, inherits the muon and veto-electron selection of `fake`).
+Production `closnff/MatchWP_OpenJet/2024/TTLL_powheg` (TTto2L2Nu, private CRAB; runlog `2026_11_30_152430`): 470,123,263 of
+470,123,263 events, 0 event errors, 228,603 rows. Check before the submission: 387 muons of 300k events, isolation, SIP3D,
+Sigma m_SV, N_const and prompt flag against an independent read of the NanoAOD, 0 mismatches.
+
+Region (fixed before the closure was computed): 3 loose mu (ID case 2), 0 veto e, `HLT_Mu17_TrkIsoVVL_Mu8_TrkIsoVVL_DZ_Mass3p8`,
+pT > 20 / 10 / 10, |sum q| = 1, both OS pairs > 12 GeV (conePt), >= 2 jets (pT > 20), >= 1 b jet. AN: DeepJet medium; BTV has
+only UParTAK4 for 2024, so UParT medium (0.1272). Expected = signed product of f/(1-f) over the failing muons
+(`closure_root --trilepton`), map and network as in the 1L closure (`qcd24wp`, `nff3_wp.yaml`).
+
+| Observed | events SR / SB | sum w SR | `flat` | `sv1` |
+|---|---|---|---|---|
+| all three-tight events (first evaluation) | 17,735 / 78,240 | 406.74 +- 3.59 | 1.0832 +- 0.0116 | 1.0351 +- 0.0115 |
+| **with >= 1 nonprompt muon (`--truth-fake`)** | 17,105 / 78,240 | 392.29 +- 3.53 | **1.1231 +- 0.0122** | **1.0732 +- 0.0121** |
+
+- Paired difference `flat` - `sv1`: 0.0499 +- 0.0027 (stat of the sideband events). Single-muon tt: 1.1218 / 1.0771.
+- The 630 events (14.45, 3.7% of the nonprompt ones) that the second row drops have three muons with genPartFlav 1 or 15
+  (545 of them 1/1/1), median smallest dR(mu,mu) 0.97, softest muon rarely in a b jet (2.1% against 69.9%): not predicted by
+  the matrix method. The sideband has 6.69 of 1775.8 of this kind. The cut was added after the first evaluation; it raises R.
+- Flavour (share of Observed, `flat` / `sv1`): b 93.4% 1.126 +- 0.013 / 1.056 +- 0.012; c 1.5% 1.242 +- 0.110 / 1.335 +- 0.118;
+  jet-less 3.7% 0.935 +- 0.065 / 1.277 +- 0.091.
+- Rate chi2/ndf `flat` -> `sv1` (ndf 38): low mass 3.89 -> 1.66, high mass 3.62 -> 1.62, nonprompt pT 4.72 -> 2.27. Shape:
+  0.67 -> 0.60, 0.82 -> 0.73, 1.42 -> 1.22. Observed / Expected in 4 ranges of each variable: `flat` 0.87-0.92, `sv1` 0.91-0.96.
+
+Files: `plots/idcase/run2024_tt3L_sv1/{2024,2024_truthfake}.npz` and `2024/` (from the truth-fake npz).
