@@ -151,10 +151,10 @@ _M3LBINS = np.arange(0., 410., 10.)         # [0, 400] in 10 GeV, trilepton mass
 VARS_TRILEP = {
     "pair_lowM_mass":  (_MASSBINS, "M(#mu^{+}#mu^{-})_{<} [GeV]"),
     "pair_highM_mass": (_MASSBINS, "M(#mu^{+}#mu^{-})_{>} [GeV]"),
-    "nonprompt_pt":    (_MASSBINS, "p_{T}(l^{fake}) [GeV]"),
+    "nonprompt_pt":    (_MASSBINS, "p_{T}^{corr}(#mu^{fake}) [GeV]"),
     "ZCand_mass":      (_MASSBINS, "M(#mu^{+}#mu^{-}) closest to m_{Z} [GeV]"),
     "nZCand_mass":     (_MASSBINS, "M(#mu^{+}#mu^{-}) other pair [GeV]"),
-    "nonprompt_eta":   (_ETABINS,  "#eta(l^{fake})"),
+    "nonprompt_eta":   (_ETABINS,  "#eta(#mu^{fake})"),
     # Not in Fig. 50. Added for the DY closure, where the OS pair closest to
     # m_Z is a real Z: its mass is the region's own sanity check and its pT is
     # the recoil the fake muon lives beside. Both have been branches since the

@@ -2,14 +2,14 @@
 # Reproduce the figures of the analysis note from this repository, and compare them with note/figures/.
 #
 #   bash note/make_figures.sh            every figure
-#   bash note/make_figures.sh 4 9 10 11  only these figure numbers (1 to 15, as in the note)
+#   bash note/make_figures.sh 4 9 10 11  only these figure numbers (1 to 16, as in the note)
 #   INSTALL=1 bash note/make_figures.sh  also copy the new figures into note/figures/
 #
 # The new figures go to note/build/figures/. The comparison is byte by byte for a PNG and pixel by pixel for a PDF.
 # Run on ai-tamsa1 or tamsa2 (gs and pdftoppm are needed for figures 5 to 8). It reads
 #   $NEURALFR_INPUTS   the frozen QCD parquet (figure 1) and closure npz (4, 9, 10, 11), checked against SHA256SUMS
-#   $SKNANO_OUTPUT     the analyzer output fake/MakeTree_MatchWP_KS/2024 (2, 3, 13)
-#   the json and npz in this repository (5 to 8, 12, 14, 15). README.md says how each input is made.
+#   $SKNANO_OUTPUT     the analyzer output fake/MakeTree_MatchWP_KS/2024 (2, 3, 14)
+#   the json and npz in this repository (5 to 8, 12, 13, 15, 16). README.md says how each input is made.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
@@ -22,7 +22,7 @@ OUT=$ROOT/note/build/figures
 LOG=$OUT/log
 mkdir -p "$LOG"
 
-[ $# -eq 0 ] && set -- 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+[ $# -eq 0 ] && set -- 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16
 want() { local f n; for f in "$@"; do for n in $FIGS; do [ "$f" = "$n" ] && return 0; done; done; return 1; }
 FIGS="$*"
 
@@ -119,14 +119,23 @@ if want 9; then
 	keep closure_nn_qcd_eta.png $C/qcd1L/2024/closure_sv1_mu_eta.png
 fi
 
-if want 12; then
-	echo "Figure 12: closure in three-muon ttbar events"
+if want 12 13; then
+	echo "Figures 12, 13: closure in three-muon ttbar events"
 	T=neuralff/plots/idcase/run2024_tt3L_sv1
-	root fig12 "$ROOT" python -m neuralff.closure_root --draw-cms --simulation --only-arms flat,sv1 --npz $T/2024_truthfake.npz --out $T/2024
+	root fig12_13 "$ROOT" python -m neuralff.closure_root --draw-cms --simulation --only-arms flat,sv1 --ratio-range 0.5,1.5 \
+		--npz $T/2024_truthfake.npz --out $T/2024
 	for A in map:flat nn:sv1; do
-		keep closure_${A%%:*}_tt3mu_lowmass.png $T/2024/closure_${A##*:}_pair_lowM_mass.png
-		keep closure_${A%%:*}_tt3mu_highmass.png $T/2024/closure_${A##*:}_pair_highM_mass.png
-		keep closure_${A%%:*}_tt3mu_pt.png $T/2024/closure_${A##*:}_nonprompt_pt.png
+		N=closure_${A%%:*}_tt3mu P=$T/2024/closure_${A##*:}
+		if want 12; then
+			keep ${N}_lowmass.png ${P}_pair_lowM_mass.png
+			keep ${N}_highmass.png ${P}_pair_highM_mass.png
+			keep ${N}_zmass.png ${P}_ZCand_mass.png
+		fi
+		if want 13; then
+			keep ${N}_m3l.png ${P}_m3l.png
+			keep ${N}_pt.png ${P}_nonprompt_pt.png
+			keep ${N}_eta.png ${P}_nonprompt_eta.png
+		fi
 	done
 fi
 
@@ -139,10 +148,10 @@ if want 5 6 7 8; then
 	if want 8; then keep flavgain_vs_invcvm.pdf $KS/root_plane.pdf; fi
 fi
 
-if want 13; then
-	echo "Figure 13: network inputs"
+if want 14; then
+	echo "Figure 14: network inputs"
 	for S in QCD TTLJ; do
-		root fig13_$S "$ROOT/transfer" $OVERLAY VERSION=v22_2024_KS SAMPLE=$S python fakesel_overlay.py
+		root fig14_$S "$ROOT/transfer" $OVERLAY VERSION=v22_2024_KS SAMPLE=$S python fakesel_overlay.py
 		D=transfer/plots/old/v22_2024_KS/$S/pfMatchedJet_fake
 		if [ $S = QCD ]; then T=qcd; else T=tt; fi
 		keep dist_${T}_ptcorr.png $D/flavidxfake_Muon_ConePt.png
@@ -151,11 +160,11 @@ if want 13; then
 	done
 fi
 
-if want 14 15; then
-	echo "Figures 14, 15: jet-less muons"
-	root fig14_15 "$ROOT" python neuralff/context/session_2026-11/jetless_vs_sip3d_root.py pt_wp_3era sip3d_ns_3era
-	if want 14; then keep jetless_vs_pt_3era.png $JL/F_jetless_vs_pt_wp_2017_2022EE_2024_root.png; fi
-	if want 15; then keep jetless_vs_sip3d_3era.png $JL/F_jetless_vs_sip3d_2017_2022EE_2024_root.png; fi
+if want 15 16; then
+	echo "Figures 15, 16: jet-less muons"
+	root fig15_16 "$ROOT" python neuralff/context/session_2026-11/jetless_vs_sip3d_root.py pt_wp_3era sip3d_ns_3era
+	if want 15; then keep jetless_vs_pt_3era.png $JL/F_jetless_vs_pt_wp_2017_2022EE_2024_root.png; fi
+	if want 16; then keep jetless_vs_sip3d_3era.png $JL/F_jetless_vs_sip3d_2017_2022EE_2024_root.png; fi
 fi
 
 if [ $NFAIL -eq 0 ]; then echo "all figures match note/figures"; else echo "$NFAIL figure(s) differ from note/figures"; exit 1; fi

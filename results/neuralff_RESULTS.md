@@ -5534,4 +5534,16 @@ only UParTAK4 for 2024, so UParT medium (0.1272). Expected = signed product of f
 - Rate chi2/ndf `flat` -> `sv1` (ndf 38): low mass 3.89 -> 1.66, high mass 3.62 -> 1.62, nonprompt pT 4.72 -> 2.27. Shape:
   0.67 -> 0.60, 0.82 -> 0.73, 1.42 -> 1.22. Observed / Expected in 4 ranges of each variable: `flat` 0.87-0.92, `sv1` 0.91-0.96.
 
+Three more distributions of the same npz (added to the note on 2026-12-01, after the closure ratio was known):
+
+- Shape chi2/ndf `flat` / `sv1`: Z-candidate mass 0.55 / 0.55, m3l 0.76 / 0.70 (ndf 38), eta 1.64 / 1.67 (ndf 24, p 0.025 / 0.021).
+  Rate: 3.74 -> 1.61, 4.02 -> 1.83, 6.79 -> 3.42. Observed / Expected in 4 ranges: Z mass (10, 60, 80, 100, 200) `flat`
+  0.87-0.91, `sv1` 0.91-0.95; m3l (0, 100, 150, 200, 400) 0.86-0.92, 0.90-0.95; eta (1.2 wide) 0.88-0.90, 0.92-0.95.
+- eta: two of the 24 bins give half of the shape chi2 (`flat` 19.8 of 39.3, `sv1` 20.4 of 40.0), the other 22 bins 0.89 per bin:
+  -1.2..-1.0 Obs/Exp `sv1` 0.814 +- 0.042 and 0.8..1.0 1.117 +- 0.054 (pulls -2.7, +3.6). Single-muon tt, same bins: 0.959 +- 0.013,
+  0.931 +- 0.012 (mean 0.928), so the deviations are not seen there and the first has the other sign.
+- `nonprompt_pt` / `nonprompt_eta` are the conePt and eta of the muon outside the OS pair closest to 91.2 GeV (checked:
+  equal to mu{slot}_conept in every row). That muon is the nonprompt one in 44.2% of Observed (weighted), 40.5% of the sideband.
+- Outside Obs/Exp 0.5-1.5: nonprompt pT 170-175 GeV (`flat` 1.60 +- 0.37, `sv1` 1.94 +- 0.46); Z mass 165-170 GeV (`flat` 1.53 +- 0.93).
+
 Files: `plots/idcase/run2024_tt3L_sv1/{2024,2024_truthfake}.npz` and `2024/` (from the truth-fake npz).

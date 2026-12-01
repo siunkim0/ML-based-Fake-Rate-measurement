@@ -39,7 +39,7 @@
 % 2. **DO NOT use %**                  to comment out sections of the abstract: the extractor will still grab those lines (and they won't be comments any longer!).
 % 3. For PASs: **DO NOT use CMS tex macros.**...in the abstract: CDS MathJax processor used on the abstract doesn't understand them _and_ will only look within $$. The abstracts for papers are hand formatted so macros are okay.
 \abstract{
-This note presents a method to measure the muon fake rate using machine learning.
+This note presents a method to measure the muon fake rate using machine learning with new variables.
 In the standard method, the fake rate is measured in QCD multijet events and binned in the cone-corrected transverse momentum and the pseudorapidity of the muon.
 It also depends on the flavour of the jet that produces the muon, which the binning does not describe.
 At the same values of the binning variables, the impact-parameter significance of the muons differs between QCD multijet and top quark pair events.
@@ -102,7 +102,7 @@ Analyses cover such a non-closure with a systematic uncertainty.
 When nonprompt muons are a main background, this uncertainty can limit the sensitivity of the analysis.
 
 A binned map can take more variables only through more bins, and each added variable divides the events of the measurement region among more bins, so each bin has fewer events and a larger statistical uncertainty.
-Reference~\cite{NeuralFF} replaces the map with a neural fake factor.
+The neural fake factor~\cite{NeuralFF} replaces the map.
 A neural network is trained to separate tight muons from loose-but-not-tight muons.
 With the binary cross-entropy loss weighted by the event weights, the network output $q$ estimates $\ln F$, so each muon gets its own fake factor $F = e^{q}$.
 The fake factor becomes a continuous function of any number of inputs, and no binning is needed.
@@ -964,7 +964,8 @@ The expected number is Eq.~(\ref{eq:multilepton}): each event with at least one 
 The binned map and the network are those of the single-muon test, and nothing is measured again.
 The observed number sums the events in which all three muons are tight and at least one of them is nonprompt, which are the events that Eq.~(\ref{eq:multilepton}) predicts.
 The region holds 17\,105 such events, and 78\,240 events have at least one failing muon.
-The region, the two estimators, and the distributions shown were fixed before the closure ratio was computed.
+The region, the two estimators, and three of the six distributions shown were fixed before the closure ratio was computed.
+The mass of the pair closest to the \PZ boson mass, the three-muon mass, and $\eta$ were added afterwards.
 The requirement of a nonprompt muon was added after a first evaluation without it.
 Without it, the observed number also contains events with three prompt muons, which are 3.7\% of the events with a nonprompt muon, and the ratios are $1.083 \pm 0.012$ for the binned map and $1.035 \pm 0.012$ for the network.
 
@@ -973,11 +974,40 @@ The two ratios are equal within their uncertainties to those of the single-muon 
 The difference between the two estimators is $0.050 \pm 0.003$, where the uncertainty takes into account that both are applied to the same events.
 The non-closure of the single-muon events is therefore reproduced in the signal region, and the network reduces it by the same amount.
 
-Figure~\ref{fig:closure3mu} shows the test as a function of the mass of the pair of opposite-charge muons with the lower and with the higher mass, and of \ptcorr of the muon outside the pair closest to the \PZ boson mass.
-In four ranges of each variable, the ratio of the observed to the expected number lies between 0.91 and 0.96 for the network and between 0.87 and 0.92 for the binned map.
-With the expected number scaled to the observed one, $\chi^2$ per degree of freedom is 0.60, 0.73, and 1.22 for the three distributions with the network, and 0.67, 0.82, and 1.42 with the binned map, for 38 degrees of freedom.
-The shapes of the three distributions therefore agree for the network, and its non-closure is a difference in the normalization.
-Without the scaling, $\chi^2$ per degree of freedom falls from 3.9, 3.6, and 4.7 for the binned map to 1.7, 1.6, and 2.3 for the network.
+Figures~\ref{fig:closure3mu} and~\ref{fig:closure3mu_b} show the test as a function of six variables.
+The first three are masses of pairs of muons of opposite charge: the lower and the higher of the two masses, and the mass of the pair closest to the \PZ boson mass.
+The other three are the three-muon mass, and \ptcorr and $\eta$ of the muon outside the pair closest to the \PZ boson mass.
+Reference~\cite{AN-25-154} takes this muon as the candidate for the nonprompt muon.
+In \ttbar events no pair comes from a \PZ boson, and the candidate is nonprompt in 44\% of the observed events.
+
+In four ranges of each variable, the ratio of the observed to the expected number lies between 0.90 and 0.96 for the network and between 0.86 and 0.92 for the binned map.
+Table~\ref{tab:chi2_3mu} lists $\chi^2$ per degree of freedom with and without a scaling of the expected number to the observed one.
+With the scaling, it tests only the shape.
+The network and the binned map describe the shapes of the five distributions in mass and \ptcorr, except that the binned map gives 1.42 in \ptcorr ($p = 0.04$).
+In $\eta$, the two estimators give 1.64 and 1.67 ($p = 0.03$ and 0.02).
+Half of this $\chi^2$ comes from the two bins $-1.2 < \eta < -1.0$ and $0.8 < \eta < 1.0$, in which the single-muon \ttbar events do not show these deviations, with uncertainties more than three times smaller.
+The non-closure of the network is therefore mainly a difference in the normalization.
+
+\begin{table}[htbp]
+\centering
+\topcaption{$\chi^2$ per degree of freedom between the observed and the expected distributions in three-muon \ttbar events, for the binned map and the network.
+The shape values are computed after the expected number is scaled to the observed one.
+The number of degrees of freedom is 24 for $\eta$ and 38 for the other variables.}
+\label{tab:chi2_3mu}
+\begin{tabular}{lcccc}
+\hline
+ & \multicolumn{2}{c}{Without scaling} & \multicolumn{2}{c}{Shape} \\
+Variable & Map & Network & Map & Network \\
+\hline
+Lower pair mass & 3.89 & 1.66 & 0.67 & 0.60 \\
+Higher pair mass & 3.62 & 1.62 & 0.82 & 0.73 \\
+Mass of the pair closest to $m_{\PZ}$ & 3.74 & 1.61 & 0.55 & 0.55 \\
+Three-muon mass & 4.02 & 1.83 & 0.76 & 0.70 \\
+\ptcorr of the candidate & 4.72 & 2.27 & 1.42 & 1.22 \\
+$\eta$ of the candidate & 6.79 & 3.42 & 1.64 & 1.67 \\
+\hline
+\end{tabular}
+\end{table}
 
 In the three-muon events, \PQb jets give 93\% of the observed events, and the network lowers their ratio from $1.126 \pm 0.013$ to $1.056 \pm 0.012$.
 For the other flavours, the uncertainties are 0.06 and larger.
@@ -986,15 +1016,31 @@ For the other flavours, the uncertainties are 0.06 and larger.
 \centering
 \includegraphics[width=0.32\textwidth]{figures/closure_map_tt3mu_lowmass}
 \includegraphics[width=0.32\textwidth]{figures/closure_map_tt3mu_highmass}
-\includegraphics[width=0.32\textwidth]{figures/closure_map_tt3mu_pt} \\
+\includegraphics[width=0.32\textwidth]{figures/closure_map_tt3mu_zmass} \\
 \includegraphics[width=0.32\textwidth]{figures/closure_nn_tt3mu_lowmass}
 \includegraphics[width=0.32\textwidth]{figures/closure_nn_tt3mu_highmass}
-\includegraphics[width=0.32\textwidth]{figures/closure_nn_tt3mu_pt}
+\includegraphics[width=0.32\textwidth]{figures/closure_nn_tt3mu_zmass}
 \caption{Closure test in three-muon \ttbar events with the binned map (top) and with the network (bottom).
-The variables are the lower (left) and the higher (middle) mass of the two pairs of muons of opposite charge, and \ptcorr of the muon that does not belong to the pair closest to the \PZ boson mass (right).
+The variables are the lower (left) and the higher (middle) mass of the two pairs of muons of opposite charge, and the mass of the pair closest to the \PZ boson mass (right).
 The observed number is the number of events with three tight muons, of which at least one is nonprompt.
+One point of the binned map, at 167.5\GeV in the mass of the pair closest to the \PZ boson mass, lies above the range of the lower panel ($1.5 \pm 0.9$).
 The points, histogram, and bands are as in Fig.~\ref{fig:closurenn_tt}.}
 \label{fig:closure3mu}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.32\textwidth]{figures/closure_map_tt3mu_m3l}
+\includegraphics[width=0.32\textwidth]{figures/closure_map_tt3mu_pt}
+\includegraphics[width=0.32\textwidth]{figures/closure_map_tt3mu_eta} \\
+\includegraphics[width=0.32\textwidth]{figures/closure_nn_tt3mu_m3l}
+\includegraphics[width=0.32\textwidth]{figures/closure_nn_tt3mu_pt}
+\includegraphics[width=0.32\textwidth]{figures/closure_nn_tt3mu_eta}
+\caption{Closure test in three-muon \ttbar events with the binned map (top) and with the network (bottom).
+The variables are the three-muon mass (left), and \ptcorr (middle) and $\eta$ (right) of the muon outside the pair closest to the \PZ boson mass, which the axis labels call $\PGm^\text{fake}$.
+The points at 172.5\GeV in \ptcorr lie above the range of the lower panels ($1.6 \pm 0.4$ for the binned map and $1.9 \pm 0.5$ for the network).
+The points, histogram, and bands are as in Fig.~\ref{fig:closure3mu}.}
+\label{fig:closure3mu_b}
 \end{figure}
 
 \section{Results}\label{sec:results}
