@@ -354,10 +354,18 @@ def tlx(b):
     return re.sub(r"(p|\((?:d|IP|L))_\{([^}]*)\}", r"\1_{#lower[-0.25]{\2}}", NAME[b])
 
 
+# the variables the note excludes before any ranking (its Section 7.2): the event and tagger groups, and these
+SELECTED = ("sv_masssum", "jet_nconst")   # the inputs of the fake-factor network besides conePt and |eta|
+EXCLUDED = {"mu_pt", "mu_dxy", "mu_dxyerr", "mu_dxysig", "mu_dz", "mu_dzerr", "mu_dzsig", "mu_ip3d", "mu_ip3derr", "mu_invip3derr",
+            "mu_pfiso03", "mu_pfiso03_chg", "mu_pfiso04", "mu_tkreliso", "mu_jetPtRelv2", "mu_jetRelIso", "jet_ptratio", "jet_muEF",
+            "jet_muonSubtr", "mu_softMva", "mu_mvaLowPt"}
+
+
 def root_figs():
     """The analysis-note figures, in ROOT: the ranked gain (QCD- and ttbar-trained BDT), the ranked 1/<CvM>, the plane of the two on linear
     axes, and the confusion matrix of the QCD-trained BDT. Blocks and colours as on the deck pages. Needs the container.
     ONLY=root YDEF=invcvm XB=_x2 RUN=2024_nomet python build_gain_score.py -> <KSDIR>/root_{gain_qcd,gain_ttlj,invcvm,plane,confusion}.{pdf,png}
+    and root_{gain_qcd,gain_ttlj}_pass: only the admissible variables whose score exceeds the one without binning.
     ROOT does not embed the fonts; for the note: gs -sDEVICE=pdfwrite -dPDFSETTINGS=/prepress -dCompatibilityLevel=1.5 -dUseCropBox
     -dAutoRotatePages=/None -dNOPAUSE -dBATCH -sOutputFile=out.pdf in.pdf"""
     import ROOT
@@ -386,14 +394,17 @@ def root_figs():
             c.SaveAs(f"{KSDIR}/root_{name}.{ext}")
         print(f"[saved] {KSDIR}/root_{name}.pdf")
 
-    def ranked(key, xtitle, name, ref=None):
-        part = sorted(rows, key=lambda r: -r[key]); per = -(-len(part) // 2); vmax = part[0][key]
-        c = ROOT.TCanvas(f"c_{name}", "", 1200, 1320); keep.append(c)
-        for k in range(2):
-            c.cd(); pad = ROOT.TPad(f"p_{name}_{k}", "", 0.5 * k, 0, 0.5 * (k + 1), 1); pad.Draw(); pad.cd(); keep.append(pad)
-            pad.SetLeftMargin(0.36); pad.SetRightMargin(0.03); pad.SetTopMargin(0.045); pad.SetBottomMargin(0.065); pad.SetTickx(1); pad.SetTicky(0)
+    def ranked(key, xtitle, name, ref=None, only=None):
+        part = sorted((r for r in rows if only is None or only(r)), key=lambda r: -r[key]); vmax = part[0][key]
+        ncol, CW, LM, XM = (2, 1200, 0.36, 1.22) if only is None else (1, 900, 0.25, 1.70)   # a selection: one column
+        per = -(-len(part) // ncol)
+        CH = 1320 if only is None else round(145 + 31.75 * per); f = 1320 / CH   # the same bar height and margins in pixels
+        c = ROOT.TCanvas(f"c_{name}", "", CW, CH); keep.append(c)
+        for k in range(ncol):
+            c.cd(); pad = ROOT.TPad(f"p_{name}_{k}", "", k / ncol, 0, (k + 1) / ncol, 1); pad.Draw(); pad.cd(); keep.append(pad)
+            pad.SetLeftMargin(LM); pad.SetRightMargin(0.03); pad.SetTopMargin(0.045 * f); pad.SetBottomMargin(0.065 * f); pad.SetTickx(1); pad.SetTicky(0)
             ch = part[k * per:(k + 1) * per]
-            h = ROOT.TH2F(f"h_{name}_{k}", "", 1, 0, vmax * 1.22, per, 0, per); keep.append(h)
+            h = ROOT.TH2F(f"h_{name}_{k}", "", 1, 0, vmax * XM, per, 0, per); keep.append(h)
             ax, ay = h.GetXaxis(), h.GetYaxis()
             ay.SetLabelSize(0); ay.SetTickLength(0)
             ax.SetTitle(xtitle); ax.SetTitleFont(42); ax.SetTitleSize(0.040); ax.SetTitleOffset(0.80); ax.SetLabelFont(42); ax.SetLabelSize(0.034); ax.SetLabelOffset(0.0)
@@ -411,21 +422,30 @@ def root_figs():
                 line(ref, 0, ref, per, 2, 2, ROOT.kGray + 3)
             h.Draw("AXIS SAME"); pad.RedrawAxis()
             if k == 0:
-                text(0.36, 0.966, "CMS #scale[0.76]{#font[52]{Simulation}}", 0.045, 62, 11, ndc=True)
-            else:
-                text(0.97, 0.966, "2024 (13.6 TeV)", 0.036, 42, 31, ndc=True)
-                for n, g in enumerate(COL):   # legend, in frame coordinates
-                    yy = 6.4 - 1.25 * n
-                    b = ROOT.TBox(0.45 * vmax, yy - 0.32, 0.51 * vmax, yy + 0.32); b.SetFillColor(col[g]); b.SetLineColor(ROOT.kBlack); b.Draw("l"); keep.append(b)
-                    text(0.53 * vmax, yy, blk[g], 0.034)
+                text(LM, 1 - 0.034 * f, "CMS #scale[0.76]{#font[52]{Simulation}}", 0.045, 62, 11, ndc=True)
+            if k == ncol - 1:
+                text(0.97, 1 - 0.034 * f, "2024 (13.6 TeV)", 0.036, 42, 31, ndc=True)
+                grp = [g for g in COL if only is None or any(r["group"] == g for r in part)]
+                lx, ly = (0.45, 6.4) if only is None else (1.00, 5.15)
+                if only is not None:
+                    text(lx * vmax, ly + 1.45, f"Transfer score > {REF:.1f}", 0.034)
+                for n, g in enumerate(grp):   # legend, in frame coordinates
+                    yy = ly - 1.25 * n
+                    b = ROOT.TBox(lx * vmax, yy - 0.32, (lx + 0.06) * vmax, yy + 0.32); b.SetFillColor(col[g]); b.SetLineColor(ROOT.kBlack); b.Draw("l"); keep.append(b)
+                    text((lx + 0.08) * vmax, yy, blk[g], 0.034)
         save(c, name)
 
     ranked("gain_qcd", "Gain in the flavour BDT", "gain_qcd")
     ranked("gain_ttlj", "Gain in the flavour BDT (t#bar{t})", "gain_ttlj")
+    if INV:
+        usable = lambda r: r["ys"] > REF and r["branch"] not in EXCLUDED and r["group"] not in ("event", "tagger")
+        ranked("gain_qcd", "Gain in the flavour BDT", "gain_qcd_pass", only=usable)
+        ranked("gain_ttlj", "Gain in the flavour BDT (t#bar{t})", "gain_ttlj_pass", only=usable)
     ranked("ys", "Transfer score 1/<#hat{C}>", "invcvm", REF)
 
     # ---- plane, linear axes, with the crowded low-gain region in an inset
     gmed = float(np.median([r["gain_qcd"] for r in rows])); XCUT = 200.
+    ycut = REF if INV else ymed   # the transfer requirement of the note: above the score without binning
     c = ROOT.TCanvas("c_plane", "", 1200, 900); keep.append(c)
 
     def frame(name, x0, x1, y0, y1, size, main):
@@ -434,8 +454,8 @@ def root_figs():
             a.SetTitle(t if main else ""); a.SetTitleFont(42); a.SetLabelFont(42); a.SetTitleSize(size * 1.12); a.SetLabelSize(size); a.SetNdivisions(506)
         h.GetYaxis().SetTitleOffset(1.0); h.GetXaxis().SetTitleOffset(1.1)
         h.Draw("AXIS")
-        b = ROOT.TBox(gmed, ymed, x1, y1); b.SetFillColorAlpha(ROOT.TColor.GetColor("#2a8a3e"), 0.09); b.Draw(); keep.append(b)
-        line(gmed, y0, gmed, y1); line(x0, ymed, x1, ymed)
+        b = ROOT.TBox(gmed, ycut, x1, y1); b.SetFillColorAlpha(ROOT.TColor.GetColor("#2a8a3e"), 0.09); b.Draw(); keep.append(b)
+        line(gmed, y0, gmed, y1); line(x0, ycut, x1, ycut)
         return h
 
     def points(x0, x1, y0, y1, size):
@@ -454,7 +474,7 @@ def root_figs():
     by = {r["branch"]: r for r in rows}
     for b, dx, dy, al in (("jet_deepjet_b", 0, 3.2, 21), ("mu_softMva", 0, 3.2, 21), ("jet_deepjet_cvb", 35, -0.4, 12), ("jet_deepjet_cvl", 35, 0, 12),
                           ("mu_pfiso04", 35, 2.9, 12), ("mu_ip3d", 35, 0, 12), ("sv_masssum", -30, 3.4, 21), ("mu_pt", 35, 0.4, 12), ("jet_deepjet_qg", 35, -0.8, 12)):
-        r = by[b]; vname(r["gain_qcd"] + dx, r["ys"] + dy, b, 0.030, al // 10, 62 if b == "sv_masssum" else 42)   # the selected input in bold
+        r = by[b]; vname(r["gain_qcd"] + dx, r["ys"] + dy, b, 0.030, al // 10, 62 if b in SELECTED else 42)   # the selected inputs in bold
     text(0.095, 0.95, "CMS #scale[0.76]{#font[52]{Simulation}}", 0.050, 62, 11, ndc=True); text(0.975, 0.95, "2024 (13.6 TeV)", 0.038, 42, 31, ndc=True)
     lg = ROOT.TLegend(0.33, 0.130, 0.97, 0.180); lg.SetNColumns(5); lg.SetBorderSize(0); lg.SetFillStyle(0); lg.SetTextFont(42); lg.SetTextSize(0.027); lg.SetColumnSeparation(0.02)
     for g in COL:
@@ -465,48 +485,62 @@ def root_figs():
     ins.SetLeftMargin(0.06); ins.SetRightMargin(0.015); ins.SetTopMargin(0.03); ins.SetBottomMargin(0.085); ins.SetTickx(1); ins.SetTicky(1)
     IX0, IX1, IY0, IY1 = -30., 285., 5., 82.
     h2 = frame("inset", IX0, IX1, IY0, IY1, 0.045, False); h2.GetXaxis().SetNdivisions(510); h2.GetXaxis().ChangeLabel(-1, -1, 0)
-    above = sorted([r for r in rows if gmed <= r["gain_qcd"] < XCUT and r["ys"] >= ymed], key=lambda r: -r["ys"])
+    above = sorted([r for r in rows if gmed <= r["gain_qcd"] < XCUT and r["ys"] > ycut], key=lambda r: -r["ys"])
     left = sorted([r for r in rows if r["gain_qcd"] < gmed and r["ys"] > 29], key=lambda r: -r["ys"])   # away from the bulk, below the median gain
     for grp, x, al, y0, dy in ((left, 40., 32, 79.6, 4.45), ([r for r in above if r["ys"] < 60], 206., 12, 50.4, 4.75)):
         for i, r in enumerate(grp):
             yl = y0 - dy * i
             line(x + (1.5 if al == 32 else -1.5), yl, r["gain_qcd"], r["ys"], 1, 1, ROOT.kGray + 1)
-            vname(x, yl, r["branch"], 0.040, al // 10)
+            vname(x, yl, r["branch"], 0.040, al // 10, 62 if r["branch"] in SELECTED else 42)
     for r in above:
         if r["ys"] >= 60:
-            vname(r["gain_qcd"] + 5, r["ys"], r["branch"], 0.040, 1)
+            vname(r["gain_qcd"] + 5, r["ys"], r["branch"], 0.040, 1, 62 if r["branch"] in SELECTED else 42)
     points(IX0, XCUT, IY0, IY1, 1.15); h2.Draw("AXIS SAME")
     save(c, "plane")
-    print("above both medians, gain < 200:", [(r["branch"], round(r["gain_qcd"], 1), round(r["ys"], 2)) for r in above])
+    print("above the median gain and the transfer requirement, gain < 200:", [(r["branch"], round(r["gain_qcd"], 1), round(r["ys"], 2)) for r in above])
 
-    # ---- confusion matrix of the QCD-trained flavour BDT on its test sample (written by fakeflavor.evaluate)
-    cmj = f"{NN_BDT}/fakeflavor/plots/flavor_{KSSET}_nomet/flavor_{KSSET}_qcd_{MSUF}/confusion.json"
-    if not os.path.exists(cmj):
-        return
-    cm = json.load(open(cmj)); lab = {"b": "b", "c": "c", "uds": "Light quark", "g": "Gluon"}
-    c = ROOT.TCanvas("c_confusion", "", 950, 800); keep.append(c)
-    c.SetLeftMargin(0.235); c.SetRightMargin(0.145); c.SetTopMargin(0.065); c.SetBottomMargin(0.115); c.SetTicks(0, 0)
+    # ---- confusion matrices: the QCD-trained BDT with all variables, and the flavour BDTs with the inputs of the sv1 and sv3 networks
     stops, rgb = np.array([0., 0.35, 1.]), [ROOT.gROOT.GetColor(ROOT.TColor.GetColor(h)) for h in ("#f7fbff", "#9ec5e8", "#1f5a9e")]
     ROOT.TColor.CreateGradientColorTable(3, stops, *[np.array([getattr(k, f)() for k in rgb]) for f in ("GetRed", "GetGreen", "GetBlue")], 100)
     ROOT.gStyle.SetNumberContours(100)
-    h = ROOT.TH2F("confusion", "", 4, 0, 4, 4, 0, 4); keep.append(h)
-    for i in range(4):
-        for j in range(4):
-            h.SetBinContent(j + 1, 4 - i, 100 * cm["pred_given_true"][i][j])
-    h.SetMinimum(0); h.SetMaximum(70)
-    for a, t, off in ((h.GetXaxis(), "Predicted flavour", 1.2), (h.GetYaxis(), "True flavour", 2.5)):
-        a.SetTitle(t); a.SetTitleFont(42); a.SetTitleSize(0.044); a.SetTitleOffset(off); a.SetLabelSize(0); a.SetTickLength(0); a.SetNdivisions(4)
-    z = h.GetZaxis(); z.SetTitle("Fraction of the true flavour [%]"); z.SetTitleFont(42); z.SetLabelFont(42); z.SetTitleSize(0.040); z.SetLabelSize(0.036); z.SetTitleOffset(1.05); z.SetNdivisions(507)
-    h.Draw("COLZ")
-    for i in range(1, 4):
-        line(i, 0, i, 4, 1, 2, ROOT.kWhite); line(0, i, 4, i, 1, 2, ROOT.kWhite)
-    for i, k in enumerate(cm["classes"]):
-        text(i + 0.5, -0.20, lab[k], 0.042, 42, 21); text(-0.06, 3.5 - i, lab[k], 0.042, 42, 32)
-        for j in range(4):
-            v = 100 * cm["pred_given_true"][i][j]
-            text(j + 0.5, 3.5 - i, f"{v:.1f}", 0.052, 62 if i == j else 42, 22, ROOT.kWhite if v > 40 else ROOT.kBlack)
-    text(0.235, 0.948, "CMS #scale[0.76]{#font[52]{Simulation}}", 0.050, 62, 11, ndc=True); text(0.855, 0.948, "2024 (13.6 TeV)", 0.040, 42, 31, ndc=True)
-    save(c, "confusion")
+    lab = {"b": "b", "c": "c", "uds": "Light quark", "g": "Gluon"}
+
+    def confusion(cm, name, sub=None):
+        """the matrix of <cm> (a confusion.json) on the current pad"""
+        p = ROOT.gPad; p.SetLeftMargin(0.235); p.SetRightMargin(0.145); p.SetTopMargin(0.150 if sub else 0.065); p.SetBottomMargin(0.115); p.SetTicks(0, 0)
+        h = ROOT.TH2F(name, "", 4, 0, 4, 4, 0, 4); keep.append(h)
+        for i in range(4):
+            for j in range(4):
+                h.SetBinContent(j + 1, 4 - i, 100 * cm["pred_given_true"][i][j])
+        h.SetMinimum(0); h.SetMaximum(70)
+        for a, t, off in ((h.GetXaxis(), "Predicted flavour", 1.2), (h.GetYaxis(), "True flavour", 2.5)):
+            a.SetTitle(t); a.SetTitleFont(42); a.SetTitleSize(0.044); a.SetTitleOffset(off); a.SetLabelSize(0); a.SetTickLength(0); a.SetNdivisions(4)
+        z = h.GetZaxis(); z.SetTitle("Fraction of the true flavour [%]"); z.SetTitleFont(42); z.SetLabelFont(42); z.SetTitleSize(0.040); z.SetLabelSize(0.036); z.SetTitleOffset(1.05); z.SetNdivisions(507)
+        h.Draw("COLZ")
+        for i in range(1, 4):
+            line(i, 0, i, 4, 1, 2, ROOT.kWhite); line(0, i, 4, i, 1, 2, ROOT.kWhite)
+        for i, k in enumerate(cm["classes"]):
+            text(i + 0.5, -0.20, lab[k], 0.042, 42, 21); text(-0.06, 3.5 - i, lab[k], 0.042, 42, 32)
+            for j in range(4):
+                v = 100 * cm["pred_given_true"][i][j]
+                text(j + 0.5, 3.5 - i, f"{v:.1f}", 0.052, 62 if i == j else 42, 22, ROOT.kWhite if v > 40 else ROOT.kBlack)
+        top = 0.945 if sub else 0.948
+        text(0.235, top, "CMS #scale[0.76]{#font[52]{Simulation}}", 0.050, 62, 11, ndc=True); text(0.855, top, "2024 (13.6 TeV)", 0.040, 42, 31, ndc=True)
+        if sub:
+            text(0.235, 0.880, sub, 0.036, 42, 11, ndc=True)
+
+    cmj = f"{NN_BDT}/fakeflavor/plots/flavor_{KSSET}_nomet/flavor_{KSSET}_qcd_{MSUF}/confusion.json"
+    if not os.path.exists(cmj):
+        return
+    c = ROOT.TCanvas("c_confusion", "", 950, 800); keep.append(c)
+    confusion(json.load(open(cmj)), "confusion"); save(c, "confusion")
+    pair = [(f"{NN_BDT}/fakeflavor/plots/flavor_sv1_nomet/flavor_{k}_qcd_{MSUF}/confusion.json", t) for k, t in
+            (("sv1", "p_{T}^{corr}, |#eta|, #Sigma SV mass"), ("sv3", "p_{T}^{corr}, |#eta|, #Sigma SV mass, Jet N_{const}"))]
+    if all(os.path.exists(f) for f, _ in pair):
+        c = ROOT.TCanvas("c_confusion_pair", "", 1900, 840); keep.append(c); c.Divide(2, 1, 0.001, 0.001)
+        for k, (f, t) in enumerate(pair):
+            c.cd(k + 1); confusion(json.load(open(f)), f"confusion_{k}", sub=t)
+        save(c, "confusion_sv1_sv3")
 
 
 if os.environ.get("ONLY") == "root":

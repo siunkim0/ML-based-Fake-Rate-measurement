@@ -514,6 +514,12 @@ FEATURES_KS76 = [f for f in FEATURES_KS78 if f not in ("mu_mvaTTH", "jet_qgl")]
 # mu_jetPtRelv2 (same quantity twice)
 FEATURES_KS74 = [f for f in FEATURES_KS76 if f not in ("jet_puIdDisc", "jet_ptrel")]
 assert len(FEATURES_KS74) == 74
+# the inputs of the sv1 fake-factor network, without and with Muon_jetNDauCharged (2026-12-01): does the charged
+# multiplicity add flavour information to the three inputs?
+FEATURES_SV1 = ["mu_conept", "mu_abseta", "sv_masssum"]
+FEATURES_SV1_NCH = FEATURES_SV1 + ["mu_jetNDauCharged"]
+# the inputs of the sv3 fake-factor network: sv1 plus the number of constituents of the source jet
+FEATURES_SV3 = FEATURES_SV1 + ["jet_nconst"]
 
 FEATURE_SETS = {
     "full": FEATURES_FULL,
@@ -532,6 +538,9 @@ FEATURE_SETS = {
     "ks78": FEATURES_KS78,
     "ks76": FEATURES_KS76,
     "ks74": FEATURES_KS74,
+    "sv1": FEATURES_SV1,
+    "sv1_nch": FEATURES_SV1_NCH,
+    "sv3": FEATURES_SV3,
 }
 
 # Branches present in the ntuple that are deliberately NOT features:
