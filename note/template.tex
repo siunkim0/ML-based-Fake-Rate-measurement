@@ -45,7 +45,7 @@ It also depends on the flavour of the jet that produces the muon, which the binn
 At the same values of the binning variables, the impact-parameter significance of the muons differs between QCD multijet and top quark pair events.
 This note replaces the binned fake rate with a neural fake factor, which can use more inputs than the binned fake rate without being limited by the statistics in each bin.
 The inputs are chosen with criteria that use no closure result, and the selection adds the summed mass of the secondary vertices in the source jet and the number of constituents of the source jet to the two binning variables.
-In the closure test in top quark pair events, the ratio of predicted to observed nonprompt muons is 1.011, compared with 1.122 for the binned fake rate.
+In the closure test in the three-muon analysis region of top quark pair events, the ratio of predicted to observed events with a nonprompt muon is 1.008, compared with 1.123 for the binned fake rate.
 }
 
 % >> PDF Metadata
@@ -74,10 +74,10 @@ pdfkeywords={CMS, muon, fake rate, ML}}
 Many CMS analyses with muons in the final state have a background from nonprompt muons.
 These muons come from semileptonic decays of \PQb and \PQc hadrons, from decays in flight of pions and kaons, and from hadrons that reach the muon system.
 Simulation does not model well how often such muons pass the identification and isolation requirements.
-Analyses therefore estimate this background from control samples with the tight-to-loose method~\cite{AN-10-261}.
+Analyses therefore estimate this background with a data-driven method, the tight-to-loose method~\cite{AN-10-261}.
 
 The method uses two muon selections.
-The tight selection is the one the analysis uses.
+The tight selection is the one the analysis of Ref.~\cite{AN-25-154} uses.
 The loose selection relaxes the isolation and impact-parameter requirements of the tight selection.
 The fake rate $f$ is the probability that a nonprompt muon that passes the loose selection also passes the tight selection.
 It is measured in a region enriched in QCD multijet events, where almost all muons are nonprompt.
@@ -119,13 +119,13 @@ An input must carry information on the flavour of the source jet, which is measu
 In bins of the input, the SIP$_\text{3D}$ distribution of nonprompt muons must agree between QCD multijet and \ttbar events.
 Variables that enter the tight selection, jet taggers that use the muon impact parameter, and event-level variables are excluded before this ranking.
 The selection adds the summed mass of the secondary vertices (SV) in the source jet, the \sumsv, and the number of constituents of the source jet to $\ptcorr$ and $|\eta|$.
-With these four inputs, the overprediction in single-muon \ttbar events falls from 12.2\% to 1.1\% (Section~\ref{sec:ttclosure}).
+With these four inputs, the overprediction in single-muon \ttbar events falls from 12.2\% to 1.1\% (Section~\ref{sec:ttclosure}), and in the three-muon analysis region from 12.3\% to 0.8\% (Section~\ref{sec:trilepton}).
 
 The study uses simulated 2024 events at $\sqrt{s} = 13.6\TeV$, reconstructed in the NanoAODv15 format.
 The network is trained on muon-enriched QCD multijet events and applied to semileptonic \ttbar events.
 In NanoAODv13, the PUPPI jet reconstruction drops the jet of many soft displaced muons, which removes the source-jet information this method uses (Appendix~\ref{app:jetless}).
 Nonprompt muons in Drell--Yan events come mostly from jets from initial-state radiation and from pileup.
-They need their own input selection, and this note does not cover them.
+They need their own input selection, and this note does not cover them yet.
 
 Section~\ref{sec:samples} lists the simulated samples.
 Section~\ref{sec:objects} describes the reconstruction and selection of the electrons, muons, jets, and \ptmiss, and Section~\ref{sec:selection} defines the event regions.
@@ -144,9 +144,8 @@ This note uses no collision data.
 
 The Monte Carlo (MC) simulated samples are listed in Table~\ref{tab:samples}.
 The QCD multijet samples, which require a generated muon, give the measurement region of the binned map and the training sample of the neural fake factor.
-The semileptonic \ttbar sample gives the application region of the closure test, and the dileptonic \ttbar sample gives the three-muon events of Section~\ref{sec:trilepton}.
+The semileptonic \ttbar sample gives the application region of the closure test, and the dileptonic \ttbar sample gives the analysis region (Section~\ref{sec:anareg}).
 % TODO: confirm the MuEnriched filter threshold in McM; the 5 GeV comes from the Run3Summer23 sample name (MuEnrichedPt5).
-XSDB has no cross sections for the Summer24 QCD multijet samples yet, so the values of the Run3Summer23 samples with the same $\hat{p}_\mathrm{T}$ bins are used.
 The expected and observed yields of a closure test come from the same sample, so their ratio depends on neither the integrated luminosity nor the \ttbar cross section.
 The relative cross sections of the QCD multijet samples do matter, because they set the mixture of $\hat{p}_\mathrm{T}$ bins from which the fake rate is measured and the network is trained.
 
@@ -192,7 +191,7 @@ QCD multijet & \texttt{/QCD\_Bin-PT-15to20\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_py
 The QCD multijet samples are the central NanoAODv15 datasets, and the \ttbar samples are private NanoAODv15 productions with the same schema.
 Both are stored in the RNTuple format.
 One row is written per event that passes a preselection looser than the measurement region of Section~\ref{sec:measreg}.
-The event must pass the noise filters and the jet veto map, and it must have exactly one loose muon, no veto electron, and an away jet with $\pt > 30\GeV$.
+The event must pass the noise filters and the jet veto map, and it must have exactly one loose muon, no electron that passes the veto selection, and an away jet with $\pt > 30\GeV$.
 It must also pass the Mu8 or the Mu17 trigger with the muon \pt and \ptcorr requirements of that trigger.
 The row holds the loose muon, its source jet and the secondary vertices in that jet (Section~\ref{sec:jets}), the event variables, the generator-level labels, and one event weight for each trigger.
 
@@ -224,8 +223,7 @@ The discriminant is trained with and without isolation variables, and this note 
 
 This note uses electrons only to reject events.
 A veto electron has $\pt > 10\GeV$ and $|\eta| < 2.5$ outside the transition region between the barrel and the endcaps, and it passes the requirements of Table~\ref{tab:vetoele}.
-The selection follows the Run 3 loose electron selection of Ref.~\cite{AN-25-154}, with three changes.
-The requirement on $\text{SIP}_\text{3D}$ is $< 6$ instead of $< 8$.
+The selection follows the Run 3 loose electron selection of Ref.~\cite{AN-25-154}, with two changes.
 The standard NanoAODv15 does not store $\Delta\eta_\text{in}$, $\Delta\phi_\text{in}$, or the ECAL and HCAL particle-flow cluster isolation.
 The requirement on $\Delta\eta_\text{in}$ is therefore applied to $\eta_\text{SC} - \eta$, and the other three requirements are dropped.
 % SIP3D < 6: AN-25-154 Table 10 prints < 8, but the AN analysis code (choij1589/SKNanoAnalyzer, Pass_HcToWALooseRun3) uses < 6
@@ -377,6 +375,7 @@ The measurement and application regions have no requirement on \ptmiss or \mT (S
 
 The measurement region and the application region use the objects of Section~\ref{sec:objects} and the same event selection.
 They differ only in the simulated process.
+The analysis region (Section~\ref{sec:anareg}) has its own selection.
 
 \subsection{Measurement region in QCD multijet events}\label{sec:measreg}
 
@@ -396,7 +395,7 @@ The event selection is the following:
 \begin{itemize}
 \item the event passes the noise filters and the jet veto map (Section~\ref{sec:jets});
 \item the event has exactly one loose muon;
-\item the event has no veto electron (Section~\ref{sec:electrons});
+\item the event has no electron that passes the veto selection (Section~\ref{sec:electrons});
 \item the event has at least one away jet, which is a selected jet with $\pt > 40\GeV$ and $\Delta R > 0.7$ from the muon.
 \end{itemize}
 
@@ -410,12 +409,28 @@ The measurement region holds 5\,931\,309 simulated nonprompt loose muons.
 \subsection{Application region in top quark pair events}\label{sec:appreg}
 
 The application region is the selection of Section~\ref{sec:measreg} applied to the \ttbar sample.
-It uses the same triggers, exactly one loose muon, no veto electron, and an away jet, and it has no \ptmiss or \mT requirement.
+It uses the same triggers, exactly one loose muon, no electron that passes the veto selection, and an away jet, and it has no \ptmiss or \mT requirement.
 The two regions differ only in the process that produces the events.
 A closure test in this region therefore measures how well a fake rate measured in QCD multijet events transfers to \ttbar events.
 The region holds 1\,361\,812 simulated nonprompt loose muons.
 These events are called single-muon \ttbar events in this note.
 The tight muons among them give the observed yield, and the loose-but-not-tight muons receive the fake factor (Section~\ref{sec:closure}).
+
+\subsection{Analysis region in top quark pair events}\label{sec:anareg}
+
+The single-muon \ttbar events have the same event selection as the measurement region.
+An analysis applies the fake factor in a signal region with other triggers, more leptons, and more jets.
+The analysis region of this note is the three-muon signal region of Ref.~\cite{AN-25-154}.
+
+It is selected in dileptonic \ttbar events, in which two muons come from the \PW boson decays and the third one is nonprompt.
+The event must have exactly three loose muons, with $\pt > 20$, 10, and 10\GeV and a sum of charges of $\pm 1$, and no electron that passes the veto selection.
+Both pairs of muons of opposite charge must have a mass above 12\GeV, computed with \ptcorr.
+The event must pass the dimuon trigger \texttt{HLT\_Mu17\_TrkIsoVVL\_Mu8\_TrkIsoVVL\_DZ\_Mass3p8}, which is not prescaled.
+It must have at least two jets with $\pt > 20\GeV$ and $|\eta| < 2.5$, and at least one of them must be tagged as a \PQb jet.
+Reference~\cite{AN-25-154} uses the medium working point of the DeepJet algorithm.
+For 2024, the b-tagging group provides working points only for the UParT algorithm, so this note uses its medium working point.
+The other requirements follow Section~\ref{sec:measreg} and Ref.~\cite{AN-25-154}.
+The events with three tight muons, at least one of them nonprompt, give the observed yield, and the events with at least one loose-but-not-tight muon receive the fake factors (Section~\ref{sec:trilepton}).
 
 \section{The binned fake-rate method and its limits}\label{sec:binned}
 
@@ -654,7 +669,7 @@ The loss is the weighted binary cross-entropy averaged over the muons of a batch
 The last term is the penalty on the output in Eq.~(12) of Ref.~\cite{NeuralFF}, and this note sets $\lambda = 0$.
 The penalty pulls $q$ toward zero, which pulls $f$ toward 0.5.
 The binned map has $f < 0.5$ in every cell except those of the lowest \ptcorr bin (Fig.~\ref{fig:frmap}), so the penalty biases $f$ upward.
-In an earlier Run~2 study, $\lambda = 0.01$ raised the average fake rate on the QCD multijet test sample to 1.08 times its true value for both input sets that were compared, whereas $\lambda = 0$ gave the true value within 0.2\%.
+In an earlier Run~2 study, $\lambda = 0.01$ raised the average fake rate on the QCD multijet test sample by 8\% for both input sets that were compared, whereas $\lambda = 0$ gave the true value within 0.2\%.
 The QCD multijet samples have only positive generator weights (Section~\ref{sec:skim}), so every muon enters the loss with a positive weight.
 
 \subsection{Training sample, data split, and model selection}\label{sec:training}
@@ -832,8 +847,8 @@ Figure~\ref{fig:flavgain} shows the flavour score against the transfer score.
 A variable is selected in three steps: it is not excluded (Section~\ref{sec:excluded}), its transfer score is above 19.6 (Section~\ref{sec:cvm}), and it has the largest gain in a flavour BDT (Section~\ref{sec:flavgain}) among the variables that remain.
 The last step is applied to the flavour BDT trained on QCD multijet events and to the one trained on \ttbar events.
 
-With the BDT trained on QCD multijet events (Fig.~\ref{fig:gainrank}), the first variables that pass the transfer requirement, in order of decreasing gain, are the DeepJet \PQb score, the soft-muon MVA score, and the DeepJet CvL score.
-All three are excluded.
+With the BDT trained on QCD multijet events (Fig.~\ref{fig:gainrank}), four variables have a larger gain than the \sumsv: in order of decreasing gain, the DeepJet \PQb score, the soft-muon MVA score, the DeepJet CvB score, and the DeepJet CvL score.
+All four are excluded, and the CvB score, with a transfer score of 17.2, also fails the transfer requirement.
 The next variable is the \sumsv, with a gain of 471.9.
 Its transfer score is 72.7, above 19.6, so the \sumsv passes the transfer requirement.
 Computed over all loose nonprompt muons, with the muons without a secondary vertex and the jet-less muons in bins of their own, the score is 29.3, against 19.6 without binning.
@@ -1002,18 +1017,7 @@ All & 100 & $1.002 \pm 0.005$ & $1.001 \pm 0.005$ & 100 & $1.122 \pm 0.003$ & $1
 
 \subsection{Three-muon top quark pair events}\label{sec:trilepton}
 
-The single-muon \ttbar events have the same event selection as the measurement region.
-An analysis applies the fake factor in a signal region with other triggers, more leptons, and more jets.
-This section tests the closure in such a region, the three-muon signal region of Ref.~\cite{AN-25-154}, in which that reference tests its closure too.
-
-The test uses dileptonic \ttbar events, in which two muons come from the \PW boson decays and the third one is nonprompt.
-The event must have exactly three loose muons, with $\pt > 20$, 10, and 10\GeV and a sum of charges of $\pm 1$, and no veto electron.
-Both pairs of muons of opposite charge must have a mass above 12\GeV, computed with \ptcorr.
-The event must pass the dimuon trigger \texttt{HLT\_Mu17\_TrkIsoVVL\_Mu8\_TrkIsoVVL\_DZ\_Mass3p8}, which is not prescaled.
-It must have at least two jets with $\pt > 20\GeV$ and $|\eta| < 2.5$, and at least one of them must be tagged as a \PQb jet.
-Reference~\cite{AN-25-154} uses the medium working point of the DeepJet algorithm.
-For 2024, the b-tagging group provides working points only for the UParT algorithm, so this note uses its medium working point.
-The other requirements follow Section~\ref{sec:selection} and Ref.~\cite{AN-25-154}.
+This section tests the closure in the analysis region of Section~\ref{sec:anareg}, the three-muon signal region of Ref.~\cite{AN-25-154}, in which that reference tests its closure too.
 
 The expected number is Eq.~(\ref{eq:multilepton}): each event with at least one muon that fails the tight selection enters with the weight $-\prod_n[-F(\vec{x}_n)]$ over its failing muons.
 The binned map and the network are those of the single-muon test, and nothing is measured again.
