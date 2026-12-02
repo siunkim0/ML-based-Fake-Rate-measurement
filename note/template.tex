@@ -228,7 +228,7 @@ The standard NanoAODv15 does not store $\Delta\eta_\text{in}$, $\Delta\phi_\text
 The requirement on $\Delta\eta_\text{in}$ is therefore applied to $\eta_\text{SC} - \eta$, and the other three requirements are dropped.
 % SIP3D < 6: AN-25-154 Table 10 prints < 8, but the AN analysis code (choij1589/SKNanoAnalyzer, Pass_HcToWALooseRun3) uses < 6
 % since 7765ffc (2025-09-17, "prepare for ANv4") and still at 77eb17f (2026-07-02, "freeze code for ANv13"), with the MVA cuts of Table 10.
-% CMSSNU/SKNanoAnalyzer has < 8 with other MVA cuts (0.5, -0.8, -0.5). < 6 confirmed on 2026-11-30.
+% CMSSNU/SKNanoAnalyzer has < 8 with other MVA cuts (0.5, -0.8, -0.5). < 6 confirmed on 2026-11-30, and by the AN author on 2026-12-02.
 % Source for the missing variables: CMSSW_15_0_X PhysicsTools/NanoAOD/python/electrons_cff.py, where DeltaEtaInSC, DeltaPhiInSeed,
 % ecalPFClusIso and hcalPFClusIso are only in _eleVarsExtra (added by egamma_custom_cff.addExtraEGammaVarsCustomize).
 
@@ -695,8 +695,7 @@ The training is deterministic for a fixed seed: a second training of this networ
 \subsection{Feature selection rules}\label{sec:rules}
 
 The closure test in \ttbar events (Section~\ref{sec:closure}) measures how well the fake factor transfers from QCD multijet events.
-If the inputs were chosen by their closure in \ttbar events, the test would no longer be independent of the choice.
-This note therefore chooses the inputs with criteria that are independent of the closure result: they are computed from simulated muons and use neither the neural fake factor nor any closure ratio.
+This note chooses the inputs with criteria that are independent of the closure result: they are computed from simulated muons and use neither the neural fake factor nor any closure ratio.
 The first score measures how well the SIP$_\text{3D}$ distributions of QCD multijet and \ttbar events agree once the muons are binned in the variable (Section~\ref{sec:cvm}), and a variable must pass a requirement on it.
 The second measures how much information a variable carries on the flavour of the source jet (Section~\ref{sec:flavgain}), and it ranks the variables.
 Its gain is computed with a flavour BDT trained on QCD multijet events and with one trained on \ttbar events, and the first admissible variable in each of the two rankings is selected.
@@ -718,7 +717,6 @@ The excluded variables are SIP$_\text{3D}$ and $I_\text{mini}$ themselves, the o
 The isolation variables are the relative particle-flow isolation in cones of $\Delta R = 0.3$ and 0.4 and its charged part, the relative tracker isolation, the isolation relative to the source jet, the muon energy fraction of the source jet, the fraction of the source-jet \pt carried by muons, the ratio of the muon \pt to the source-jet \pt, and the muon momentum transverse to the source jet.
 The impact-parameter variables are the three-dimensional, transverse, and longitudinal impact parameters, with their uncertainties and significances.
 The muon \pt is also excluded, because together with \ptcorr it gives $I_\text{mini}$ through Eq.~(\ref{eq:conept}).
-In an earlier Run~2 study, the three-dimensional impact parameter had a correlation of 0.62 with $|\text{SIP}_\text{3D}|$, and the quadrature sum of the transverse and longitudinal impact-parameter significances had a correlation of 0.95.
 
 The second kind is the outputs of multivariate discriminants.
 The DeepJet tagger uses the impact parameters of the tracks in the jet, and the muon track is one of them.
@@ -760,10 +758,6 @@ The exclusions of Section~\ref{sec:excluded} leave 15 of them: the \sumsv, 11 ot
 The requirement is a necessary condition. It alone does not make a variable an input, because it uses no information on the flavour.
 An excess below 0.1 is no evidence of transfer either: the muon $\phi$ and the pileup variables, which are not related to the jet of the muon, have scores between 19.59 and 19.66.
 The inputs \ptcorr and $\eta$ have scores of 16.6 and 19.3 and do not pass, but they are kept in any case (Section~\ref{sec:rules}).
-
-The scores of the secondary-vertex variables other than their number use only the muons with a secondary vertex, for which the score without binning is about 70.
-Computed over all loose nonprompt muons, with the muons without a secondary vertex and the jet-less muons in bins of their own, these scores lie between 25.0 and 29.5.
-With such bins for the variables of the source jet too, all scores refer to the same muons, and the same 31 variables pass.
 
 \begin{figure}[htbp]
 \centering

@@ -114,7 +114,7 @@ if want 4 15 16; then
 fi
 if want 14; then
 	echo "Figure 14: closure in QCD multijet events"
-	closure qcd1L
+	closure qcd1L --ratio-range 0.5,1.5
 	keep closure_nn_qcd_ptcorr.png $C/qcd1L/2024/closure_sv3_mu_conept.png
 	keep closure_nn_qcd_eta.png $C/qcd1L/2024/closure_sv3_mu_eta.png
 fi
