@@ -191,7 +191,7 @@ QCD multijet & \texttt{/QCD\_Bin-PT-15to20\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_py
 The QCD multijet samples are the central NanoAODv15 datasets, and the \ttbar samples are private NanoAODv15 productions with the same schema.
 Both are stored in the RNTuple format.
 One row is written per event that passes a preselection looser than the measurement region of Section~\ref{sec:measreg}.
-The event must pass the noise filters and the jet veto map, and it must have exactly one loose muon, no electron that passes the veto selection, and an away jet with $\pt > 30\GeV$.
+The event must pass the noise filters and the jet veto map, and it must have exactly one loose muon, no electron that passes the veto selection, and an away jet with $\pt > 30\GeV$, which is below the 40\GeV of the measurement region so that the threshold can be lowered to 30\GeV for a systematic variation of the fake rate.
 It must also pass the Mu8 or the Mu17 trigger with the muon \pt and \ptcorr requirements of that trigger.
 The row holds the loose muon, its source jet and the secondary vertices in that jet (Section~\ref{sec:jets}), the event variables, the generator-level labels, and one event weight for each trigger.
 
