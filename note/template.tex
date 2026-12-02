@@ -890,6 +890,8 @@ The area under the receiver operating characteristic curve rises from 0.583 to 0
 The variable is defined only for muons whose source jet has a secondary vertex, which carry 31\% of the weight of the QCD multijet muons.
 On average, the rise in the fraction of correctly assigned muons is a fifth of that with the number of constituents, 0.25 against 1.37 points, so the number of constituents is selected and $\Delta R(\text{SV}, \text{Jet})$ is not.
 The inputs of the neural fake factor in this note are \ptcorr, $|\eta|$, the \sumsv, and the number of constituents of the source jet.
+The other 13 admissible variables that pass the transfer requirement are not used.
+Each additional input is another variable whose description in data has to be validated before the network is applied to data, so this note keeps the inputs that the two rankings select and leaves larger input sets to a later study (Section~\ref{sec:summary}).
 
 \begin{figure}[htbp]
 \centering
