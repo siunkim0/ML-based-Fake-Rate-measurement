@@ -99,6 +99,16 @@ YLAB = ("1 / <CvM>   (higher = QCD and ttbar more alike at fixed X)" if INV
         else "transfer = CvM(no conditioning) / <CvM>   (higher = better, 1 = no change)")
 # reference = "no conditioning": 1 for the transfer ratio; for 1/<CvM> the 1/CvM of ALL fake muons (a full-population feature's marginal)
 REF = 1.0 / next(r["marg"] for r in rows if r["xname"] == "MuPt") if INV else 1.0
+# the transfer requirement of the note is on both variables of the tight selection: the score of the other one (I_mini for a SIP3D run,
+# SIP3D for an I_mini run) comes from the same x binning in the twin folder, and a variable must exceed both no-binning values
+KSO = KSDIR.replace(KSPRE, "ks_binbybin_QCDvsTTLJ" if YV == "miniiso" else "ks_binbybin_MiniIso_QCDvsTTLJ")
+OTHER, REFO = {}, None
+if INV and os.path.exists(f"{KSO}/ks_bin_incl.json"):
+    _ko = json.load(open(f"{KSO}/ks_bin_incl.json"))
+    OTHER = {x2br[x]: 1.0 / sc[0] for x, r in _ko.items() if x in x2br and (sc := transfer(r))}
+    REFO = 1.0 / transfer(_ko["MuPt"])[1]
+    print(f"transfer requirement on {YNAME} (> {REF:.3f}) and the other variable (> {REFO:.3f}): {sum(r['ys'] > REF for r in rows)} and "
+          f"{sum(OTHER.get(r['branch'], 0) > REFO for r in rows)} pass, {sum(r['ys'] > REF and OTHER.get(r['branch'], 0) > REFO for r in rows)} both")
 
 
 def quad(gx, gmed, y):
@@ -428,7 +438,12 @@ def root_figs():
                 grp = [g for g in COL if only is None or any(r["group"] == g for r in part)]
                 lx, ly = (0.45, 6.4) if only is None else (1.00, 5.15)
                 if only is not None:
-                    text(lx * vmax, ly + 1.45, f"Transfer score > {REF:.1f}", 0.034)
+                    if REFO is None:
+                        text(lx * vmax, ly + 1.45, f"Transfer score > {REF:.1f}", 0.034)
+                    else:   # both variables of the tight selection, in two lines
+                        y1, y2 = ("SIP_{3D}", "I_{mini}") if YV == "sip3d" else ("I_{mini}", "SIP_{3D}")
+                        text(lx * vmax, ly + 2.15, f"Transfer score > {REF:.1f} ({y1})", 0.034)
+                        text(lx * vmax, ly + 1.45, f"and > {REFO:.1f} ({y2})", 0.034)
                 for n, g in enumerate(grp):   # legend, in frame coordinates
                     yy = ly - 1.25 * n
                     b = ROOT.TBox(lx * vmax, yy - 0.32, (lx + 0.06) * vmax, yy + 0.32); b.SetFillColor(col[g]); b.SetLineColor(ROOT.kBlack); b.Draw("l"); keep.append(b)
@@ -438,10 +453,11 @@ def root_figs():
     ranked("gain_qcd", "Gain in the flavour BDT", "gain_qcd")
     ranked("gain_ttlj", "Gain in the flavour BDT (t#bar{t})", "gain_ttlj")
     if INV:
-        usable = lambda r: r["ys"] > REF and r["branch"] not in EXCLUDED and r["group"] not in ("event", "tagger")
+        usable = lambda r: (r["ys"] > REF and (REFO is None or OTHER.get(r["branch"], 0) > REFO)
+                            and r["branch"] not in EXCLUDED and r["group"] not in ("event", "tagger"))
         ranked("gain_qcd", "Gain in the flavour BDT", "gain_qcd_pass", only=usable)
         ranked("gain_ttlj", "Gain in the flavour BDT (t#bar{t})", "gain_ttlj_pass", only=usable)
-    ranked("ys", "Transfer score 1/<#hat{C}>", "invcvm", REF)
+    ranked("ys", "Transfer score 1/<#hat{C}>" + ("" if YV == "sip3d" else ", I_{mini}"), "invcvm", REF)
 
     # ---- plane, linear axes, with the crowded low-gain region in an inset
     gmed = float(np.median([r["gain_qcd"] for r in rows])); XCUT = 200.

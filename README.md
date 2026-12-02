@@ -91,11 +91,13 @@ MEASREG=0 TREELAYOUT=v15 TREEBASE=$SKNANO_OUTPUT/fake/MakeTree_MatchWP_KS JETLES
 ```bash
 for S in QCD TTLJ;    do env $X MEASREG=0 VERSION=v22_2024_KS_nomet YHI=5 SAMPLE=$S FAKEONLY=1 SIP3DX=1 python fakesel_overlay.py; done   # h2.root
 for S in QCD TTLJ;    do env $X MEASREG=0 VERSION=v22_2024_KS_nomet_x2 XNBMULT=2 YHI=5 SAMPLE=$S FAKEONLY=1 SIP3DX=1 python fakesel_overlay.py; done
+for S in QCD TTLJ;    do env $X MEASREG=0 VERSION=v22_2024_KS_nomet_x2 XNBMULT=2 SAMPLE=$S FAKEONLY=1 SIP3DX=1 YVAR=miniiso python fakesel_overlay.py; done   # h2.root, I_mini
 for S in QCD TTLJ DY; do env $X VERSION=v22_2024_KS SAMPLE=$S FAKEONLY=1 python fakesel_overlay.py; done          # 1D panels
 TREE2D=1 COMPARE=TTLJ_QCD ERAS=2024 TREEERA=2024_KS_nomet VOLUME=2 python corr2d_compare.py                      # figure 3
 TREE2D=1 COMPARE=TTLJ_QCD ERAS=2024 TREEERA=2024_KS_nomet TREEEVENTS=1 XONLY=IP3DErr,InvIP3DErr,NAwayJet40,NAwayJetB40 python corr2d_compare.py
 TREE2D=1 COMPARE=TTLJ_QCD ERAS=2024 TREEERA=2024_KS_nomet TREEEVENTS=1 TREENORM=1 XONLY=JetNConst python corr2d_compare.py
 for H in 2024_KS_nomet 2024_KS_nomet_x2; do ERA=2024 H2TAG=$H python ks_binbybin.py; done                                   # CvM per feature
+for Y in sip3d miniiso; do ERA=2024 H2TAG=2024_KS_nomet_x2 YVAR=$Y ALLMU=1 python ks_binbybin.py; done                    # note Figures 5, 6: all loose muons
 ```
 Run the rest of figure 4 and figure 5 in the venv:
 ```bash

@@ -1,4 +1,4 @@
-import ROOT, os, json
+import ROOT, os, json, re
 import numpy as np
 ROOT.gROOT.SetBatch(True)
 ROOT.gErrorIgnoreLevel = ROOT.kError
@@ -18,7 +18,12 @@ ERA = os.environ.get('ERA', '2017')
 YN = "MiniIso" if os.environ.get('YVAR', 'sip3d') == 'miniiso' else "SIP3D"   # y 변수 (fakesel_overlay.py YVAR)
 YDIR = "miniisox" if YN == "MiniIso" else "sip3dx"
 H2TAG = os.environ.get('H2TAG', ERA)   # e.g. 2022EE_Run2WP -> plots/old/v22_2022EE_Run2WP
-OUTDIR = f"{PLOTS}/v22_Run2/ks_cvm/ks_binbybin_" + ("MiniIso_" if YN == "MiniIso" else "") + f"QCDvsTTLJ_{H2TAG}"
+# ALLMU=1: every variable on all loose nonprompt muons (definition C of the analysis note). The muons for which X is not defined
+# get bins of their own after the x bins: the jet-less muons for a jet variable, and for an SV variable also the muons with a jet
+# but no SV. They come from the h2 of the same file: all = h2 vs MuPt, with a jet = h2 vs JetPt; the sets are disjoint, so the
+# contents and sum w^2 subtract exactly. Inclusive set only.
+ALLMU = os.environ.get('ALLMU', '0') == '1'
+OUTDIR = f"{PLOTS}/v22_Run2/ks_cvm/ks_binbybin_" + ("MiniIso_" if YN == "MiniIso" else "") + f"QCDvsTTLJ_{H2TAG}" + ("_allmu" if ALLMU else "")
 os.makedirs(OUTDIR, exist_ok=True)
 
 SETS = ["", "b", "c", "uds", "g", "jetless"]
@@ -43,6 +48,20 @@ def cvm_arr(q, t):
     return float(np.sqrt(np.sum(dF * dF * 0.5 * (fq + ft))))
 
 
+def yarr(h2):   # y contents and sum w^2 of h2 summed over all x, under- and overflow included; y bins 1..N
+    n = h2.GetNbinsY(); c = np.zeros(n); v = np.zeros(n)
+    for ix in range(0, h2.GetNbinsX() + 2):
+        for iy in range(1, n + 1):
+            c[iy - 1] += h2.GetBinContent(ix, iy); v[iy - 1] += h2.GetBinError(ix, iy) ** 2
+    return c, v
+
+
+if ALLMU:   # the extra filter of each x variable in the SIP3DX_VARS table of fakesel_overlay.py: "" | JET | SV... | other
+    _src = open(f"{TOOLS}/fakesel_overlay.py").read(); _i = _src.index("SIP3DX_VARS = {"); _j = _src.index("\n}", _i)
+    FILT = {x: f.strip() for x, f in re.findall(r'^\s*"(\w+)":\s*\("\w+",\s*"[^"]*",\s*(?:\([^)]*\)|_I\([^)]*\)),\s*([^,]+),\s*"\w+"\)',
+                                                  _src[_i:_j], re.M)}
+
+
 def eff_n(h):
     s2 = 0.0
     for b in range(1, h.GetNbinsX() + 1):
@@ -51,7 +70,7 @@ def eff_n(h):
     return (h.Integral() ** 2 / s2) if s2 > 0 else 0.0
 
 
-for SET in SETS:
+for SET in (SETS[:1] if ALLMU else SETS):
     tag = SET or "incl"
     sub = f"{YDIR}_{SET}" if SET else YDIR
     pQ = os.path.join(PLOTS, "old", f"v22_{H2TAG}", "QCD", "pfMatchedJet_fake", sub, "h2.root")
@@ -88,7 +107,22 @@ for SET in SETS:
                 ps.append(pyQ.KolmogorovTest(pyT, ""))
                 Ds.append(pyQ.KolmogorovTest(pyT, "M"))
                 Cs.append(cvm(h2Q, h2T, ix))
-        nskip = sum(1 for p in ps if p is None)
+        nextra = 0
+        if ALLMU and FILT.get(xname, '""') != '""':
+            if "ALL" not in dir():   # all muons and muons with a jet, once per file
+                ALL = [yarr(fQ.Get(f"h2_{YN}_vs_MuPt")), yarr(fT.Get(f"h2_{YN}_vs_MuPt"))]
+                JETS = [yarr(fQ.Get(f"h2_{YN}_vs_JetPt")), yarr(fT.Get(f"h2_{YN}_vs_JetPt"))]
+            (aq, vaq), (at, vat) = ALL; (jq, vjq), (jt, vjt) = JETS
+            (xq, vxq), (xt_, vxt) = yarr(h2Q), yarr(h2T)
+            f = FILT[xname]
+            extra = ([((aq - jq, vaq - vjq), (at - jt, vat - vjt))] if f == "JET" else
+                     [((jq - xq, vjq - vxq), (jt - xt_, vjt - vxt)), ((aq - jq, vaq - vjq), (at - jt, vat - vjt))] if f.startswith("SV") else
+                     [((aq - xq, vaq - vxq), (at - xt_, vat - vxt))])
+            for (q, vq), (t, vt) in extra:
+                neffQ = q.sum() ** 2 / vq.sum() if vq.sum() > 0 else 0.0; neffT = t.sum() ** 2 / vt.sum() if vt.sum() > 0 else 0.0
+                xc.append(float("nan")); nq.append(neffQ); nt.append(neffT); ps.append(None); Ds.append(None)
+                Cs.append(cvm_arr(q, t) if neffQ >= NEFFMIN and neffT >= NEFFMIN else None); nextra += 1
+        nskip = sum(1 for c in Cs if c is None)
         # x 를 하나로 합친(= feature 조건 없는) SIP3D 비교: <CvM> 의 기준값 (x 범위 안의 bin 1..nb 만)
         mQ = h2Q.ProjectionY(f"mQ_{tag}_{xname}", 1, nb); mQ.SetDirectory(0)
         mT = h2T.ProjectionY(f"mT_{tag}_{xname}", 1, nb); mT.SetDirectory(0)
@@ -96,7 +130,7 @@ for SET in SETS:
         cm = cvm_arr(np.array([mQ.GetBinContent(i) for i in range(1, ny + 1)]),
                      np.array([mT.GetBinContent(i) for i in range(1, ny + 1)]))
         out[xname] = dict(title=xt, group=grp, xcenters=xc, p=ps, D=Ds, CvM=Cs, CvM_marg=cm, neffQ_marg=eff_n(mQ), neffT_marg=eff_n(mT),
-                           neffQ=nq, neffT=nt, nbins=nb, nskip=nskip)
+                           neffQ=nq, neffT=nt, nbins=nb, nskip=nskip, nextra=nextra)
         nfeat += 1
     with open(os.path.join(OUTDIR, f"ks_bin_{tag}.json"), "w") as f:
         json.dump(out, f)

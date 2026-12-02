@@ -58,7 +58,8 @@ keep() {
 TREES=$SKNANO_OUTPUT/fake/MakeTree_MatchWP_KS
 OVERLAY="TREEDIR=$TREES TREESUB=2024 TAG=none ERA=2024 FAKEONLY=1"
 PROF=transfer/plots/v22_Run2/profiles_SIP3D/compare_TTLJ_QCD_fakeregion_2024_KS_nomet_note   # its own tag: two variables only
-KS=transfer/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2
+KS=transfer/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2_allmu          # transfer scores on all loose nonprompt muons
+KSI=transfer/plots/v22_Run2/ks_cvm/ks_binbybin_MiniIso_QCDvsTTLJ_2024_KS_nomet_x2_allmu  # the same with I_mini
 JL=neuralff/plots/jetless/fr_selection_2017_2022EE_2024
 
 if want 1; then
@@ -139,21 +140,25 @@ if want 17 18; then
 	done
 fi
 
-if want 5 6 7 8 9 10 11 12; then
-	echo "Figures 5 to 12: transfer score and flavour BDT"
-	root fig5to12 "$ROOT/transfer" RUN=2024_nomet YDEF=invcvm XB=_x2 ONLY=root python build_gain_score.py
+if want 5 7 8 9 10 11 12; then
+	echo "Figures 5, 7 to 12: transfer score (SIP3D) and flavour BDT"
+	root fig5to12 "$ROOT/transfer" RUN=2024_nomet YDEF=invcvm XB=_x2_allmu ONLY=root python build_gain_score.py
 	if want 5; then keep transfer_rank.pdf $KS/root_invcvm.pdf; fi
-	if want 6; then keep bdt_confusion.pdf $KS/root_confusion.pdf; fi
-	if want 7; then keep bdt_gain_rank.pdf $KS/root_gain_qcd.pdf; fi
-	if want 8; then keep bdt_gain_rank_tt.pdf $KS/root_gain_ttlj.pdf; fi
-	if want 9; then keep bdt_gain_rank_pass.pdf $KS/root_gain_qcd_pass.pdf; fi
-	if want 10; then keep bdt_gain_rank_tt_pass.pdf $KS/root_gain_ttlj_pass.pdf; fi
-	if want 11; then keep flavgain_vs_invcvm.pdf $KS/root_plane.pdf; fi
+	if want 7; then keep bdt_confusion.pdf $KS/root_confusion.pdf; fi
+	if want 8; then keep bdt_gain_rank.pdf $KS/root_gain_qcd.pdf; fi
+	if want 9; then keep bdt_gain_rank_tt.pdf $KS/root_gain_ttlj.pdf; fi
+	if want 10; then keep bdt_gain_rank_pass.pdf $KS/root_gain_qcd_pass.pdf; fi
+	if want 11; then keep bdt_gain_rank_tt_pass.pdf $KS/root_gain_ttlj_pass.pdf; fi
 	if want 12; then keep bdt_confusion_sv1_sv3.pdf $KS/root_confusion_sv1_sv3.pdf; fi
+fi
+if want 6; then
+	echo "Figure 6: transfer score (I_mini)"
+	root fig6 "$ROOT/transfer" YVAR=miniiso RUN=2024_nomet YDEF=invcvm XB=_x2_allmu ONLY=root python build_gain_score.py
+	keep transfer_rank_iso.pdf $KSI/root_invcvm.pdf
 fi
 if want 13; then
 	echo "Figure 13: confusion matrices with dR(SV, jet)"
-	root fig13 "$ROOT/transfer" PAIR=sv1_drsv RUN=2024_nomet YDEF=invcvm XB=_x2 ONLY=root python build_gain_score.py
+	root fig13 "$ROOT/transfer" PAIR=sv1_drsv RUN=2024_nomet YDEF=invcvm XB=_x2_allmu ONLY=root python build_gain_score.py
 	keep bdt_confusion_sv1_drsv.pdf $KS/root_confusion_sv1_sv1_drsv.pdf
 fi
 

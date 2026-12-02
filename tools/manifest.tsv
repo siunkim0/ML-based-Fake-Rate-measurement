@@ -45,6 +45,8 @@ fakeflavor/plots/flavor_sv1_nomet/flavor_sv3_qcd_r24wp_nomet/confusion.json	/dat
 fakeflavor/plots/flavor_sv1_nomet/flavor_sv1_drsv_qcd_r24wp_nomet/confusion.json	/data6/Users/snuintern2/BDT/fakeflavor/plots/flavor_sv1_nomet/flavor_sv1_drsv_qcd_r24wp_nomet/confusion.json
 transfer/plots/v22_Run2/ks_cvm/gain_ks74_r24wp_nomet.json	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/ks_cvm/gain_ks74_r24wp_nomet.json
 transfer/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2/ks_bin_incl.json	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2/ks_bin_incl.json
+transfer/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2_allmu/ks_bin_incl.json	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2_allmu/ks_bin_incl.json
+transfer/plots/v22_Run2/ks_cvm/ks_binbybin_MiniIso_QCDvsTTLJ_2024_KS_nomet_x2_allmu/ks_bin_incl.json	/data6/Users/snuintern2/hi/track/Tools/plots/v22_Run2/ks_cvm/ks_binbybin_MiniIso_QCDvsTTLJ_2024_KS_nomet_x2_allmu/ks_bin_incl.json
 neuralff/context/session_2026-11/logs/train_qcd24wp_sv3.log	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/logs/train_qcd24wp_sv3.log
 neuralff/context/session_2026-11/logs/train_qcd24wp_paper5.log	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/logs/train_qcd24wp_paper5.log
 neuralff/context/session_2026-11/logs/train_qcd24wp_sv1.log	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-11/logs/train_qcd24wp_sv1.log

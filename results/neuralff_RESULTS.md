@@ -5613,3 +5613,58 @@ before `sv3` was printed: (0, 40, 60, 80, 200), (0, 80, 100, 150, 200), (10, 20,
 
 Files: `plots/idcase/run2024_tt3L_sv3/{2024,2024_truthfake}.npz`. Not computed: the spread over training seeds.
 
+
+## 4as. Transfer score with mini-isolation in place of SIP3D: do the inputs pass? (2026-12-02)
+
+Question of the user: the inputs should also pass a transfer requirement on the second variable of the tight selection, I_mini.
+Same chain as the SIP3D score of the note (§4aq, definition A), with `YVAR=miniiso`: `fakesel_overlay.py` (`MEASREG=0
+VERSION=v22_2024_KS_nomet_x2 XNBMULT=2 FAKEONLY=1 SIP3DX=1`, y = I_mini in 600 bins over 0 to 0.6; loose muons have I_mini < 0.4),
+`ks_binbybin.py` (`H2TAG=2024_KS_nomet_x2`), `build_gain_score.py` (`RUN=2024_nomet YDEF=invcvm XB=_x2 ONLY=root`). Same muons as
+the SIP3D histograms: the x edges of all 87 common variables are identical and the weighted counts per x bin agree to 4e-15.
+Requirement: score above the score of all loose nonprompt muons without binning (marginal of mu_pt), as for SIP3D.
+
+| | REF | `sv_masssum` | `jet_nconst` | pass (of 74) | admissible that pass |
+|---|---|---|---|---|---|
+| SIP3D (note, reproduced) | 19.606 | 72.72 (+53.1) | 19.99 (+0.38) | 31 | 15 |
+| I_mini | 9.319 | **8.62 (-0.70 +- 0.07)** | **21.03 (+11.7 +- 0.2)** | 55 | 26 |
+
+- `jet_nconst` passes the I_mini requirement by far. `sv_masssum` fails: its score is below REF and below its own no-binning
+  value on the muons with an SV (8.91, -0.30 +- 0.01). Uncertainties: every (x, y) cell of both h2 fluctuated by its sqrt(sum w^2),
+  30 replicas (`boot.py`). On SIP3D the same method gives REF +- 0.19 and `jet_nconst` - REF +- 0.27 against +- 0.12 and +- 0.07 of
+  the event bootstrap of §4aq, because the mu_pt and variable histograms are fluctuated independently, so these are upper bounds.
+- All SV variables except `sv_dr_jet` (+0.27), `sv_n` (+1.13), `sv_dr_mu` (+1.79) and `sv_pt` (+7.34) fall below REF; `sv_mass` -0.71.
+- The highest I_mini scores are variables close to the definition of I_mini: `jet_rawpt` 80.2, `mu_conept` 69.0 (conePt contains
+  I_mini), `jet_pt` 61.9, `mu_pt` 25.4, then `jet_nconst` 21.0, `jet_mass` 18.3. `mu_eta` 9.62 passes, `mu_phi` 9.34 (+0.02) marks
+  the noise level. Inferred, not tested: I_mini is close to a function of the jet and muon pT, so the I_mini requirement mainly
+  rewards pT-like variables, as the SIP3D requirement would reward the impact-parameter variables that Section 7.2 excludes.
+- Not computed: definition C (all muons, muons without an SV and jet-less muons in bins of their own). `sv_n` passes I_mini (+1.13),
+  so C would add the SV / no-SV split to `sv_masssum` and could pass through that split rather than through the mass.
+- Figure: `hi/track/Tools/plots/v22_Run2/ks_cvm/ks_binbybin_MiniIso_QCDvsTTLJ_2024_KS_nomet_x2/root_invcvm.pdf` (x title
+  "Transfer score 1/<C^>, I_mini"; `build_gain_score.py` adds ", I_mini" for `YVAR=miniiso`, the SIP3D title is unchanged).
+- Scripts: `context/session_2026-12/miniiso_transfer/{scores.py,boot.py}` (venv).
+- Definition C, computed 2026-12-02 (`defc.py`): from the h2 of definition A, jet-less = all muons (h2 vs mu_pt) - muons with a jet
+  (h2 vs jet_pt), jet but no SV = muons with a jet - muons with an SV; the sets are disjoint, so contents and sum w^2 subtract exactly.
+  It reproduces the SIP3D values of §4aq to the last digit (`sv_masssum` 29.305, `sv_mass` 28.942, `jet_nconst` 19.922, `jet_mass`
+  19.788, with the x overflow dropped as in definition A).
+
+| | REF | SV / jet no SV / jet-less split alone (3 bins) | C (`sv_masssum` bins + 2 bins) | C - split | A - SV muons unbinned |
+|---|---|---|---|---|---|
+| SIP3D | 19.606 | 29.204 | 29.305 | +0.10 +- 0.16 | +1.23 +- 2.30 |
+| I_mini | 9.319 | 11.099 | 10.914 (+1.60 +- 0.08 over REF) | -0.185 +- 0.005 | -0.295 +- 0.009 |
+
+- With I_mini, `sv_masssum` passes C (10.91 > 9.32), but only through the split into muons with an SV, with a jet and no SV, and
+  jet-less muons: the split alone scores 11.10, and the mass bins lower it. `jet_nconst` passes C too (21.11), `sv_mass` 10.91.
+- The same decomposition for SIP3D: the split gives 29.20 of the 29.31, and within the muons with an SV the mass bins change the score
+  by +1.23 +- 2.30. Neither difference is distinguishable from zero, so the SIP3D pass of `sv_masssum` (A 72.7, C 29.3, against 19.6)
+  comes from the SV / no-SV split, not from the value of the mass. Spreads: 30 replicas, each disjoint part fluctuated by its sum w^2.
+- Decision of the user, 2026-12-02 (replaces option 2): the transfer requirement of the note is on both SIP3D and I_mini, for every
+  candidate, and the note uses definition C for both (all loose nonprompt muons; `ks_binbybin.py ALLMU=1`, folders
+  `*_2024_KS_nomet_x2_allmu`; it reproduces `defc.py` to 1e-15 for all 74 variables). Under C: 31 pass SIP3D, 64 pass I_mini, 27 pass
+  both, and the admissible ones that pass both are the same 15 as before, so the selection does not change (QCD `sv_masssum`, TT
+  `jet_nconst`). Under A it would: 19 pass both, 7 admissible (`jet_nconst`, `jet_mass`, `mu_phi`, `sv_pt`, `sv_dr_jet`, `sv_dr_mu`,
+  `sv_n`), and both rankings would start with `jet_nconst`.
+- I_mini is empty at 0.4 and above in every h2 of both samples, so 400 bins over 0 to 0.4 give the same scores as 600 over 0 to 0.6.
+- C medians: SIP3D 19.40 (A 19.45), I_mini 10.42. Noise level with I_mini: `mu_phi` and the pileup variables 9.32 to 9.36 (REF 9.319).
+  Under C every variable has at least five bins with enough muons (no hatched bars).
+- Note figures (2026-12-02): Figure 5 = SIP3D, C; new Figure 6 = I_mini, C; Figures 10, 11 (pass figures) require both scores
+  (`build_gain_score.py` reads the twin folder), Figure 12 (plane) has the C SIP3D score. Table 8 of the note: SIP3D and I_mini, C.
