@@ -45,7 +45,7 @@ transfer/corr2d_compare.py	/data6/Users/snuintern2/hi/track/Tools/corr2d_compare
 transfer/ks_binbybin.py	/data6/Users/snuintern2/hi/track/Tools/ks_binbybin.py	-	not in git	2058b20b73770d1a916d9e9875c9fd7aafb8dbf26f91eb5bbf160b328741793c
 transfer/build_dranked.py	/data6/Users/snuintern2/hi/track/Tools/build_dranked.py	-	not in git	c79a60c8646492ba2fee81527189c6f40efb3eecacf23558830b07a686be6df9
 transfer/build_cvm.py	/data6/Users/snuintern2/hi/track/Tools/build_cvm.py	-	not in git	5f21c8db5a7689e825a1a63872b4e850050ddf286e0c32c68192d1f2d79f4006
-transfer/build_gain_score.py	/data6/Users/snuintern2/hi/track/Tools/build_gain_score.py	-	not in git	0924cb30e5d73e92a9c3b88c1bbceac8d51a3ec954523ee8ddafffbaf1776969
+transfer/build_gain_score.py	/data6/Users/snuintern2/hi/track/Tools/build_gain_score.py	-	not in git	a15260bb67e71e6909e4657aa3fc754a141f5aee5e7bfbaed3226b02612ff816
 transfer/dump_gain.py	/data6/Users/snuintern2/hi/track/Tools/dump_gain.py	-	not in git	6978d9cbcbdf9b2298b24daca81a4badaf7cf512bdde26c65d452277704e3a20
 analyzer/siunkim_Analyzers/CMakeLists.txt	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/CMakeLists.txt	40d97ce	modified	6831a6f7a74b14b386774093029ea411e63ae99c70b90db4597dd4bb5afcf6b7
 analyzer/siunkim_Analyzers/include/siunkim/fake.h	/data6/Users/snuintern2/folder/sknano/new/v15_SKNanoAnalyzer/siunkim_Analyzers/include/siunkim/fake.h	40d97ce	clean	74210533d8da04afdb5d06a233a5cf9c4c8bb34e03f1472ae929729facd740ae

@@ -419,6 +419,10 @@ def root_figs():
             ay.SetLabelSize(0); ay.SetTickLength(0)
             ax.SetTitle(xtitle); ax.SetTitleFont(42); ax.SetTitleSize(0.040); ax.SetTitleOffset(0.80); ax.SetLabelFont(42); ax.SetLabelSize(0.034); ax.SetLabelOffset(0.0)
             ax.SetNdivisions(505); ax.SetTickLength(0.012)
+            if ref is not None:   # the value of the reference line as an x label; hide a regular label that would overlap it
+                xr = vmax * XM; step = min(m * 10 ** e for e in range(-3, 6) for m in (1, 2, 5) if m * 10 ** e >= xr / 5)   # ROOT's 505 step
+                near = round(ref / step) * step
+                if abs(near - ref) < 0.06 * xr: ax.ChangeLabel(int(round(near / step)) + 1, -1, 0)
             h.Draw("AXIS")
             for i, r in enumerate(ch):
                 y = per - i - 0.5
@@ -430,6 +434,7 @@ def root_figs():
                 text((ref if inside else r[key]) + 0.015 * vmax, y, f"{r[key]:.1f}", 0.030, color=ROOT.kGray + 3)
             if ref is not None:
                 line(ref, 0, ref, per, 2, 2, ROOT.kGray + 3)
+                text(LM + (1 - LM - 0.03) * ref / (vmax * XM), 0.065 * f - 0.016, f"{ref:.1f}", 0.034, 42, 23, ROOT.kGray + 3, ndc=True)
             h.Draw("AXIS SAME"); pad.RedrawAxis()
             if k == 0:
                 text(LM, 1 - 0.034 * f, "CMS #scale[0.76]{#font[52]{Simulation}}", 0.045, 62, 11, ndc=True)
