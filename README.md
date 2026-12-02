@@ -30,7 +30,7 @@ No figure has a MET or M_T requirement (`MEASREG=0` in the commands below; the d
 ## The figures of the analysis note
 
 ```bash
-bash note/make_figures.sh            # all 43 figure files of note/figures/, drawn again and compared with the committed ones
+bash note/make_figures.sh            # all 47 figure files of note/figures/, drawn again and compared with the committed ones
 bash note/make_figures.sh 5 6 7 8    # only these figure numbers of the note
 ```
 It needs no setup beyond this checkout (about 10 minutes), reads the frozen inputs, the analyzer output and the json and npz

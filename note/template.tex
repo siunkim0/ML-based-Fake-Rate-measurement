@@ -936,14 +936,20 @@ They do not include the uncertainty of the fake factor itself, which is the stat
 On the test sample, the network gives $R = 1.001 \pm 0.005$, and the binned map gives $R = 1.002 \pm 0.005$.
 Both agree with unity within the statistical uncertainty.
 When $f$ itself is summed over all loose muons of this sample, the network predicts 0.01\% more tight muons than observed.
-Figure~\ref{fig:closurenn_qcd} shows the test as a function of \ptcorr and $\eta$.
-The ratio of the observed to the expected number stays between 0.98 and 1.04 in the \ptcorr bins below 100\GeV and is $0.94 \pm 0.03$ above, and it stays between 0.95 and 1.07 in every $\eta$ bin.
+Figure~\ref{fig:closurenn_qcd} shows the test as a function of \ptcorr and $\eta$, for the binned map and for the network.
+For the binned map, the ratio of the observed to the expected number is between 0.996 and 1.000 below 20\GeV and is $1.12 \pm 0.03$ above 100\GeV.
+Between 20 and 50\GeV it is $1.07 \pm 0.01$, $0.87 \pm 0.02$, $1.06 \pm 0.02$, and $0.85 \pm 0.02$ in the bins 20--25, 25--30, 30--40, and 40--50\GeV.
+In each of the map cells from 20 to 30\GeV and from 30 to 50\GeV, the ratio is therefore above unity in the lower half and below unity in the upper half, so the fake rate varies within these cells, where the map is constant.
+In $\eta$, the ratio of the binned map lies between 0.90 and 1.12.
+For the network, the ratio stays between 0.98 and 1.04 in the \ptcorr bins below 100\GeV and is $0.94 \pm 0.03$ above, and it stays between 0.95 and 1.07 in every $\eta$ bin.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.49\textwidth]{figures/closure_nn_qcd_ptcorr}
-\includegraphics[width=0.49\textwidth]{figures/closure_nn_qcd_eta}
-\caption{Closure test of the network on the test sample of the QCD multijet measurement region, as a function of \ptcorr (\cmsLeft) and of $\eta$ (\cmsRight) of the muon.
+\includegraphics[width=0.43\textwidth]{figures/closure_map_qcd_ptcorr}
+\includegraphics[width=0.43\textwidth]{figures/closure_map_qcd_eta} \\
+\includegraphics[width=0.43\textwidth]{figures/closure_nn_qcd_ptcorr}
+\includegraphics[width=0.43\textwidth]{figures/closure_nn_qcd_eta}
+\caption{Closure test of the binned map (upper row) and of the network (lower row) on the test sample of the QCD multijet measurement region, as a function of \ptcorr (\cmsLeft) and of $\eta$ (\cmsRight) of the muon.
 The points give the observed number of tight nonprompt muons, and the filled histogram gives the expected number.
 The lower panels show the ratio of the observed to the expected number.
 The hatched band and the vertical bars give the statistical uncertainty.}
@@ -956,13 +962,14 @@ In single-muon \ttbar events, the network gives $R = 1.011 \pm 0.003$, against $
 The overprediction falls from 12.2\% to 1.1\%.
 At the bounds of Section~\ref{sec:ratio}, the network limits the fake rate of no muon.
 
-Figure~\ref{fig:closurenn_tt} shows the test as a function of \ptcorr and $\eta$, to be compared with the binned map in Fig.~\ref{fig:closuremap}.
+Figure~\ref{fig:closurenn_tt} shows the test as a function of \ptcorr and $\eta$, for the binned map, as in Fig.~\ref{fig:closuremap}, and for the network.
 For the network, the ratio of the observed to the expected number is 0.88 at $10 < \ptcorr < 12\GeV$ and 0.98 from 12 to 14\GeV, it lies between 1.01 and 1.07 from 14 to 100\GeV, and it is 0.94 above 100\GeV.
 The statistical uncertainties of these ratios are at most 0.02, so the dependence on \ptcorr is significant.
 For the binned map, the ratio varies between 0.72 and 0.99 below 100\GeV, with the lowest values at 25--30\GeV and 40--50\GeV.
+These are the upper halves of the map cells from 20 to 30\GeV and from 30 to 50\GeV, as in the QCD multijet test sample (Section~\ref{sec:qcdclosure}).
 In $\eta$, the ratio lies between 0.96 and 1.02 for the network and between 0.81 and 1.06 for the binned map.
 
-Figure~\ref{fig:closurenn_tt_ev} shows the test as a function of two event variables that neither estimator uses, \ptmiss and the number of jets with $\pt > 40\GeV$.
+Figure~\ref{fig:closurenn_tt_ev} shows the test for both estimators as a function of two event variables that neither of them uses, \ptmiss and the number of jets with $\pt > 40\GeV$.
 For the network, the ratio lies between 0.97 and 1.00 in \ptmiss, without a trend.
 It falls with the number of jets, from $1.035 \pm 0.007$ for one jet to $0.939 \pm 0.012$ for five jets.
 For the binned map, the ratio lies between 0.87 and 0.93 in \ptmiss and between 0.88 and 0.91 in the number of jets.
@@ -971,9 +978,11 @@ It leaves an overprediction of 14\% in the lowest \ptcorr bin, an underpredictio
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.49\textwidth]{figures/closure_nn_tt_ptcorr}
-\includegraphics[width=0.49\textwidth]{figures/closure_nn_tt_eta}
-\caption{Closure test of the network in single-muon \ttbar events, as a function of \ptcorr (\cmsLeft) and of $\eta$ (\cmsRight) of the muon.
+\includegraphics[width=0.43\textwidth]{figures/closure_map_tt_ptcorr}
+\includegraphics[width=0.43\textwidth]{figures/closure_map_tt_eta} \\
+\includegraphics[width=0.43\textwidth]{figures/closure_nn_tt_ptcorr}
+\includegraphics[width=0.43\textwidth]{figures/closure_nn_tt_eta}
+\caption{Closure test of the binned map (upper row, as in Fig.~\ref{fig:closuremap}) and of the network (lower row) in single-muon \ttbar events, as a function of \ptcorr (\cmsLeft) and of $\eta$ (\cmsRight) of the muon.
 The points give the observed number of tight nonprompt muons, and the filled histogram gives the expected number.
 The lower panels show the ratio of the observed to the expected number.
 The hatched band and the vertical bars give the statistical uncertainty.}
@@ -982,10 +991,12 @@ The hatched band and the vertical bars give the statistical uncertainty.}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.49\textwidth]{figures/closure_nn_tt_met}
-\includegraphics[width=0.49\textwidth]{figures/closure_nn_tt_njet}
-\caption{Closure test of the network in single-muon \ttbar events, as a function of \ptmiss (\cmsLeft) and of the number of jets with $\pt > 40\GeV$ (\cmsRight).
-The network does not use either variable.
+\includegraphics[width=0.43\textwidth]{figures/closure_map_tt_met}
+\includegraphics[width=0.43\textwidth]{figures/closure_map_tt_njet} \\
+\includegraphics[width=0.43\textwidth]{figures/closure_nn_tt_met}
+\includegraphics[width=0.43\textwidth]{figures/closure_nn_tt_njet}
+\caption{Closure test of the binned map (upper row) and of the network (lower row) in single-muon \ttbar events, as a function of \ptmiss (\cmsLeft) and of the number of jets with $\pt > 40\GeV$ (\cmsRight).
+Neither estimator uses these variables.
 The points, histogram, and bands are as in Fig.~\ref{fig:closurenn_tt}.}
 \label{fig:closurenn_tt_ev}
 \end{figure}

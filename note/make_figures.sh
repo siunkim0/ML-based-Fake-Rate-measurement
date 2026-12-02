@@ -100,7 +100,7 @@ C=neuralff/plots/idcase/run2024_case2_full_sv3
 if want 4 15 16; then
 	echo "Figures 4, 15, 16: closure in single-muon ttbar events"
 	closure tt1L --ratio-range 0.5,1.5
-	if want 4; then
+	if want 4 15; then   # the map panels of Figure 4 are also the upper row of Figure 15
 		keep closure_map_tt_ptcorr.png $C/tt1L/2024/closure_flat_mu_conept.png
 		keep closure_map_tt_eta.png $C/tt1L/2024/closure_flat_mu_eta.png
 	fi
@@ -109,6 +109,8 @@ if want 4 15 16; then
 		keep closure_nn_tt_eta.png $C/tt1L/2024/closure_sv3_mu_eta.png
 	fi
 	if want 16; then
+		keep closure_map_tt_met.png $C/tt1L/2024/closure_flat_ev_met.png
+		keep closure_map_tt_njet.png $C/tt1L/2024/closure_flat_ev_njet40.png
 		keep closure_nn_tt_met.png $C/tt1L/2024/closure_sv3_ev_met.png
 		keep closure_nn_tt_njet.png $C/tt1L/2024/closure_sv3_ev_njet40.png
 	fi
@@ -116,6 +118,8 @@ fi
 if want 14; then
 	echo "Figure 14: closure in QCD multijet events"
 	closure qcd1L --ratio-range 0.5,1.5
+	keep closure_map_qcd_ptcorr.png $C/qcd1L/2024/closure_flat_mu_conept.png
+	keep closure_map_qcd_eta.png $C/qcd1L/2024/closure_flat_mu_eta.png
 	keep closure_nn_qcd_ptcorr.png $C/qcd1L/2024/closure_sv3_mu_conept.png
 	keep closure_nn_qcd_eta.png $C/qcd1L/2024/closure_sv3_mu_eta.png
 fi
