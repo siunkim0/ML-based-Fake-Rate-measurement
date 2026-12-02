@@ -520,6 +520,8 @@ FEATURES_SV1 = ["mu_conept", "mu_abseta", "sv_masssum"]
 FEATURES_SV1_NCH = FEATURES_SV1 + ["mu_jetNDauCharged"]
 # the inputs of the sv3 fake-factor network: sv1 plus the number of constituents of the source jet
 FEATURES_SV3 = FEATURES_SV1 + ["jet_nconst"]
+# sv1 plus dR(SV, jet), whose gain in the TT-trained ks74 (119.3) is close to that of jet_nconst (127.0) (2026-12-02)
+FEATURES_SV1_DRSV = FEATURES_SV1 + ["sv_dr_jet"]
 
 FEATURE_SETS = {
     "full": FEATURES_FULL,
@@ -541,6 +543,7 @@ FEATURE_SETS = {
     "sv1": FEATURES_SV1,
     "sv1_nch": FEATURES_SV1_NCH,
     "sv3": FEATURES_SV3,
+    "sv1_drsv": FEATURES_SV1_DRSV,
 }
 
 # Branches present in the ntuple that are deliberately NOT features:

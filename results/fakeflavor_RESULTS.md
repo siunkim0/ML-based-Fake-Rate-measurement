@@ -1074,3 +1074,28 @@ Pass rule fixed before the run: mean diagonal up in every seed, by more than 3 t
 - Not used to decide: the closure of `sv3` (1.011 in TT, §4ai of `neuralff/RESULTS.md`) was already known, and §21 shows that the
   QCD-trained model with `jet_nconst` has a higher log loss on TT. Neither enters the rule.
 - Scripts: `neuralff/context/session_2026-12/flavour_nconst/`.
+
+## 23. Flavour BDT with dR(SV, jet) added to the three inputs of `sv1`: QCD test, 2026-12-02
+
+Question of the user: in the gain of the TT-trained `ks74` for the 15 variables that pass (note Figure 10), `jet_nconst` (127.0)
+and `sv_dr_jet` (119.3) are close. Does `sv_dr_jet` improve the QCD flavour classification as `jet_nconst` does (§22)? Same setup
+as §22 (`sv1_drsv` = `sv1` + `sv_dr_jet`, QCD training, seeds 42, 1, 2; seed 42 saved as `flavor_sv1_drsv_qcd_r24wp_nomet`; the
+`sv1` and `sv3` models of seeds 1, 2 are those of §22). Same test sample for all three sets (`cmp.py` asserts it). Pass rule of §22,
+fixed before the run: mean diagonal up in every seed, by more than 3 times the seed sd. `sv_dr_jet` is NaN for the 61.8% of QCD
+muons without an SV (XGBoost missing value), 0 to 0.40 otherwise.
+
+| seed | mean diagonal sv1 -> sv1_drsv | paired difference (stat) | diagonal differences b / c / uds / g | AUC differences b / c / uds / g (x100) | log loss | sv3 - sv1 (§22) |
+|---|---|---|---|---|---|---|
+| 42 | 38.40 -> 38.53 | +0.13 +- 0.08 | -1.51 / +0.95 / -0.01 / +1.11 | +0.11 / +1.14 / +0.12 / +0.10 | 1.2734 -> 1.2694 | +1.49 +- 0.20 |
+| 1 | 38.60 -> 38.94 | +0.34 +- 0.09 | -1.25 / +0.70 / +0.43 / +1.47 | +0.14 / +1.08 / +0.14 / +0.23 | 1.2733 -> 1.2687 | +1.34 +- 0.21 |
+| 2 | 38.49 -> 38.78 | +0.29 +- 0.09 | -1.41 / +1.53 / +0.30 / +0.75 | +0.11 / +1.03 / +0.03 / +0.20 | 1.2775 -> 1.2733 | +1.28 +- 0.20 |
+
+- Fails the rule: +0.25 on average, seed sd 0.11, and seed 42 gives +0.13 < 3 sd. N_const gives +1.37 (§22), about 5 times more.
+- The pattern differs from N_const: `sv_dr_jet` moves b to c and g (b -1.3 to -1.5, c +0.7 to +1.5, g +0.8 to +1.5, uds about 0)
+  and raises mainly the c AUC (+1.0 to +1.1), while N_const raises uds (+6 to +10) and the uds and g AUCs. The log loss falls by
+  0.004 with `sv_dr_jet` and by 0.011 with N_const.
+- The `sv3 - sv1` lines reproduce §22 to the last digit (check of `cmp.py`).
+- Figure: `hi/track/Tools/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2/root_confusion_sv1_sv1_drsv.pdf`, drawn by
+  `PAIR=sv1_drsv RUN=2024_nomet YDEF=invcvm XB=_x2 ONLY=root python build_gain_score.py` (container). `PAIR` defaults to `sv3`, and that
+  redraw is identical to note Figure 12 after the `gs` font embedding of `make_figures.sh`.
+- Scripts: `neuralff/context/session_2026-12/flavour_drsv/` (`run.sh <work> <gpu>`, `cmp.py <work> <work of flavour_nconst>`).

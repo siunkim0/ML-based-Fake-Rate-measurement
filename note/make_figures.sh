@@ -2,14 +2,14 @@
 # Reproduce the figures of the analysis note from this repository, and compare them with note/figures/.
 #
 #   bash note/make_figures.sh             every figure
-#   bash note/make_figures.sh 4 13 14 15  only these figure numbers (1 to 20, as in the note)
+#   bash note/make_figures.sh 4 14 15 16  only these figure numbers (1 to 21, as in the note)
 #   INSTALL=1 bash note/make_figures.sh  also copy the new figures into note/figures/
 #
 # The new figures go to note/build/figures/. The comparison is byte by byte for a PNG and pixel by pixel for a PDF.
-# Run on ai-tamsa1 or tamsa2 (gs and pdftoppm are needed for figures 5 to 12). It reads
-#   $NEURALFR_INPUTS   the frozen QCD parquet (figure 1) and closure npz (4, 13, 14, 15), checked against SHA256SUMS
-#   $SKNANO_OUTPUT     the analyzer output fake/MakeTree_MatchWP_KS/2024 (2, 3, 18)
-#   the json and npz in this repository (5 to 12, 16, 17, 19, 20). README.md says how each input is made.
+# Run on ai-tamsa1 or tamsa2 (gs and pdftoppm are needed for figures 5 to 13). It reads
+#   $NEURALFR_INPUTS   the frozen QCD parquet (figure 1) and closure npz (4, 14, 15, 16), checked against SHA256SUMS
+#   $SKNANO_OUTPUT     the analyzer output fake/MakeTree_MatchWP_KS/2024 (2, 3, 19)
+#   the json and npz in this repository (5 to 13, 17, 18, 20, 21). README.md says how each input is made.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
@@ -22,7 +22,7 @@ OUT=$ROOT/note/build/figures
 LOG=$OUT/log
 mkdir -p "$LOG"
 
-[ $# -eq 0 ] && set -- 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20
+[ $# -eq 0 ] && set -- 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21
 want() { local f n; for f in "$@"; do for n in $FIGS; do [ "$f" = "$n" ] && return 0; done; done; return 1; }
 FIGS="$*"
 
@@ -96,42 +96,42 @@ closure() { # <region> <extra arguments>: the per-variable panels of the binned 
 		--npz "$npz" --out neuralff/plots/idcase/run2024_case2_full_sv3/$1/2024
 }
 C=neuralff/plots/idcase/run2024_case2_full_sv3
-if want 4 14 15; then
-	echo "Figures 4, 14, 15: closure in single-muon ttbar events"
+if want 4 15 16; then
+	echo "Figures 4, 15, 16: closure in single-muon ttbar events"
 	closure tt1L --ratio-range 0.5,1.5
 	if want 4; then
 		keep closure_map_tt_ptcorr.png $C/tt1L/2024/closure_flat_mu_conept.png
 		keep closure_map_tt_eta.png $C/tt1L/2024/closure_flat_mu_eta.png
 	fi
-	if want 14; then
+	if want 15; then
 		keep closure_nn_tt_ptcorr.png $C/tt1L/2024/closure_sv3_mu_conept.png
 		keep closure_nn_tt_eta.png $C/tt1L/2024/closure_sv3_mu_eta.png
 	fi
-	if want 15; then
+	if want 16; then
 		keep closure_nn_tt_met.png $C/tt1L/2024/closure_sv3_ev_met.png
 		keep closure_nn_tt_njet.png $C/tt1L/2024/closure_sv3_ev_njet40.png
 	fi
 fi
-if want 13; then
-	echo "Figure 13: closure in QCD multijet events"
+if want 14; then
+	echo "Figure 14: closure in QCD multijet events"
 	closure qcd1L
 	keep closure_nn_qcd_ptcorr.png $C/qcd1L/2024/closure_sv3_mu_conept.png
 	keep closure_nn_qcd_eta.png $C/qcd1L/2024/closure_sv3_mu_eta.png
 fi
 
-if want 16 17; then
-	echo "Figures 16, 17: closure in three-muon ttbar events"
+if want 17 18; then
+	echo "Figures 17, 18: closure in three-muon ttbar events"
 	T=neuralff/plots/idcase/run2024_tt3L_sv3
-	root fig16_17 "$ROOT" python -m neuralff.closure_root --draw-cms --simulation --only-arms flat,sv3 --ratio-range 0.5,1.5 \
+	root fig17_18 "$ROOT" python -m neuralff.closure_root --draw-cms --simulation --only-arms flat,sv3 --ratio-range 0.5,1.5 \
 		--npz $T/2024_truthfake.npz --out $T/2024
 	for A in map:flat nn:sv3; do
 		N=closure_${A%%:*}_tt3mu P=$T/2024/closure_${A##*:}
-		if want 16; then
+		if want 17; then
 			keep ${N}_lowmass.png ${P}_pair_lowM_mass.png
 			keep ${N}_highmass.png ${P}_pair_highM_mass.png
 			keep ${N}_zmass.png ${P}_ZCand_mass.png
 		fi
-		if want 17; then
+		if want 18; then
 			keep ${N}_m3l.png ${P}_m3l.png
 			keep ${N}_pt.png ${P}_nonprompt_pt.png
 			keep ${N}_eta.png ${P}_nonprompt_eta.png
@@ -151,11 +151,16 @@ if want 5 6 7 8 9 10 11 12; then
 	if want 11; then keep flavgain_vs_invcvm.pdf $KS/root_plane.pdf; fi
 	if want 12; then keep bdt_confusion_sv1_sv3.pdf $KS/root_confusion_sv1_sv3.pdf; fi
 fi
+if want 13; then
+	echo "Figure 13: confusion matrices with dR(SV, jet)"
+	root fig13 "$ROOT/transfer" PAIR=sv1_drsv RUN=2024_nomet YDEF=invcvm XB=_x2 ONLY=root python build_gain_score.py
+	keep bdt_confusion_sv1_drsv.pdf $KS/root_confusion_sv1_sv1_drsv.pdf
+fi
 
-if want 18; then
-	echo "Figure 18: network inputs"
+if want 19; then
+	echo "Figure 19: network inputs"
 	for S in QCD TTLJ; do
-		root fig18_$S "$ROOT/transfer" $OVERLAY VERSION=v22_2024_KS SAMPLE=$S python fakesel_overlay.py
+		root fig19_$S "$ROOT/transfer" $OVERLAY VERSION=v22_2024_KS SAMPLE=$S python fakesel_overlay.py
 		D=transfer/plots/old/v22_2024_KS/$S/pfMatchedJet_fake
 		if [ $S = QCD ]; then T=qcd; else T=tt; fi
 		keep dist_${T}_ptcorr.png $D/flavidxfake_Muon_ConePt.png
@@ -165,11 +170,11 @@ if want 18; then
 	done
 fi
 
-if want 19 20; then
-	echo "Figures 19, 20: jet-less muons"
-	root fig19_20 "$ROOT" python neuralff/context/session_2026-11/jetless_vs_sip3d_root.py pt_wp_3era sip3d_ns_3era
-	if want 19; then keep jetless_vs_pt_3era.png $JL/F_jetless_vs_pt_wp_2017_2022EE_2024_root.png; fi
-	if want 20; then keep jetless_vs_sip3d_3era.png $JL/F_jetless_vs_sip3d_2017_2022EE_2024_root.png; fi
+if want 20 21; then
+	echo "Figures 20, 21: jet-less muons"
+	root fig20_21 "$ROOT" python neuralff/context/session_2026-11/jetless_vs_sip3d_root.py pt_wp_3era sip3d_ns_3era
+	if want 20; then keep jetless_vs_pt_3era.png $JL/F_jetless_vs_pt_wp_2017_2022EE_2024_root.png; fi
+	if want 21; then keep jetless_vs_sip3d_3era.png $JL/F_jetless_vs_sip3d_2017_2022EE_2024_root.png; fi
 fi
 
 if [ $NFAIL -eq 0 ]; then echo "all figures match note/figures"; else echo "$NFAIL figure(s) differ from note/figures"; exit 1; fi

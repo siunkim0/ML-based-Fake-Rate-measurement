@@ -868,8 +868,19 @@ Two further trainings with other random seeds give differences of 1.3 points eac
 The gain comes from light-quark jets, for which the fraction rises from 33.8\% to 43.4\%.
 For \PQc jets, the fraction falls from 20.1\% to 18.6\%, and for \PQb jets it does not change, at 41.0\% and 40.9\%.
 For gluon jets, it falls from 58.7\% to 56.7\%, and over the three trainings its change lies between $-2.0$ and $+0.2$ points.
-The areas under the one-versus-rest receiver operating characteristic curves rise for all four flavours, from 0.703 to 0.709 for \PQb, from 0.583 to 0.586 for \PQc, from 0.632 to 0.651 for light-quark, and from 0.642 to 0.672 for gluon jets.
+The areas under the one-versus-rest receiver operating characteristic curves rise for all four flavours, from 0.703 to 0.709 for \PQb, from 0.583 to 0.586 for \PQc, from 0.633 to 0.651 for light-quark, and from 0.642 to 0.672 for gluon jets.
 The number of constituents is therefore selected as the second input beyond \ptcorr and $|\eta|$.
+
+In the BDT trained on \ttbar events, the gain of $\Delta R(\text{SV}, \text{Jet})$, the distance between the most significant secondary vertex and the jet axis, is 119.3, only 6\% below the 127.0 of the number of constituents.
+This ranking alone therefore does not decide between the two variables, and the same test is made with $\Delta R(\text{SV}, \text{Jet})$ in place of the number of constituents.
+Figure~\ref{fig:confusion_drsv} shows the confusion matrices.
+In the three trainings, the fraction of muons assigned to their true flavour, averaged over the four flavours, rises by $0.13 \pm 0.08$, $0.34 \pm 0.09$, and $0.29 \pm 0.09$ percentage points, against 1.5, 1.3, and 1.3 points with the number of constituents.
+The variable moves muons from \PQb jets to \PQc and gluon jets.
+For \PQb jets, the fraction falls from 41.0\% to 39.5\%, for \PQc jets it rises from 20.1\% to 21.0\%, for gluon jets it rises from 58.7\% to 59.8\%, and for light-quark jets it stays at 33.8\%.
+The other two trainings show the same pattern.
+The area under the receiver operating characteristic curve rises from 0.583 to 0.595 for \PQc jets and by about 0.001 for the other flavours.
+The variable is defined only for muons whose source jet has a secondary vertex, which carry 31\% of the weight of the QCD multijet muons.
+On average, the rise in the fraction of correctly assigned muons is a fifth of that with the number of constituents, 0.25 against 1.37 points, so the number of constituents is selected and $\Delta R(\text{SV}, \text{Jet})$ is not.
 The inputs of the neural fake factor in this note are \ptcorr, $|\eta|$, the \sumsv, and the number of constituents of the source jet.
 
 \begin{figure}[htbp]
@@ -890,6 +901,15 @@ The selected variables, the \sumsv and the number of constituents, are in bold.}
 Each row gives, in percent, the fractions of the muons from one true flavour that are assigned to each flavour.
 The statistical uncertainties are at most 0.7 percentage points.}
 \label{fig:confusion_inputs}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/bdt_confusion_sv1_drsv}
+\caption{Confusion matrices of two flavour BDTs on the test sample of QCD multijet events, with the inputs \ptcorr, $|\eta|$, and the \sumsv (left, as in Fig.~\ref{fig:confusion_inputs}) and with these inputs and $\Delta R(\text{SV}, \text{Jet})$ (right).
+Each row gives, in percent, the fractions of the muons from one true flavour that are assigned to each flavour.
+The statistical uncertainties are at most 0.7 percentage points.}
+\label{fig:confusion_drsv}
 \end{figure}
 
 \section{Closure test in top quark pair events}\label{sec:closure}

@@ -534,13 +534,15 @@ def root_figs():
         return
     c = ROOT.TCanvas("c_confusion", "", 950, 800); keep.append(c)
     confusion(json.load(open(cmj)), "confusion"); save(c, "confusion")
+    # right panel: sv1 plus one input, PAIR=sv3 (N_const, the note's figure) or PAIR=sv1_drsv (dR(SV, jet))
+    P2 = os.environ.get("PAIR", "sv3"); base = "p_{T}^{corr}, |#eta|, #Sigma SV mass"
     pair = [(f"{NN_BDT}/fakeflavor/plots/flavor_sv1_nomet/flavor_{k}_qcd_{MSUF}/confusion.json", t) for k, t in
-            (("sv1", "p_{T}^{corr}, |#eta|, #Sigma SV mass"), ("sv3", "p_{T}^{corr}, |#eta|, #Sigma SV mass, Jet N_{const}"))]
+            (("sv1", base), (P2, f"{base}, {NAME[{'sv3': 'jet_nconst', 'sv1_drsv': 'sv_dr_jet'}[P2]]}"))]
     if all(os.path.exists(f) for f, _ in pair):
         c = ROOT.TCanvas("c_confusion_pair", "", 1900, 840); keep.append(c); c.Divide(2, 1, 0.001, 0.001)
         for k, (f, t) in enumerate(pair):
             c.cd(k + 1); confusion(json.load(open(f)), f"confusion_{k}", sub=t)
-        save(c, "confusion_sv1_sv3")
+        save(c, f"confusion_sv1_{P2}")
 
 
 if os.environ.get("ONLY") == "root":
