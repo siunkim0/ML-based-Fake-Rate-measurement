@@ -115,7 +115,8 @@ In semileptonic \ttbar events, \ptmiss comes from the neutrino of the \PW boson 
 A dependence on \ptmiss that the network learns in QCD multijet events therefore does not hold in \ttbar events (Section~\ref{sec:excluded}).
 
 This note selects the inputs with criteria that are independent of the closure result (Section~\ref{sec:inputs}).
-An input must carry information on the flavour of the source jet, which is measured by its gain in a four-class flavour classifier.
+An input must carry information on the flavour of the jet that produces the muon, the source jet.
+This information is measured by the gain of the input in a four-class flavour classifier.
 In bins of the input, the distributions of SIP$_\text{3D}$ and of the mini-isolation of nonprompt muons must agree between QCD multijet and \ttbar events.
 Variables that enter the tight selection, jet taggers that use the muon impact parameter, and event-level variables are excluded before this ranking.
 The selection adds the summed mass of the secondary vertices (SV) in the source jet, the \sumsv, and the number of constituents of the source jet to $\ptcorr$ and $|\eta|$.
@@ -131,8 +132,8 @@ Section~\ref{sec:samples} lists the simulated samples.
 Section~\ref{sec:objects} describes the reconstruction and selection of the electrons, muons, jets, and \ptmiss, and Section~\ref{sec:selection} defines the event regions.
 Section~\ref{sec:binned} describes the binned method and its limits.
 Section~\ref{sec:nff} describes the neural fake factor, and Section~\ref{sec:inputs} describes the input selection.
-Section~\ref{sec:closure} presents the closure test in \ttbar events, and Section~\ref{sec:results} discusses the results.
-Section~\ref{sec:summary} gives the summary.
+Section~\ref{sec:closure} presents the closure tests in QCD multijet and \ttbar events, and Section~\ref{sec:results} discusses the results.
+Section~\ref{sec:summary} gives the summary and the open steps.
 
 \section{Simulated samples}\label{sec:samples}
 
@@ -161,26 +162,25 @@ Dataset & Dataset name & $\sigma$ [pb] $\times$ BR \\
 \hline
 \multicolumn{3}{c}{Simulated samples for 2024} \\
 \hline
-QCD multijet & \texttt{/QCD\_Bin-PT-15to20\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 2\,982\,000$^{3}$ \\
- & \texttt{/QCD\_Bin-PT-20to30\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 2\,679\,000$^{3}$ \\
- & \texttt{/QCD\_Bin-PT-30to50\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 1\,497\,000$^{3}$ \\
- & \texttt{/QCD\_Bin-PT-50to80\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 402\,900$^{3}$ \\
- & \texttt{/QCD\_Bin-PT-80to120\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 96\,200$^{3}$ \\
- & \texttt{/QCD\_Bin-PT-120to170\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 22\,980$^{3}$ \\
- & \texttt{/QCD\_Bin-PT-170to300\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 7\,763$^{3}$ \\
- & \texttt{/QCD\_Bin-PT-300to470\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 699.1$^{3}$ \\
- & \texttt{/QCD\_Bin-PT-470to600\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 68.24$^{3}$ \\
- & \texttt{/QCD\_Bin-PT-600to800\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 21.37$^{3}$ \\
- & \texttt{/QCD\_Bin-PT-800to1000\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 3.913$^{3}$ \\
- & \texttt{/QCD\_Bin-PT-1000\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 1.323$^{3}$ \\
-\ttbar & \texttt{/TTtoLNu2Q\_TuneCP5\_13p6TeV\_powheg-pythia8}$^{2}$ & 405.7$^{4}$ \\
- & \texttt{/TTto2L2Nu\_TuneCP5\_13p6TeV\_powheg-pythia8}$^{2}$ & 98.04$^{5}$ \\
+QCD multijet & \texttt{/QCD\_Bin-PT-15to20\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 2\,982\,000 \\
+ & \texttt{/QCD\_Bin-PT-20to30\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 2\,679\,000 \\
+ & \texttt{/QCD\_Bin-PT-30to50\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 1\,497\,000 \\
+ & \texttt{/QCD\_Bin-PT-50to80\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 402\,900 \\
+ & \texttt{/QCD\_Bin-PT-80to120\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 96\,200 \\
+ & \texttt{/QCD\_Bin-PT-120to170\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 22\,980 \\
+ & \texttt{/QCD\_Bin-PT-170to300\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 7\,763 \\
+ & \texttt{/QCD\_Bin-PT-300to470\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 699.1 \\
+ & \texttt{/QCD\_Bin-PT-470to600\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 68.24 \\
+ & \texttt{/QCD\_Bin-PT-600to800\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 21.37 \\
+ & \texttt{/QCD\_Bin-PT-800to1000\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 3.913 \\
+ & \texttt{/QCD\_Bin-PT-1000\_Fil-MuEnriched\_TuneCP5\_13p6TeV\_pythia8}$^{1}$ & 1.323 \\
+\ttbar & \texttt{/TTtoLNu2Q\_TuneCP5\_13p6TeV\_powheg-pythia8}$^{2}$ & 405.7$^{3}$ \\
+ & \texttt{/TTto2L2Nu\_TuneCP5\_13p6TeV\_powheg-pythia8}$^{2}$ & 98.04$^{4}$ \\
 \hline
 \multicolumn{3}{l}{$^{1}$ \texttt{/RunIII2024Summer24NanoAODv15-150X\_mcRun3\_2024\_realistic\_v2-v2/NANOAODSIM}} \\
 \multicolumn{3}{l}{$^{2}$ Private NanoAODv15 production} \\
-\multicolumn{3}{l}{$^{3}$ XSDB values of the Run3Summer23 samples with the same $\hat{p}_\mathrm{T}$ bins} \\
-\multicolumn{3}{l}{$^{4}$ NNLO+NNLL, $923.6\unit{pb}~\cite{Czakon:2011xx} \times 2 \times (3 \times 0.1086) \times 0.6741$~\cite{ParticleDataGroup:2024cfk}} \\
-\multicolumn{3}{l}{$^{5}$ NNLO+NNLL, $923.6\unit{pb}~\cite{Czakon:2011xx} \times (3 \times 0.1086)^2$~\cite{ParticleDataGroup:2024cfk}} \\
+\multicolumn{3}{l}{$^{3}$ NNLO+NNLL, $923.6\unit{pb}~\cite{Czakon:2011xx} \times 2 \times (3 \times 0.1086) \times 0.6741$~\cite{ParticleDataGroup:2024cfk}} \\
+\multicolumn{3}{l}{$^{4}$ NNLO+NNLL, $923.6\unit{pb}~\cite{Czakon:2011xx} \times (3 \times 0.1086)^2$~\cite{ParticleDataGroup:2024cfk}} \\
 \hline
 \end{tabular}
 \end{table}
@@ -423,13 +423,19 @@ An analysis applies the fake factor in a signal region with other triggers, more
 The analysis region of this note is the three-muon signal region of Ref.~\cite{AN-25-154}.
 
 It is selected in dileptonic \ttbar events, in which two muons come from the \PW boson decays and the third one is nonprompt.
-The event must have exactly three loose muons, with $\pt > 20$, 10, and 10\GeV and a sum of charges of $\pm 1$, and no electron that passes the veto selection.
-Both pairs of muons of opposite charge must have a mass above 12\GeV, computed with \ptcorr.
-The event must pass the dimuon trigger \texttt{HLT\_Mu17\_TrkIsoVVL\_Mu8\_TrkIsoVVL\_DZ\_Mass3p8}, which is not prescaled.
-It must have at least two jets with $\pt > 20\GeV$ and $|\eta| < 2.5$, and at least one of them must be tagged as a \PQb jet.
-Reference~\cite{AN-25-154} uses the medium working point of the DeepJet algorithm.
-For 2024, the b-tagging group provides working points only for the UParT algorithm, so this note uses its medium working point.
-The other requirements follow Section~\ref{sec:measreg} and Ref.~\cite{AN-25-154}.
+
+The event selection is the following:
+\begin{itemize}
+\item the event passes the dimuon trigger\newline \texttt{HLT\_Mu17\_TrkIsoVVL\_Mu8\_TrkIsoVVL\_DZ\_Mass3p8}, which is not prescaled;
+\item the event passes the noise filters and the jet veto map (Section~\ref{sec:jets});
+\item the event has exactly three loose muons, with $\pt > 20$, 10, and 10\GeV;
+\item the event has no electron that passes the veto selection (Section~\ref{sec:electrons});
+\item the charges of the three muons sum to $\pm 1$, and both pairs of muons of opposite charge have a mass above 12\GeV, computed with \ptcorr;
+\item the event has at least two jets, and at least one of them is tagged as a \PQb jet with the medium working point of the UParT algorithm.
+\end{itemize}
+
+Reference~\cite{AN-25-154} tags \PQb jets with the medium working point of the DeepJet algorithm.
+For 2024, the b-tagging group provides working points only for the UParT algorithm.
 The events with three tight muons, at least one of them nonprompt, give the observed yield, and the events with at least one loose-but-not-tight muon receive the fake factors (Section~\ref{sec:trilepton}).
 
 \section{The binned fake-rate method and its limits}\label{sec:binned}
@@ -571,7 +577,7 @@ The map predicts more tight nonprompt muons than the simulation contains.
 The closure ratio of Eq.~(\ref{eq:closure}) is $R = 1.122 \pm 0.003$.
 The overprediction appears in all $\eta$ bins except the two outermost ones, at $|\eta| > 2.2$, and in all \ptcorr bins below 100\GeV.
 The lower panels of Fig.~\ref{fig:closuremap} show the observed over the expected yield, which is $1/R$.
-In the QCD multijet sample that the map is measured on, the same test gives $R = 1.002 \pm 0.005$ (Section~\ref{sec:closure}).
+In the QCD multijet sample that the map is measured on, the same test gives $R = 1.002 \pm 0.005$ (Section~\ref{sec:qcdclosure}).
 
 An analysis that applies this map to \ttbar events has to cover the 12.2\% non-closure with a systematic uncertainty on the nonprompt background.
 
@@ -615,7 +621,7 @@ Reference~\cite{NeuralFF} also trains two classifiers that subtract prompt lepto
 This note uses only nonprompt muons from simulation, so it needs only the classifier above.
 
 When the fake factor is applied, $f = \sigma(q)$ is limited to $0.001 \le f \le 0.950$ before $F = f/(1-f)$ is formed, which bounds $F$ at 19.
-In the single-muon \ttbar events, 3 of the 1\,361\,812 muons reach a bound with the network of this note, and none with the binned map.
+In the single-muon \ttbar events and in the QCD multijet test sample, no muon reaches a bound, with the network of this note or with the binned map.
 
 \subsection{Network architecture}\label{sec:arch}
 
@@ -669,7 +675,7 @@ The loss is the weighted binary cross-entropy averaged over the muons of a batch
 The last term is the penalty on the output in Eq.~(12) of Ref.~\cite{NeuralFF}, and this note sets $\lambda = 0$.
 The penalty pulls $q$ toward zero, which pulls $f$ toward 0.5.
 The binned map has $f < 0.5$ in every cell except those of the lowest \ptcorr bin (Fig.~\ref{fig:frmap}), so the penalty biases $f$ upward.
-In an earlier Run~2 study, $\lambda = 0.01$ raised the average fake rate on the QCD multijet test sample by 8\% for both input sets that were compared, whereas $\lambda = 0$ gave the true value within 0.2\%.
+In our study with Run~2 samples, $\lambda = 0.01$ raised the average fake rate on the QCD multijet test sample by 8\% for both input sets that were compared, whereas $\lambda = 0$ gave the true value within 0.2\%.
 The QCD multijet samples have only positive generator weights (Section~\ref{sec:skim}), so every muon enters the loss with a positive weight.
 
 \subsection{Training sample, data split, and model selection}\label{sec:training}
@@ -677,7 +683,7 @@ The QCD multijet samples have only positive generator weights (Section~\ref{sec:
 The network is trained on the loose nonprompt muons of the QCD multijet measurement region (Section~\ref{sec:measreg}), which number 5\,931\,309.
 All flavours of the source jet enter, including pileup jets and jet-less muons.
 The muons are split by event into a training sample of 50\%, a validation sample of 25\%, and a test sample of 25\%, as in Ref.~\cite{NeuralFF}.
-The test sample enters only the self-closure test in QCD multijet events (Section~\ref{sec:closure}).
+The test sample enters only the self-closure test in QCD multijet events (Section~\ref{sec:qcdclosure}).
 
 The training uses the AdamW optimizer with the settings of Table~\ref{tab:nff}.
 After each epoch, the loss is evaluated on the validation sample.
@@ -860,7 +866,7 @@ The three groups of muons alone, those with a secondary vertex, those with a sou
 The pass therefore comes from the separation of the muons with a secondary vertex from the other two groups.
 Among the muons with a secondary vertex alone, the bins of the \sumsv change the SIP$_\text{3D}$ score from 71.5 to 72.7, by $1.2 \pm 2.3$, where the uncertainty is statistical, and they lower the $I_\text{mini}$ score from 8.9 to 8.6.
 Computed on these muons alone, the \sumsv would therefore not pass the $I_\text{mini}$ requirement.
-After the \sumsv, the admissible variables that pass are the mass of the most significant secondary vertex, with a gain of 149.0, and the number of constituents of the source jet, with 129.8.
+After the \sumsv, the next admissible variables that pass are the mass of the most significant secondary vertex, with a gain of 149.0, and the number of constituents of the source jet, with 129.8.
 The mass of the most significant secondary vertex describes one of the vertices whose masses enter the \sumsv.
 The other twelve have gains of at most 103.7, below the median of 110.9 over the 74 variables, and the muon $\phi$, which is not related to the flavour of the jet, has 100.0.
 
@@ -911,7 +917,7 @@ The statistical uncertainties are at most 0.7 percentage points.}
 \label{fig:confusion_drsv}
 \end{figure}
 
-\section{Closure test in top quark pair events}\label{sec:closure}
+\section{Closure tests}\label{sec:closure}
 
 \subsection{Method and statistical treatment}\label{sec:closuremethod}
 
@@ -960,7 +966,6 @@ The hatched band and the vertical bars give the statistical uncertainty.}
 
 In single-muon \ttbar events, the network gives $R = 1.011 \pm 0.003$, against $R = 1.122 \pm 0.003$ for the binned map.
 The overprediction falls from 12.2\% to 1.1\%.
-At the bounds of Section~\ref{sec:ratio}, the network limits the fake rate of no muon.
 
 Figure~\ref{fig:closurenn_tt} shows the test as a function of \ptcorr and $\eta$, for the binned map, as in Fig.~\ref{fig:closuremap}, and for the network.
 For the network, the ratio of the observed to the expected number is 0.88 at $10 < \ptcorr < 12\GeV$ and 0.98 from 12 to 14\GeV, it lies between 1.01 and 1.07 from 14 to 100\GeV, and it is 0.94 above 100\GeV.
@@ -1053,12 +1058,11 @@ The expected number is Eq.~(\ref{eq:multilepton}): each event with at least one 
 The binned map and the network are those of the single-muon test, and nothing is measured again.
 The observed number sums the events in which all three muons are tight and at least one of them is nonprompt, which are the events that Eq.~(\ref{eq:multilepton}) predicts.
 The region holds 17\,105 such events, and 78\,240 events have at least one failing muon.
-Without the requirement of a nonprompt muon, the observed number also contains events with three prompt muons, which are 3.7\% of the events with a nonprompt muon, and the ratios are $1.083 \pm 0.012$ for the binned map and $0.972 \pm 0.012$ for the network.
 
 The network gives $R = 1.008 \pm 0.013$, against $R = 1.123 \pm 0.012$ for the binned map.
 The two ratios are equal within their uncertainties to those of the single-muon events, 1.011 and 1.122.
 The difference between the two estimators is $0.115 \pm 0.006$, where the uncertainty takes into account that both are applied to the same events.
-The non-closure of the binned map and its reduction by the network are therefore reproduced in the signal region.
+The non-closure of the binned map and its reduction by the network are therefore reproduced in the analysis region.
 
 Figures~\ref{fig:closure3mu} and~\ref{fig:closure3mu_b} show the test as a function of six variables.
 The first three are masses of pairs of muons of opposite charge: the lower and the higher of the two masses, and the mass of the pair closest to the \PZ boson mass.
@@ -1131,11 +1135,11 @@ The points, histogram, and bands are as in Fig.~\ref{fig:closure3mu}.}
 
 \section{Results}\label{sec:results}
 
-\subsection{Remaining biases: the \texorpdfstring{SIP$_\text{3D}$}{SIP3D} shift and \texorpdfstring{\PQc}{c} jets}\label{sec:remaining}
+\subsection{Remaining biases}\label{sec:remaining}
 
 Table~\ref{tab:halves} replaces the tight selection by one of its two requirements at a time.
 For each requirement, the map is measured and applied with that requirement alone as the tight selection, on the same loose muons.
-In QCD multijet events, both labels close within 1\%.
+In QCD multijet events, the map closes within 1\% with either requirement.
 In \ttbar events, the binned map gives $R = 1.028$ with the isolation requirement alone and $R = 1.236$ with the SIP$_\text{3D}$ requirement alone.
 The non-closure of the binned map in \ttbar events therefore comes from the SIP$_\text{3D}$ requirement, as Fig.~\ref{fig:sip3d} suggests.
 Table~\ref{tab:halves} also gives a map with categories of the \sumsv.
@@ -1201,7 +1205,7 @@ The selection adds the \sumsv, the summed mass of the secondary vertices in the 
 
 With these four inputs, the network overpredicts the tight nonprompt muons in single-muon \ttbar events by 1.1\%, against 12.2\% for the binned map.
 It removes most of the \ptcorr dependence of the non-closure, but it leaves an overprediction of 14\% in the lowest \ptcorr bin, an underprediction of up to 7\% between 14 and 100\GeV, and a trend with the number of jets.
-In the three-muon signal region of Ref.~\cite{AN-25-154}, the ratio is $1.008 \pm 0.013$ with the network, and the binned map overpredicts by 12.3\%.
+In the three-muon analysis region, the ratio is $1.008 \pm 0.013$ with the network, and the binned map overpredicts by 12.3\%.
 The inclusive ratio of the network in \ttbar events is partly a cancellation between flavours.
 Categories of the \sumsv in a binned map remove only a part of the SIP$_\text{3D}$ difference between the two processes.
 The network also overpredicts muons from \PQc jets by 31\% in \ttbar events, and by 33\% in the QCD multijet events it is trained on.
@@ -1225,7 +1229,6 @@ The following steps are open:
 
 Table~\ref{tab:inputs} lists the 74 candidate variables of Section~\ref{sec:inputs}, which are the variables of the flavour BDT of Section~\ref{sec:flavgain}.
 They have the names of Figs.~\ref{fig:transferrank}, \ref{fig:transferrank_iso}, and~\ref{fig:gainrank}.
-Two variables of the earlier Run~3 study, the TTH muon MVA score and the quark-gluon likelihood of the jet, do not exist in NanoAODv15.
 The variables of the source jet are those of the jet that NanoAOD associates with the muon (Section~\ref{sec:jets}).
 The selected jets and the away jet are those of Sections~\ref{sec:jets} and~\ref{sec:measreg}.
 
@@ -1240,7 +1243,7 @@ All scores use the signed $\eta$ of the muon, while the network uses $|\eta|$.
 Figure~\ref{fig:inputs} shows the distributions of the four inputs for each flavour of the source jet, in QCD multijet and in \ttbar events.
 
 {\small
-\begin{longtable}{p{0.235\textwidth}p{0.34\textwidth}lrrr}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.235\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}lrrr}
 \caption{The 74 candidate variables, their class (Section~\ref{sec:excluded}), and their flavour and transfer scores.}
 \label{tab:inputs}\\
 \hline
@@ -1348,7 +1351,7 @@ $N_\text{PU}^\text{true}$ & True number of pileup interactions (simulation only)
 \includegraphics[width=0.315\textwidth]{figures/dist_tt_nconst}
 \caption{Distributions of the four inputs of the network for loose nonprompt muons in QCD multijet events (\cmsLeft) and \ttbar events (\cmsRight): \ptcorr (top), $\eta$ (second row), the \sumsv (third row), and the number of constituents (bottom).
 Each flavour of the source jet is normalized to unit area, and the legend gives its share.
-Only muons from \PQb, \PQc, light-quark, and gluon jets enter, in the measurement region without the \ptmiss and \mT requirements.
+Only muons from \PQb, \PQc, light-quark, and gluon jets enter, in the measurement and application regions without the \ptmiss and \mT requirements.
 The \sumsv distributions contain only the muons with a secondary vertex.}
 \label{fig:inputs}
 \end{figure}
@@ -1384,10 +1387,8 @@ CMSSW added a recovery in February 2024, from release 14\_0\_15: a charged candi
 The 2024 NanoAODv15 samples behave as expected with this recovery, while the 2022 and 2023 NanoAODv13 samples, based on CMSSW 13\_0\_X, do not contain it.
 The recovery does not cover muons whose closest vertex along the beam axis is a pileup vertex.
 
-In NanoAODv13, the jet-less muons carried 20.8\% of the loose weight of QCD multijet events, against 3.8\% in Run~2.
-Their fake rate was 0.0905 in QCD multijet events and 0.0439 in \ttbar events, a ratio of 0.485, against 0.616, 0.553, and 0.897 in Run~2.
-Neither the binned map nor an input of the network describes this difference between the two processes.
-In the 2024 NanoAODv15 samples, the jet-less fraction is close to the one of Run~2 (Figs.~\ref{fig:jetless_pt} and~\ref{fig:jetless_sip3d}), and this note uses these samples.
+In NanoAODv13, the jet-less muons carried 20.8\% of the loose weight of QCD multijet events, against 3.8\% in Run~2 (NanoAODv9).
+In the 2024 NanoAODv15 samples, the jet-less fraction is close to the one of Run~2 (NanoAODv9), as Figs.~\ref{fig:jetless_pt} and~\ref{fig:jetless_sip3d} show, and this note uses these samples.
 
 \begin{figure}[htbp]
 \centering
