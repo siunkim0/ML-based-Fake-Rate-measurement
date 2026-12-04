@@ -383,18 +383,15 @@ The events must pass one of two single-muon triggers.
 The Mu8 trigger, \texttt{HLT\_Mu8\_TrkIsoVVL}, requires a muon with $\pt > 8\GeV$.
 The Mu17 trigger, \texttt{HLT\_Mu17\_TrkIsoVVL}, requires a muon with $\pt > 17\GeV$.
 Both also require a very loose tracker isolation.
-Each muon is assigned to one trigger by its $\ptcorr$, as in Ref.~\cite{AN-25-154}.
-For $10 \le \ptcorr < 30\GeV$, the event must pass the Mu8 trigger and the muon must have $\pt > 10\GeV$.
-For $\ptcorr \ge 30\GeV$, the event must pass the Mu17 trigger and the muon must have $\pt > 20\GeV$.
-Each muon therefore enters the measurement once.
 In data, the two triggers are prescaled~\cite{AN-25-154}.
 The simulation does not apply the prescales: the events of both triggers are normalized to the full 2024 integrated luminosity of 108.95\fbinv (Section~\ref{sec:skim}).
 The label ``Prescaled'' on the figures marks events from these triggers.
 
 The event selection is the following:
 \begin{itemize}
+\item the event passes the Mu8 trigger if the muon has $\ptcorr < 30\GeV$ and the Mu17 trigger otherwise, as in Ref.~\cite{AN-25-154};
 \item the event passes the noise filters and the jet veto map (Section~\ref{sec:jets});
-\item the event has exactly one loose muon;
+\item the event has exactly one loose muon, with $\pt > 10\GeV$ and $\ptcorr > 10\GeV$ for the Mu8 trigger or $\pt > 20\GeV$ and $\ptcorr > 30\GeV$ for the Mu17 trigger;
 \item the event has no electron that passes the veto selection (Section~\ref{sec:electrons});
 \item the event has at least one away jet, which is a selected jet with $\pt > 40\GeV$ and $\Delta R > 0.7$ from the muon.
 \end{itemize}

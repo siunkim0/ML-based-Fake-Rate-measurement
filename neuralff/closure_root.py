@@ -2499,8 +2499,7 @@ def draw_cms(args) -> None:
     # era_display()'s body and so knew only about §4l -- which is exactly how it
     # came to raise KeyError on the first tune page it was handed.
     shown = era_display(lab) or era
-    lumi = shown if lu is None else "%s, %s" % (
-        shown, ("%.0f" % lu) if lu >= 100 else ("%.1f" % lu))
+    lumi = shown if lu is None else "%s, %g" % (shown, lu)   # the framework's value as it is, e.g. 108.95 for 2024
     energy = 13.6 if era in RUN3_ERAS else 13
 
     def th1(name, edges, y, ye):
