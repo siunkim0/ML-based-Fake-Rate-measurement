@@ -5766,3 +5766,27 @@ run_sv4d.sh` (closure_root --dump, CPU; sv3 rides along as the gate: equal to th
 - Reading: the inputs, not the network, remove most of the non-closure. The network adds the continuous conePt and eta
   (no clip at 100 GeV, flatter conePt and eta closure) and 1.5% in the inclusive ratio, part of which is a cancellation
   between flavours.
+
+## 4aw. Three-muon closure by flavour of the nonprompt muon (2026-12-07)
+
+The note's "closure by source-jet flavour" subsection is now part of the single-muon tt subsection, and the three-muon
+subsection has the same split (user request). From the note's npz `run2024_tt3L_sv3/2024_truthfake.npz` (`flavsplit__*`): an
+event has a flavour when exactly one of its three muons is nonprompt (`closure_root` `fake_flavor`, -9 otherwise).
+
+| flavour | share % | map 21 | `sv3` |
+|---|---|---|---|
+| b | 93.4 | 1.126 +- 0.013 | 0.983 +- 0.013 |
+| c | 1.5 | 1.242 +- 0.110 | 1.239 +- 0.122 |
+| uds | 0.4 | 0.627 +- 0.124 | 0.895 +- 0.202 |
+| g | 0.5 | 0.955 +- 0.154 | 1.067 +- 0.181 |
+| pileup | 0.5 | 1.073 +- 0.180 | 1.306 +- 0.241 |
+| jet-less | 3.7 | 0.935 +- 0.065 | 1.266 +- 0.097 |
+| all | 100 | 1.123 +- 0.012 | 1.008 +- 0.013 |
+
+- Sum share x abs(R - 1) over the six flavours: map 12.55%, sv3 3.19% (the 13.15 / 4.13 of §4av count the unlabelled
+  category, share 0.03%, R 21.5 / 33.2, as a seventh term).
+- Events without a flavour: observed 0.11 (0.03%), expected 2.46 / 3.80 (map / sv3). Split by `n_nonprompt` (same command
+  plus one `--select` term, `context/session_2026-12/flav3mu/run_flav3mu.sh`): all three prompt, 300 sideband events
+  with a prompt muon failing tight (`--truth-fake` filters only the observed side), expected 2.31 / 3.71 = 0.59% / 0.94%
+  of the observed; two or more nonprompt, observed 0.11, expected 0.15 / 0.09. Without the all-prompt events the ratios
+  are 1.1172 / 0.9986.

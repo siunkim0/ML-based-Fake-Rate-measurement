@@ -1009,9 +1009,7 @@ The points, histogram, and bands are as in Fig.~\ref{fig:closurenn_tt}.}
 \label{fig:closurenn_tt_ev}
 \end{figure}
 
-\subsection{Closure by source-jet flavour}\label{sec:flavclosure}
-
-Table~\ref{tab:flavclosure} splits the closure ratio by the flavour of the source jet of the muon.
+Table~\ref{tab:flavclosure} splits the closure ratio by the flavour of the source jet of the muon, in single-muon \ttbar events and, for comparison, on the test sample of the QCD multijet measurement region.
 The share of each flavour is its fraction of the observed tight nonprompt muons.
 
 In \ttbar events, \PQb jets give 87\% of the tight nonprompt muons.
@@ -1102,8 +1100,37 @@ $\eta$ of the candidate & 6.79 & 1.44 & 1.64 & 1.41 \\
 \end{tabular}
 \end{table}
 
-In the three-muon events, \PQb jets give 93\% of the observed events, and the network lowers their ratio from $1.126 \pm 0.013$ to $0.983 \pm 0.013$.
-For the other flavours, the uncertainties are 0.06 and larger.
+Table~\ref{tab:flavclosure3mu} splits the closure ratio of the three-muon events in the same way, by the flavour of the source jet of the nonprompt muon.
+An event has a flavour when exactly one of its three muons is nonprompt.
+\PQb jets give 93\% of the observed events, and the network lowers their ratio from $1.126 \pm 0.013$ to $0.983 \pm 0.013$, close to the 1.135 and 0.978 of the single-muon events.
+As there, the network overpredicts \PQc jets and jet-less muons, at $1.24 \pm 0.12$ and $1.27 \pm 0.10$, and the other flavours give less than 1\% of the observed events each.
+The sum over the six flavours of the share times $|R - 1|$ falls from 12.6\% for the binned map to 3.2\% for the network.
+Events in which all three muons are prompt are not in the observed number, but they enter the expected number when a prompt muon fails the tight selection.
+They add 0.6\% of the observed number to the expected number of the binned map and 0.9\% to that of the network, so without them the ratios are 1.117 and 0.999.
+Events with more than one nonprompt muon give 0.03\% of the observed number.
+
+\begin{table}[htbp]
+\centering
+\topcaption{Closure ratio $R$ in three-muon \ttbar events by flavour of the source jet of the nonprompt muon, for the binned map and the network.
+The share is the fraction of the observed events, in percent.
+Events in which not exactly one muon is nonprompt have no flavour and enter only the last row.
+The uncertainties are statistical.}
+\label{tab:flavclosure3mu}
+\begin{tabular}{lrcc}
+\hline
+Flavour & Share & Binned map & Network \\
+\hline
+\PQb & 93.4 & $1.126 \pm 0.013$ & $0.983 \pm 0.013$ \\
+\PQc & 1.5 & $1.242 \pm 0.110$ & $1.239 \pm 0.122$ \\
+Light quark & 0.4 & $0.627 \pm 0.124$ & $0.895 \pm 0.202$ \\
+Gluon & 0.5 & $0.955 \pm 0.154$ & $1.067 \pm 0.181$ \\
+Pileup & 0.5 & $1.073 \pm 0.180$ & $1.306 \pm 0.241$ \\
+Jet-less & 3.7 & $0.935 \pm 0.065$ & $1.266 \pm 0.097$ \\
+\hline
+All & 100 & $1.123 \pm 0.012$ & $1.008 \pm 0.013$ \\
+\hline
+\end{tabular}
+\end{table}
 
 \begin{figure}[htbp]
 \centering
