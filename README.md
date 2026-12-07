@@ -44,8 +44,8 @@ class in AN style and inputs `template.tex`. The `.cls`, `.sty`, `.bst` and two 
 the Overleaf default, it gives the same 45 pages as `note/build.sh`, without the archive hash on the title page.
 
 - GitHub sync (an Overleaf plan with GitHub): New Project → Import from GitHub → this repository. Overleaf syncs with
-  `main`. Set Menu → Main document to `note/main.tex`. Overleaf's commits land on `main`, so fast-forward `an-2024`
-  to `origin/main` before new work here, and use "Pull GitHub changes into Overleaf" after a push to `main`.
+  `main`, the only branch. Set Menu → Main document to `note/main.tex`. Overleaf's commits land on `main`, so run
+  `git pull --ff-only` before new work here, and use "Pull GitHub changes into Overleaf" after a push.
 - Upload (any plan): `git archive --format=zip -o note.zip HEAD:note`, then New Project → Upload Project. Edits come
   back only by hand, through Overleaf's Download Source.
 
