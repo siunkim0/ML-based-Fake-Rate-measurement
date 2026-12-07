@@ -1231,10 +1231,10 @@ These deviations have opposite signs, so the inclusive ratio of 1.011 does not s
 \subsection{Effect on the non-closure uncertainty}\label{sec:syst}
 
 An analysis that applies a fake factor measured in QCD multijet events to \ttbar events covers the non-closure with a systematic uncertainty.
-With the binned map, the non-closure in single-muon \ttbar events is 12.2\%.
-With the network, it is 1.1\%.
-Summed over the flavours of the source jet, the share times $|R - 1|$ falls from 14.5\% for the binned map to 5.1\% for the network.
-An uncertainty for the network has to cover the differences between the flavours and the dependence on \ptcorr and on the number of jets as well as the inclusive 1.1\%.
+With the binned map, the non-closure in three-muon \ttbar events is 12.3\%.
+With the network, it is 0.8\%, smaller than its statistical uncertainty of 1.3\%.
+Summed over the flavours of the source jet of the nonprompt muon, the share times $|R - 1|$ falls from 12.6\% for the binned map to 3.2\% for the network.
+An uncertainty for the network has to cover the differences between the flavours as well as the inclusive 0.8\%, and the dependence on \ptcorr and on the number of jets that the single-muon \ttbar events show (Section~\ref{sec:ttclosure}).
 
 These numbers do not yet contain every source of uncertainty of the method.
 The variation of the network between trainings and the statistical uncertainty of the map are not included (Section~\ref{sec:closuremethod}).
@@ -1244,7 +1244,7 @@ It also covers \ttbar events only; Drell--Yan events need their own input select
 \section{Summary and outlook}\label{sec:summary}
 
 This note studies the transfer of the muon fake rate from QCD multijet events, where it is measured, to top quark pair events, where it is applied, in 2024 simulation.
-The binned map in \ptcorr and $|\eta|$ overpredicts the tight nonprompt muons in single-muon \ttbar events by 12.2\%.
+The binned map in \ptcorr and $|\eta|$ overpredicts the number of events with a nonprompt muon in three-muon \ttbar events by 12.3\%.
 Two properties of the muons that the map does not describe cause this.
 The fake rate depends on the flavour of the source jet, and the flavour composition differs between the two processes.
 At fixed \ptcorr and $|\eta|$, the SIP$_\text{3D}$ distribution also differs between the two processes.
@@ -1255,11 +1255,11 @@ Tight-selection proxies, multivariate discriminants, and event-level variables w
 The remaining variables had to make the SIP$_\text{3D}$ and the $I_\text{mini}$ distributions of the two processes agree better in their bins than without binning, and were then ranked by their flavour information in a flavour BDT.
 The selection adds the \sumsv, the summed mass of the secondary vertices in the source jet, and the number of constituents of the source jet to \ptcorr and $|\eta|$.
 
-With these four inputs, the network overpredicts the tight nonprompt muons in single-muon \ttbar events by 1.1\%, against 12.2\% for the binned map.
-It removes most of the \ptcorr dependence of the non-closure, but it leaves an overprediction of 14\% in the lowest \ptcorr bin, an underprediction of up to 7\% between 14 and 100\GeV, and a trend with the number of jets.
-In the three-muon analysis region, the ratio is $1.008 \pm 0.013$ with the network, and the binned map overpredicts by 12.3\%.
-The inclusive ratio of the network in \ttbar events is partly a cancellation between flavours.
-The network also overpredicts muons from \PQc jets by 31\% in \ttbar events, and by 33\% in the QCD multijet events it is trained on.
+With these four inputs, the ratio of the expected to the observed number of events in three-muon \ttbar events is $1.008 \pm 0.013$ for the network, against $1.123 \pm 0.012$ for the binned map.
+The inclusive ratio of the network is partly a cancellation between flavours.
+It is $0.983 \pm 0.013$ for \PQb jets, which give 93\% of the events, and $1.24 \pm 0.12$ for \PQc jets and $1.27 \pm 0.10$ for jet-less muons.
+The network also overpredicts muons from \PQc jets by 33\% in the QCD multijet events it is trained on.
+In single-muon \ttbar events, whose statistical uncertainties are four times smaller, the network removes most of the \ptcorr dependence of the non-closure, but it leaves an overprediction of 14\% in the lowest \ptcorr bin, an underprediction of up to 7\% between 14 and 100\GeV, and a trend with the number of jets.
 
 The following steps are open:
 \begin{itemize}
