@@ -1,0 +1,11 @@
+% Overleaf entry point (Main document). note/build.sh runs the CMS tdr script, which wraps template.tex in the same
+% lines. The .cls, .sty, .bst and the two draft PDFs next to this file are those of tdr/XXX-08-000/utils/general;
+% they must sit here, where LaTeX looks first, because TeX Live has older versions of some of them (hepparticles).
+% template.bib is what tdr copies to auto_generated.bib.
+\documentclass[11pt,twoside,a4paper,an]{cms-tdr}
+\let\svnVersion\empty\let\svnDate\empty
+\let\tdrbibliography\bibliography
+\renewcommand*{\bibliography}[1]{\tdrbibliography{template}}
+\begin{document}
+\input{template}
+\end{document}

@@ -36,6 +36,19 @@ bash note/make_figures.sh 5 6 7 8    # only these figure numbers of the note
 It needs no setup beyond this checkout (about 10 minutes), reads the frozen inputs, the analyzer output and the json and npz
 shipped here, and writes to `note/build/figures/`. `INSTALL=1` also copies the new figures into `note/figures/`.
 
+## Editing the note on Overleaf
+
+Overleaf cannot run the `tdr` script of `note/build.sh`, so `note/main.tex` does what it does: it loads the `cms-tdr`
+class in AN style and inputs `template.tex`. The `.cls`, `.sty`, `.bst` and two draft PDFs next to it are copies from
+`tdr/XXX-08-000/utils/general`; `note/build.sh` reports any copy that differs from the checkout. With TeX Live 2025,
+the Overleaf default, it gives the same 45 pages as `note/build.sh`, without the archive hash on the title page.
+
+- GitHub sync (an Overleaf plan with GitHub): New Project → Import from GitHub → this repository. Overleaf syncs with
+  `main`. Set Menu → Main document to `note/main.tex`. Overleaf's commits land on `main`, so fast-forward `an-2024`
+  to `origin/main` before new work here, and use "Pull GitHub changes into Overleaf" after a push to `main`.
+- Upload (any plan): `git archive --format=zip -o note.zip HEAD:note`, then New Project → Upload Project. Edits come
+  back only by hand, through Overleaf's Download Source.
+
 ## Setup
 
 ```bash

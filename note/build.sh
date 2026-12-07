@@ -4,6 +4,10 @@
 # Exits 1 on a LaTeX error or on an undefined reference or citation.
 set -u
 cd "$(dirname "$0")"
+# main.tex (Overleaf) needs copies of the tdr class files here, and tdr reads these copies first.
+for f in cms-tdr.cls ptdr-definitions.sty hepparticles.sty heppennames2.sty changepage.sty subdepth.sty pdfdraftcopy.sty cms_unsrt.bst BigDraft.pdf cms_draft_an.pdf; do
+	cmp -s "$f" "tdr/XXX-08-000/utils/general/$f" || echo "note/$f differs from tdr/XXX-08-000/utils/general/$f: copy it here"
+done
 export PATH="$PWD/tdr/XXX-08-000/utils:$PATH"
 out=$PWD/build/tdr
 mkdir -p "$out"
