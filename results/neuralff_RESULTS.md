@@ -5668,3 +5668,101 @@ Requirement: score above the score of all loose nonprompt muons without binning 
   Under C every variable has at least five bins with enough muons (no hatched bars).
 - Note figures (2026-12-02): Figure 5 = SIP3D, C; new Figure 6 = I_mini, C; Figures 10, 11 (pass figures) require both scores
   (`build_gain_score.py` reads the twin folder), Figure 12 (plane) has the C SIP3D score. Table 8 of the note: SIP3D and I_mini, C.
+
+## 4at. The binned map in the four inputs of `sv3`, with the tight label in its two halves (2026-12-07)
+
+Not in the note: the user removed the category-map rows of Table 7 (first `axis_csvm`, then `axis_csv3m`) and then
+Table 7 itself with its text in Sections 5.4, 9.1 and 10 (2026-12-07). The numbers stay here as the record. `axis_csv3m`: jet-less | SV mass none / <= 1.8 / > 1.8, each x N_const <= 7 / > 7, so 3 + 6 x 7 conePt bins
+x 3 |eta| = 135 cells. The N_const split is at 7, the weighted median of the 2024
+QCD muons with a jet (TTLJ: 8). `axis_csv3` (split at 16, from the 2026-11 Run 2 / Run 3 study) puts only 0.7% of the
+2024 QCD muons with a jet (3.9% of TTLJ) above the split, so it is nearly `axis_csvm` (SIP3D half 1.1865) and is
+left as it was. Smallest QCD cell of `axis_csv3m`: 752 muons.
+
+Same method and gate as §4ak (the gate and the `axis_c2d` / `axis_csvm` rows reproduce exactly). The QCD test split of
+`nff_qcd24wp_sv1` is identical to that of `sv3` (1,482,827 rows).
+
+| map | label | QCD test R | TTLJ R |
+|---|---|---|---|
+| `axis_c2d` (21) | miniIso < 0.1 | 0.9972 +- 0.0050 | 1.0277 +- 0.0026 |
+| `axis_c2d` (21) | abs(SIP3D) < 3 | 1.0061 +- 0.0045 | 1.2359 +- 0.0027 |
+| `axis_csvm` (72) | miniIso < 0.1 | 0.9970 +- 0.0052 | 1.0194 +- 0.0027 |
+| `axis_csvm` (72) | abs(SIP3D) < 3 | 1.0070 +- 0.0047 | 1.1858 +- 0.0027 |
+| `axis_csv3m` (135) | miniIso < 0.1 | 0.9975 +- 0.0054 | **0.9652 +- 0.0026** |
+| `axis_csv3m` (135) | abs(SIP3D) < 3 | 1.0072 +- 0.0047 | **1.1867 +- 0.0027** |
+| `axis_csv3m` (135) | tight | 1.0018 +- 0.0050 | 1.0353 +- 0.0028 |
+
+- N_const moves the isolation half (1.019 -> 0.965, past 1) and leaves the SIP3D half (1.186 -> 1.187). The SV mass
+  categories are what lower the SIP3D half (1.236 -> 1.186). So the SIP3D half stays the tt non-closure of the
+  binned map with all four inputs.
+- With the full tight label the 135-cell map gives 1.035 in TTLJ, against 1.011 for the `sv3` network (§4ar) and
+  1.122 for the 21-cell map. Not in the note.
+
+Driver: `context/session_2026-11/binned_closure_2024.py`, from the BDT root with the venv.
+
+## 4au. The `sv3` network trained with one tight requirement alone: the four inputs do not remove the SIP3D shift (2026-12-07)
+
+User question: does the input set conePt, abs(eta), Sigma m_SV, N_const fix the SIP3D bias? `sv3` retrained twice on QCD,
+with `isTight` redefined as miniIso < 0.1 alone and as SIP3D < 3 alone (config `label:` block, `data.apply_label`; NanoAOD
+sip3d is unsigned, min 3e-5). Same command as `nff_qcd24wp_sv3` (`--reg-lambda 0`, seed, split): both bundles carry sv3's
+test split. Driver `context/session_2026-12/halves_net/train_halves.sh 0 1` (ai-tamsa1, GPUs shared with another user's
+jobs); closure `context/session_2026-11/binned_closure_2024.py --net`. Gate: the frozen sv3 with the tight label gives
+QCD 1.0013, TTLJ 1.0110 (§4ar) exactly.
+
+Training: iso label tight fraction 0.4575, best epoch 95 of the 100-epoch cap (not stopped early), AUC 0.761; SIP3D label
+0.7176, early stop, best epoch 45, AUC 0.614.
+
+| estimator | label | QCD test R | TTLJ R | TTLJ / QCD |
+|---|---|---|---|---|
+| map 21 cells | miniIso < 0.1 | 0.9972 +- 0.0050 | 1.0277 +- 0.0026 | 1.031 +- 0.006 |
+| map 21 cells | SIP3D < 3 | 1.0061 +- 0.0045 | 1.2359 +- 0.0027 | 1.228 +- 0.006 |
+| `sv3` net | miniIso < 0.1 | 0.9745 +- 0.0060 | 0.9223 +- 0.0029 | 0.947 +- 0.007 |
+| `sv3` net | SIP3D < 3 | 1.0321 +- 0.0048 | 1.2236 +- 0.0028 | 1.186 +- 0.006 |
+| map / `sv3` net | tight | 1.0016 / 1.0013 | 1.1218 / 1.0110 | 1.120 / 1.010 |
+
+- The SIP3D shift stays: TTLJ / QCD 1.228 for the map, 1.186 for the network, so the four inputs remove about a sixth of it.
+  With the isolation requirement alone the network goes from +3% (map) to -5%.
+- The half networks do not close in their own QCD test sample, for two reasons found here:
+  - iso: 2.2% of the QCD test weight (20,861 muons; 9,893 in TTLJ) has f > 0.95 and is clamped (FR_CLAMP_HI, chosen for
+    the tight label, where no muon reaches it). QCD test 0.9745 (clamp 0.95) / 0.9897 (0.99) / 1.0146 (none); TTLJ / QCD
+    0.9465 / 0.9476 / 0.9465, so the ratio does not depend on the clamp.
+  - SIP3D: f sits at 0.7-0.8 for 65% of the weight, and F = f / (1 - f) multiplies a relative error of f by 1 / (1 - f) ~ 4.
+    The rate closure sum(w f) / sum(w y) is 1.0072 already on the train split (val 1.0033, test 1.0081; sv3: 1.0008,
+    0.9942, 1.0001), so the early-stopped network is off its BCE stationary point, and that 0.7-0.8% becomes 3.2%.
+- Inferred, not shown: the tight-label closure 1.010 of the network does not come from removing the SIP3D shift. One
+  training per label, no seed spread.
+- Not in the note: after seeing these numbers the user removed Table 7 and its text from the note (2026-12-07).
+
+## 4av. Is the network needed? A binned map in its four inputs, in the three closure regions (2026-12-07)
+
+User request: a binned map in conePt x abs(eta) (the note's 21 cells) x Sigma m_SV (1 GeV bins) x N_const (bins of 5), closed
+like the note's map in QCD test, tt 1L and tt 3mu (>= 1 nonprompt). `data.COMPOSITE_AXES["axis_sv4d"]`: Sigma m_SV none |
+[0,1) .. [4,5) | >= 5, N_const [0,5) .. [20,25) | >= 25 (42 categories with a jet), and jet-less muons as one more
+category with the same 21 cells (`JETLESS_FULL_PT`; the other axes keep JETLESS_EDGES): 903 cells. The tails start
+where QCD runs short (>= 5 GeV: 1.8% of QCD jets; >= 25: 3.6%); min cell 2 QCD muons (6 jet-less cells at 30-100 GeV
+under 10), 118 under 100, which hold 0.06% of the TTLJ weight. A first run with the jet-less in 10-12-14-100 (891 cells)
+gave the same ratios within 3e-5. `flat` = this map, measured on all QCD rows like the note's map (on the non-test rows
+the 891-cell map gives QCD test 1.0043 instead of 1.0026, TTLJ unchanged). Driver `context/session_2026-12/binned4d/
+run_sv4d.sh` (closure_root --dump, CPU; sv3 rides along as the gate: equal to the note's npz within 4e-7), numbers
+`binned4d/sv4d_numbers.py` (also reproduces the §4ar shape chi2 1348 / 434 / 18 / 76).
+
+| region | map 21 | map 4D (903) | `sv3` | map 4D - `sv3`, paired |
+|---|---|---|---|---|
+| QCD test | 1.0016 +- 0.0048 | 1.0026 +- 0.0050 | 1.0013 +- 0.0051 | |
+| tt 1L | 1.1218 +- 0.0029 | **1.0257 +- 0.0028** | 1.0110 +- 0.0028 | 0.0147 +- 0.0006 |
+| tt 3mu | 1.1231 +- 0.0122 | **1.0244 +- 0.0120** | 1.0080 +- 0.0127 | 0.0164 +- 0.0037 |
+
+- The four inputs remove most of the non-closure without the network: 12.2% -> 2.6% (tt 1L), 12.3% -> 2.4% (3mu).
+- tt 1L shape chi2 (map 21 / map 4D / sv3): conePt 1348 / 1238 / 434 (11 bins), eta 328 / 124 / 33 (24), N_jet40 18 / 47 / 76
+  (6), MET 23 / 16 / 9 (11). Map 4D Obs/Exp: eta 0.920-1.064; N_jet 1.011 (1 jet) to 0.940 (5 jets), sv3 1.035 to 0.939.
+- conePt: map 4D Obs/Exp 0.878 (10-12), 0.98-1.05 up to 50 GeV, 0.880 at 25-30 and 0.899 at 40-50 (the upper halves of the
+  20-30 and 30-50 cells, as for map 21), then 1.232 (70-100) and 1.667 (> 100; sv3 1.028, 0.940). Not statistics: the QCD
+  cells behind those tt muons hold a median of 23,686 muons. At fixed N_const f rises with conePt above 50 GeV (QCD, N_const
+  10-20: 0.059 at 50-70, 0.071 at 70-100, 0.094 above 100; TTLJ 0.064 / 0.074 / 0.089), and the map gives every muon above
+  100 GeV the f of its 50-100 GeV cell, where 78% of the QCD weight is below 70 GeV. The underprediction above 70 GeV (4.2% of
+  the observed) pulls the inclusive ratio down: below 70 GeV the map 4D gives 1.038, sv3 1.011 (below 100: 1.032 / 1.010).
+- By flavour (Exp/Obs, sum share x abs(R - 1)): tt 1L map 4D b 0.997, c 1.317, jetless 1.196, sum 3.62 (sv3 5.15, map 21
+  14.54); 3mu 2.62 (4.13, 13.15); QCD test 13.43 (13.31, 9.75). The network's lower inclusive ratio comes with b at 0.978
+  offsetting c and jet-less; the map 4D closes b.
+- Reading: the inputs, not the network, remove most of the non-closure. The network adds the continuous conePt and eta
+  (no clip at 100 GeV, flatter conePt and eta closure) and 1.5% in the inclusive ratio, part of which is a cancellation
+  between flavours.

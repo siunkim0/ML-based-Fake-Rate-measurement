@@ -142,6 +142,7 @@ python -m neuralff.closure_root --dump --trilepton --channel 3mu --by-flavour --
 ```
 The result is shipped as that npz, and without `--truth-fake` as `2024.npz`. `--truth-fake` keeps the observed events with at least one nonprompt muon.
 The network of the note is `sv3`. `python neuralff/context/session_2026-12/switch_sv3/note_numbers.py sv3` (venv) prints the closure numbers of the note.
+`bash neuralff/context/session_2026-12/binned4d/run_sv4d.sh` (venv) closes the binned map in the four inputs of the network (Section 8.6) in the three regions, and `python neuralff/context/session_2026-12/binned4d/sv4d_numbers.py` prints Table 7 from the shipped npz.
 
 ## Numbers a rerun must reproduce
 

@@ -58,6 +58,7 @@ keep() {
 TREES=$SKNANO_OUTPUT/fake/MakeTree_MatchWP_KS
 OVERLAY="TREEDIR=$TREES TREESUB=2024 TAG=none ERA=2024 FAKEONLY=1"
 PROF=transfer/plots/v22_Run2/profiles_SIP3D/compare_TTLJ_QCD_fakeregion_2024_KS_nomet_note   # its own tag: two variables only
+PROFI=transfer/plots/v22_Run2/profiles_MiniIso/compare_TTLJ_QCD_miniiso_fakeregion_2024_KS_nomet_note
 KS=transfer/plots/v22_Run2/ks_cvm/ks_binbybin_QCDvsTTLJ_2024_KS_nomet_x2_allmu          # transfer scores on all loose nonprompt muons
 KSI=transfer/plots/v22_Run2/ks_cvm/ks_binbybin_MiniIso_QCDvsTTLJ_2024_KS_nomet_x2_allmu  # the same with I_mini
 JL=neuralff/plots/jetless/fr_selection_2017_2022EE_2024
@@ -81,14 +82,20 @@ if want 2; then
 fi
 
 if want 3; then
-	echo "Figure 3: mean SIP3D"
+	echo "Figure 3: mean SIP3D and mean I_mini"
 	for S in QCD TTLJ; do
 		root fig3_$S "$ROOT/transfer" $OVERLAY MEASREG=0 VERSION=v22_2024_KS_nomet_note YHI=5 SAMPLE=$S SIP3DX=1 SIP3DX_ONLY=ConePt,MuEta \
 			python fakesel_overlay.py
+		root fig3_iso_$S "$ROOT/transfer" $OVERLAY MEASREG=0 VERSION=v22_2024_KS_nomet_note SAMPLE=$S SIP3DX=1 SIP3DX_ONLY=ConePt,MuEta \
+			YVAR=miniiso python fakesel_overlay.py
 	done
 	root fig3_draw "$ROOT/transfer" TREE2D=1 COMPARE=TTLJ_QCD ERAS=2024 TREEERA=2024_KS_nomet_note VOLUME=2 python corr2d_compare.py
+	root fig3_draw_iso "$ROOT/transfer" TREE2D=1 COMPARE=TTLJ_QCD ERAS=2024 TREEERA=2024_KS_nomet_note VOLUME=2 YVAR=miniiso \
+		python corr2d_compare.py
 	keep sip3d_vs_ptcorr.png $PROF/SIP3D_vs_ConePt_volov.png
 	keep sip3d_vs_eta.png $PROF/SIP3D_vs_MuEta_volov.png
+	keep miniiso_vs_ptcorr.png $PROFI/MiniIso_vs_ConePt_volov.png
+	keep miniiso_vs_eta.png $PROFI/MiniIso_vs_MuEta_volov.png
 fi
 
 closure() { # <region> <extra arguments>: the per-variable panels of the binned map (flat) and of the network (sv3); the frozen npz holds flat, sv1 and sv3

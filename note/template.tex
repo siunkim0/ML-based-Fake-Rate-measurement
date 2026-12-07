@@ -550,19 +550,25 @@ The tight selection tightens two requirements of the loose selection.
 It lowers the bound on $I_\text{mini}$ from 0.4 to 0.1 and the bound on $|\text{SIP}_\text{3D}|$ from 5 to 3.
 The binned map describes how $f$ depends on these requirements only through \ptcorr and $|\eta|$.
 
-Figure~\ref{fig:sip3d} compares the mean SIP$_\text{3D}$ of loose nonprompt muons in QCD multijet and \ttbar events, as a function of \ptcorr and of $\eta$.
+The lower row of Fig.~\ref{fig:sip3d} compares the mean SIP$_\text{3D}$ of loose nonprompt muons in QCD multijet and \ttbar events, as a function of \ptcorr and of $\eta$.
 It uses the muons of the measurement region (Section~\ref{sec:measreg}) and of the application region (Section~\ref{sec:appreg}).
 The mean is larger in \ttbar events in every \ptcorr bin below 140\GeV, where most of the muons are, and in every $\eta$ bin.
 With a larger SIP$_\text{3D}$, fewer loose muons pass $|\text{SIP}_\text{3D}| < 3$.
 The fake rate in \ttbar events is then lower than the one a map from QCD multijet events predicts.
 Neither binning variable of the map describes this difference.
-Section~\ref{sec:remaining} measures it directly: with $|\text{SIP}_\text{3D}| < 3$ alone as the tight requirement, the binned map overpredicts the tight muons in \ttbar events by 24\%, against 3\% with $I_\text{mini} < 0.1$ alone.
+
+The upper row of Fig.~\ref{fig:sip3d} shows the same comparison for $I_\text{mini}$.
+Below 100\GeV in \ptcorr, the mean $I_\text{mini}$ of the two processes differs by less than 0.005, against 0.12 to 0.25 for the mean SIP$_\text{3D}$, so the isolation requirement transfers at fixed \ptcorr.
+As a function of $\eta$, the mean $I_\text{mini}$ is larger in \ttbar events, because their nonprompt muons have a larger \ptcorr, 34\GeV against 19\GeV on average, and the mean $I_\text{mini}$ rises with \ptcorr.
+With the \ttbar muons weighted to the \ptcorr distribution of the QCD multijet events, the two agree within 0.005 in every $|\eta|$ bin.
 
 \begin{figure}[htbp]
 \centering
+\includegraphics[width=0.49\textwidth]{figures/miniiso_vs_ptcorr}
+\includegraphics[width=0.49\textwidth]{figures/miniiso_vs_eta}
 \includegraphics[width=0.49\textwidth]{figures/sip3d_vs_ptcorr}
 \includegraphics[width=0.49\textwidth]{figures/sip3d_vs_eta}
-\caption{Mean SIP$_\text{3D}$ of loose nonprompt muons in QCD multijet (blue) and \ttbar (green) events, as a function of \ptcorr (\cmsLeft) and of $\eta$ (\cmsRight).
+\caption{Mean $I_\text{mini}$ (upper row) and mean SIP$_\text{3D}$ (lower row) of loose nonprompt muons in QCD multijet (blue) and \ttbar (green) events, as a function of \ptcorr (\cmsLeft) and of $\eta$ (\cmsRight).
 The vertical bars give the statistical uncertainty of the mean.}
 \label{fig:sip3d}
 \end{figure}
@@ -1130,47 +1136,66 @@ The points, histogram, and bands are as in Fig.~\ref{fig:closure3mu}.}
 \label{fig:closure3mu_b}
 \end{figure}
 
-\section{Results}\label{sec:results}
+\subsection{Binned map in the four inputs of the network}\label{sec:map4d}
 
-\subsection{Remaining biases}\label{sec:remaining}
+This section tests whether the network is needed, or whether a binned map in its four inputs gives the same closure.
+The map keeps the \ptcorr and $|\eta|$ cells of Section~\ref{sec:map} and splits them further in the \sumsv and in the number of constituents of the source jet.
+The \sumsv has one bin for source jets without a secondary vertex, bins of 1\GeV up to 5\GeV, and one bin above 5\GeV.
+The number of constituents has bins of width 5 up to 25 and one bin from 25.
+The last bin of each variable starts where the QCD multijet sample becomes sparse: 1.8\% of its muons with a jet have a \sumsv above 5\GeV, and 3.6\% at least 25 constituents.
+Jet-less muons have neither variable and form one more category with the 21 cells, so the map has 903 cells.
+It is measured and applied like the binned map, on all muons of the QCD multijet measurement region.
 
-Table~\ref{tab:halves} replaces the tight selection by one of its two requirements at a time.
-For each requirement, the map is measured and applied with that requirement alone as the tight selection, on the same loose muons.
-In QCD multijet events, the map closes within 1\% with either requirement.
-In \ttbar events, the binned map gives $R = 1.028$ with the isolation requirement alone and $R = 1.236$ with the SIP$_\text{3D}$ requirement alone.
-The non-closure of the binned map in \ttbar events therefore comes from the SIP$_\text{3D}$ requirement, as Fig.~\ref{fig:sip3d} suggests.
-Table~\ref{tab:halves} also gives a map with categories of the \sumsv.
-It keeps the \ptcorr and $|\eta|$ cells of Section~\ref{sec:map} separately for source jets with no secondary vertex, with a \sumsv below 1.8\GeV, and with a \sumsv above 1.8\GeV.
-Jet-less muons form a fourth category, with \ptcorr bins of 10--12, 12--14, and 14--100\GeV, so the map has 72 cells.
-These categories lower the ratio with the SIP$_\text{3D}$ requirement from 1.236 to 1.186, so they remove only a part of this shift.
-This note does not train the network on the two requirements separately, so it does not test which of the two the network corrects, or whether its remaining biases have the same origin.
+Table~\ref{tab:map4d} compares the three estimators in the three closure tests.
+In QCD multijet events, all three close within their uncertainties.
+In single-muon \ttbar events, the map in the four inputs gives $R = 1.026 \pm 0.003$, and in the three-muon analysis region $R = 1.024 \pm 0.012$.
+The four inputs therefore remove most of the non-closure of the binned map also without the network.
+The network closes better, by $0.015 \pm 0.001$ in single-muon \ttbar events and by $0.016 \pm 0.004$ in the three-muon events, where the uncertainties take into account that both estimators are applied to the same events.
 
 \begin{table}[htbp]
 \centering
-\topcaption{Closure ratio $R$ when the tight selection is replaced by one of its two requirements, for the binned map and for the 72-cell map with categories of the \sumsv.
-The loose selection is unchanged.
+\topcaption{Closure ratio $R$ of the binned map, of the binned map in the four inputs of the network, and of the network, in the three closure tests.
 The uncertainties are statistical.}
-\label{tab:halves}
-\begin{tabular}{llcc}
+\label{tab:map4d}
+\begin{tabular}{lccc}
 \hline
-Map & Tight requirement & QCD multijet, test sample & Single-muon \ttbar \\
+ & Binned map & Map in the four inputs & Network \\
 \hline
-\ptcorr $\times$ $|\eta|$ & $I_\text{mini} < 0.1$ & $0.997 \pm 0.005$ & $1.028 \pm 0.003$ \\
-\ptcorr $\times$ $|\eta|$ & $|\text{SIP}_\text{3D}| < 3$ & $1.006 \pm 0.005$ & $1.236 \pm 0.003$ \\
-\quad + \sumsv & $I_\text{mini} < 0.1$ & $0.997 \pm 0.005$ & $1.019 \pm 0.003$ \\
-\quad + \sumsv & $|\text{SIP}_\text{3D}| < 3$ & $1.007 \pm 0.005$ & $1.186 \pm 0.003$ \\
+QCD multijet, test sample & $1.002 \pm 0.005$ & $1.003 \pm 0.005$ & $1.001 \pm 0.005$ \\
+Single-muon \ttbar & $1.122 \pm 0.003$ & $1.026 \pm 0.003$ & $1.011 \pm 0.003$ \\
+Three-muon \ttbar & $1.123 \pm 0.012$ & $1.024 \pm 0.012$ & $1.008 \pm 0.013$ \\
 \hline
 \end{tabular}
 \end{table}
 
-The second remaining bias concerns \PQc jets (Table~\ref{tab:flavclosure}).
+In single-muon \ttbar events, the map underpredicts muons with $\ptcorr > 70\GeV$, which give 4\% of the observed number.
+The ratio of the observed to the expected number is 1.23 at 70--100\GeV and 1.67 above 100\GeV, against 1.03 and 0.94 for the network.
+At a fixed number of constituents, $f$ rises with \ptcorr above 50\GeV, and the map gives a muon above 100\GeV the fake rate of its 50--100\GeV cell, where 78\% of the QCD multijet muons lie below 70\GeV.
+The cells hold more than 20\,000 QCD multijet muons in the median, so the statistics of the map do not cause this.
+Below 70\GeV, the map overpredicts by 3.8\%, against 1.1\% for the network, so this underprediction lowers the inclusive ratio of the map.
+In $\eta$, the ratio lies between 0.92 and 1.06 for the map, against 0.96 and 1.02 for the network.
+With the number of jets, it falls from 1.01 for one jet to 0.94 for five jets, less than for the network, which falls from 1.035 to 0.939.
+
+Summed over the flavours of the source jet, the share times $|R - 1|$ in single-muon \ttbar events is 3.6\% for the map in the four inputs, against 5.2\% for the network and 14.5\% for the binned map.
+The map closes for \PQb jets, at 0.997.
+The network underpredicts them, at 0.978, and this offsets in part the overprediction of \PQc jets and jet-less muons that both estimators share.
+The choice of the inputs therefore removes most of the non-closure.
+The network adds a continuous description of \ptcorr and $\eta$, which removes the \ptcorr structure above 70\GeV and the $\eta$ structure of the map, and a lower inclusive ratio, which is in part a cancellation between flavours.
+
+\section{Results}\label{sec:results}
+
+\subsection{Remaining biases}\label{sec:remaining}
+
+The first remaining bias concerns \PQc jets (Table~\ref{tab:flavclosure}).
 The network overpredicts their tight muons by 31\% in \ttbar events and by 33\% in QCD multijet events.
 The bias is therefore present already in the sample the network is trained on, and it does not come from the transfer.
 Neither estimator knows the flavour of the source jet, and the flavour-sensitive inputs of the network, the \sumsv and the number of constituents, do not remove the bias.
 In \ttbar events, \PQb jets are underpredicted, at 0.978, and light-quark jets stay underpredicted, at 0.874, while jet-less muons become overpredicted, at 1.218.
 These biases partly offset each other in the inclusive ratio, so a sample with another flavour composition can have a different inclusive closure.
 
-A third remaining bias is the dependence on \ptcorr and on the number of jets in \ttbar events (Section~\ref{sec:ttclosure}), which the inclusive ratio of 1.011 does not show.
+The second remaining bias is the dependence of the closure of the network on \ptcorr and on the number of jets in \ttbar events (Section~\ref{sec:ttclosure}).
+The ratio is 0.88 at $10 < \ptcorr < 12\GeV$ and between 1.01 and 1.07 from 14 to 100\GeV, and it falls from 1.035 for one jet to 0.939 for five jets.
+These deviations have opposite signs, so the inclusive ratio of 1.011 does not show them.
 
 \subsection{Effect on the non-closure uncertainty}\label{sec:syst}
 
@@ -1192,7 +1217,6 @@ The binned map in \ptcorr and $|\eta|$ overpredicts the tight nonprompt muons in
 Two properties of the muons that the map does not describe cause this.
 The fake rate depends on the flavour of the source jet, and the flavour composition differs between the two processes.
 At fixed \ptcorr and $|\eta|$, the SIP$_\text{3D}$ distribution also differs between the two processes.
-With the SIP$_\text{3D}$ requirement alone as the tight selection, the map overpredicts by 23.6\%, and with the isolation requirement alone by 2.8\%.
 
 The note replaces the map with the neural fake factor of Ref.~\cite{NeuralFF}, a classifier of tight against loose-but-not-tight muons whose output is the logarithm of the fake factor of each muon.
 The criteria that chose the inputs are independent of the closure result.
@@ -1204,7 +1228,6 @@ With these four inputs, the network overpredicts the tight nonprompt muons in si
 It removes most of the \ptcorr dependence of the non-closure, but it leaves an overprediction of 14\% in the lowest \ptcorr bin, an underprediction of up to 7\% between 14 and 100\GeV, and a trend with the number of jets.
 In the three-muon analysis region, the ratio is $1.008 \pm 0.013$ with the network, and the binned map overpredicts by 12.3\%.
 The inclusive ratio of the network in \ttbar events is partly a cancellation between flavours.
-Categories of the \sumsv in a binned map remove only a part of the SIP$_\text{3D}$ difference between the two processes.
 The network also overpredicts muons from \PQc jets by 31\% in \ttbar events, and by 33\% in the QCD multijet events it is trained on.
 
 The following steps are open:

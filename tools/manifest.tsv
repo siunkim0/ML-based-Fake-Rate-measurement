@@ -39,6 +39,11 @@ neuralff/plots/idcase/run2024_tt3L_sv1/2024_truthfake.npz	/data6/Users/snuintern
 neuralff/plots/idcase/run2024_tt3L_sv3/2024_truthfake.npz	/data6/Users/snuintern2/BDT/neuralff/plots/idcase/run2024_tt3L_sv3/2024_truthfake.npz
 neuralff/plots/idcase/run2024_tt3L_sv3/2024.npz	/data6/Users/snuintern2/BDT/neuralff/plots/idcase/run2024_tt3L_sv3/2024.npz
 neuralff/context/session_2026-12/switch_sv3/note_numbers.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-12/switch_sv3/note_numbers.py
+neuralff/context/session_2026-12/binned4d/run_sv4d.sh	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-12/binned4d/run_sv4d.sh
+neuralff/context/session_2026-12/binned4d/sv4d_numbers.py	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-12/binned4d/sv4d_numbers.py
+neuralff/context/session_2026-12/binned4d/npz/qcd1L/2024.npz	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-12/binned4d/npz/qcd1L/2024.npz
+neuralff/context/session_2026-12/binned4d/npz/tt1L/2024.npz	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-12/binned4d/npz/tt1L/2024.npz
+neuralff/context/session_2026-12/binned4d/npz/tt3mu/2024_truthfake.npz	/data6/Users/snuintern2/BDT/neuralff/context/session_2026-12/binned4d/npz/tt3mu/2024_truthfake.npz
 fakeflavor/plots/flavor_ks74_nomet/flavor_ks74_qcd_r24wp_nomet/confusion.json	/data6/Users/snuintern2/BDT/fakeflavor/plots/flavor_ks74_nomet/flavor_ks74_qcd_r24wp_nomet/confusion.json
 fakeflavor/plots/flavor_sv1_nomet/flavor_sv1_qcd_r24wp_nomet/confusion.json	/data6/Users/snuintern2/BDT/fakeflavor/plots/flavor_sv1_nomet/flavor_sv1_qcd_r24wp_nomet/confusion.json
 fakeflavor/plots/flavor_sv1_nomet/flavor_sv3_qcd_r24wp_nomet/confusion.json	/data6/Users/snuintern2/BDT/fakeflavor/plots/flavor_sv1_nomet/flavor_sv3_qcd_r24wp_nomet/confusion.json
