@@ -97,7 +97,7 @@ Second, the tight selection tightens two requirements of the loose selection: th
 At the same $\ptcorr$ and $|\eta|$, nonprompt muons pass the SIP$_\text{3D}$ requirement at a different rate in \ttbar events than in QCD multijet events (Section~\ref{sec:sip3d}).
 
 The closure test in simulation measures the combined effect.
-A map measured in simulated QCD multijet events overpredicts the number of nonprompt muons in simulated single-muon \ttbar events by 12.2\% (Section~\ref{sec:binnedclosure}).
+A map measured in simulated QCD multijet events overpredicts the number of events with a nonprompt muon in simulated three-muon \ttbar events by 12.3\% (Section~\ref{sec:binnedclosure}).
 Analyses cover such a non-closure with a systematic uncertainty.
 When nonprompt muons are a main background, this uncertainty can limit the sensitivity of the analysis.
 
@@ -575,22 +575,25 @@ The vertical bars give the statistical uncertainty of the mean.}
 
 \subsection{Closure of the binned map in \texorpdfstring{\ttbar}{ttbar} events}\label{sec:binnedclosure}
 
-Figure~\ref{fig:closuremap} shows the closure test of the binned map in single-muon \ttbar events (Section~\ref{sec:appreg}).
-The map predicts more tight nonprompt muons than the simulation contains.
-The closure ratio of Eq.~(\ref{eq:closure}) is $R = 1.122 \pm 0.003$.
-The overprediction appears in all $\eta$ bins except the two outermost ones, at $|\eta| > 2.2$, and in all \ptcorr bins below 100\GeV.
-The lower panels of Fig.~\ref{fig:closuremap} show the observed over the expected yield, which is $1/R$.
-In the QCD multijet sample that the map is measured on, the same test gives $R = 1.002 \pm 0.005$ (Section~\ref{sec:qcdclosure}).
+Figure~\ref{fig:closuremap} shows the closure test of the binned map in three-muon \ttbar events, the analysis region of Section~\ref{sec:anareg}.
+The expected number of events with at least one nonprompt muon is Eq.~(\ref{eq:multilepton}).
+The observed number sums the events in which all three muons are tight and at least one of them is nonprompt (Section~\ref{sec:trilepton}).
+The map predicts more such events than the simulation contains, and the ratio of the expected to the observed number is $R = 1.123 \pm 0.012$.
+The figure shows \ptcorr and $\eta$ of the muon outside the pair of muons of opposite charge whose mass is closest to the \PZ boson mass, which Ref.~\cite{AN-25-154} takes as the candidate for the nonprompt muon.
+The overprediction appears in all \ptcorr bins below 100\GeV and in 22 of the 24 $\eta$ bins.
+The lower panels of Fig.~\ref{fig:closuremap} show the observed over the expected number, which is $1/R$.
+In the QCD multijet sample that the map is measured on, the test with one muon gives $R = 1.002 \pm 0.005$ (Section~\ref{sec:qcdclosure}).
 
-An analysis that applies this map to \ttbar events has to cover the 12.2\% non-closure with a systematic uncertainty on the nonprompt background.
+An analysis that applies this map to \ttbar events has to cover the 12.3\% non-closure with a systematic uncertainty on the nonprompt background.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.49\textwidth]{figures/closure_map_tt_ptcorr}
-\includegraphics[width=0.49\textwidth]{figures/closure_map_tt_eta}
-\caption{Closure test of the binned map in single-muon \ttbar events, as a function of \ptcorr (\cmsLeft) and of $\eta$ (\cmsRight) of the muon.
-The points give the observed number of tight nonprompt muons, and the filled histogram gives the expected number from Eq.~(\ref{eq:estimate}).
+\includegraphics[width=0.49\textwidth]{figures/closure_map_tt3mu_pt}
+\includegraphics[width=0.49\textwidth]{figures/closure_map_tt3mu_eta}
+\caption{Closure test of the binned map in three-muon \ttbar events, as a function of \ptcorr (\cmsLeft) and of $\eta$ (\cmsRight) of the muon outside the pair closest to the \PZ boson mass, which the axis labels call $\PGm^\text{fake}$.
+The points give the observed number of events with three tight muons, of which at least one is nonprompt, and the filled histogram gives the expected number from Eq.~(\ref{eq:multilepton}).
 The lower panels show the ratio of the observed to the expected number.
+The point at 172.5\GeV in \ptcorr lies above the range of the lower panel ($1.6 \pm 0.4$).
 The hatched band and the vertical bars give the statistical uncertainty.}
 \label{fig:closuremap}
 \end{figure}
@@ -970,7 +973,7 @@ The hatched band and the vertical bars give the statistical uncertainty.}
 In single-muon \ttbar events, the network gives $R = 1.011 \pm 0.003$, against $R = 1.122 \pm 0.003$ for the binned map.
 The overprediction falls from 12.2\% to 1.1\%.
 
-Figure~\ref{fig:closurenn_tt} shows the test as a function of \ptcorr and $\eta$, for the binned map, as in Fig.~\ref{fig:closuremap}, and for the network.
+Figure~\ref{fig:closurenn_tt} shows the test as a function of \ptcorr and $\eta$, for the binned map and for the network.
 For the network, the ratio of the observed to the expected number is 0.88 at $10 < \ptcorr < 12\GeV$ and 0.98 from 12 to 14\GeV, it lies between 1.01 and 1.07 from 14 to 100\GeV, and it is 0.94 above 100\GeV.
 The statistical uncertainties of these ratios are at most 0.02, so the dependence on \ptcorr is significant.
 For the binned map, the ratio varies between 0.72 and 0.99 below 100\GeV, with the lowest values at 25--30\GeV and 40--50\GeV.
@@ -990,7 +993,7 @@ It leaves an overprediction of 14\% in the lowest \ptcorr bin, an underpredictio
 \includegraphics[width=0.43\textwidth]{figures/closure_map_tt_eta} \\
 \includegraphics[width=0.43\textwidth]{figures/closure_nn_tt_ptcorr}
 \includegraphics[width=0.43\textwidth]{figures/closure_nn_tt_eta}
-\caption{Closure test of the binned map (upper row, as in Fig.~\ref{fig:closuremap}) and of the network (lower row) in single-muon \ttbar events, as a function of \ptcorr (\cmsLeft) and of $\eta$ (\cmsRight) of the muon.
+\caption{Closure test of the binned map (upper row) and of the network (lower row) in single-muon \ttbar events, as a function of \ptcorr (\cmsLeft) and of $\eta$ (\cmsRight) of the muon.
 The points give the observed number of tight nonprompt muons, and the filled histogram gives the expected number.
 The lower panels show the ratio of the observed to the expected number.
 The hatched band and the vertical bars give the statistical uncertainty.}
@@ -1159,6 +1162,7 @@ The points, histogram, and bands are as in Fig.~\ref{fig:closurenn_tt}.}
 \caption{Closure test in three-muon \ttbar events with the binned map (top) and with the network (bottom).
 The variables are the three-muon mass (left), and \ptcorr (middle) and $\eta$ (right) of the muon outside the pair closest to the \PZ boson mass, which the axis labels call $\PGm^\text{fake}$.
 The points at 172.5\GeV in \ptcorr lie above the range of the lower panels ($1.6 \pm 0.4$ for the binned map and $2.3 \pm 0.6$ for the network), and so do those of the network at 177.5\GeV ($1.8 \pm 0.6$) and 197.5\GeV ($2.1 \pm 1.0$).
+The middle and right panels of the top row are those of Fig.~\ref{fig:closuremap}.
 The points, histogram, and bands are as in Fig.~\ref{fig:closure3mu}.}
 \label{fig:closure3mu_b}
 \end{figure}

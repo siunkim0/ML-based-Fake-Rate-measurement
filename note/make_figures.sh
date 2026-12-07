@@ -7,9 +7,9 @@
 #
 # The new figures go to note/build/figures/. The comparison is byte by byte for a PNG and pixel by pixel for a PDF.
 # Run on ai-tamsa1 or tamsa2 (gs and pdftoppm are needed for figures 5 to 13). It reads
-#   $NEURALFR_INPUTS   the frozen QCD parquet (figure 1) and closure npz (4, 14, 15, 16), checked against SHA256SUMS
+#   $NEURALFR_INPUTS   the frozen QCD parquet (figure 1) and closure npz (14, 15, 16), checked against SHA256SUMS
 #   $SKNANO_OUTPUT     the analyzer output fake/MakeTree_MatchWP_KS/2024 (2, 3, 19)
-#   the json and npz in this repository (5 to 13, 17, 18, 20, 21). README.md says how each input is made.
+#   the json and npz in this repository (4 to 13, 17, 18, 20, 21). README.md says how each input is made.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
@@ -104,14 +104,12 @@ closure() { # <region> <extra arguments>: the per-variable panels of the binned 
 		--npz "$npz" --out neuralff/plots/idcase/run2024_case2_full_sv3/$1/2024
 }
 C=neuralff/plots/idcase/run2024_case2_full_sv3
-if want 4 15 16; then
-	echo "Figures 4, 15, 16: closure in single-muon ttbar events"
+if want 15 16; then
+	echo "Figures 15, 16: closure in single-muon ttbar events"
 	closure tt1L --ratio-range 0.5,1.5
-	if want 4 15; then   # the map panels of Figure 4 are also the upper row of Figure 15
+	if want 15; then
 		keep closure_map_tt_ptcorr.png $C/tt1L/2024/closure_flat_mu_conept.png
 		keep closure_map_tt_eta.png $C/tt1L/2024/closure_flat_mu_eta.png
-	fi
-	if want 15; then
 		keep closure_nn_tt_ptcorr.png $C/tt1L/2024/closure_sv3_mu_conept.png
 		keep closure_nn_tt_eta.png $C/tt1L/2024/closure_sv3_mu_eta.png
 	fi
@@ -131,10 +129,10 @@ if want 14; then
 	keep closure_nn_qcd_eta.png $C/qcd1L/2024/closure_sv3_mu_eta.png
 fi
 
-if want 17 18; then
-	echo "Figures 17, 18: closure in three-muon ttbar events"
+if want 4 17 18; then
+	echo "Figures 4, 17, 18: closure in three-muon ttbar events"
 	T=neuralff/plots/idcase/run2024_tt3L_sv3
-	root fig17_18 "$ROOT" python -m neuralff.closure_root --draw-cms --simulation --only-arms flat,sv3 --ratio-range 0.5,1.5 \
+	root fig4_17_18 "$ROOT" python -m neuralff.closure_root --draw-cms --simulation --only-arms flat,sv3 --ratio-range 0.5,1.5 \
 		--npz $T/2024_truthfake.npz --out $T/2024
 	for A in map:flat nn:sv3; do
 		N=closure_${A%%:*}_tt3mu P=$T/2024/closure_${A##*:}
@@ -143,8 +141,8 @@ if want 17 18; then
 			keep ${N}_highmass.png ${P}_pair_highM_mass.png
 			keep ${N}_zmass.png ${P}_ZCand_mass.png
 		fi
-		if want 18; then
-			keep ${N}_m3l.png ${P}_m3l.png
+		if want 18; then keep ${N}_m3l.png ${P}_m3l.png; fi
+		if want 18 || { want 4 && [ $A = map:flat ]; }; then   # Figure 4 = the map panels in pT and eta of Figure 18
 			keep ${N}_pt.png ${P}_nonprompt_pt.png
 			keep ${N}_eta.png ${P}_nonprompt_eta.png
 		fi
