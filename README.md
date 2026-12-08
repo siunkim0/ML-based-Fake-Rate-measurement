@@ -1,4 +1,4 @@
-# neuralfr — the muon fake rate and the neural fake factor, 2024
+# A machine learning based muon fake rate measurement
 
 This is the code of the analysis note. It covers everything from NanoAODv15 to every figure:
 - one analyzer, the SKNano 2.0 `fake`;
