@@ -212,7 +212,7 @@ All QCD multijet events have positive generator weights, and 0.4\% of the \ttbar
 
 The reconstruction of simulated events relies on the particle-flow (PF) algorithm~\cite{PRF-14-001}, which combines information from the CMS subdetectors to reconstruct and identify the particles of the event: muons, electrons, photons, and charged and neutral hadrons.
 This section describes how the PF candidates are used to reconstruct electrons and muons, and how they are combined into jets and the missing transverse momentum.
-The objects follow the muon fake-rate measurement of Ref.~\cite{AN-25-154}, and this section states where this note differs from it.
+The objects follow the muon fake rate measurement of Ref.~\cite{AN-25-154}, and this section states where this note differs from it.
 
 \subsection{Electrons}\label{sec:electrons}
 
@@ -399,7 +399,7 @@ The event selection is the following:
 In data, Ref.~\cite{AN-25-154} also requires $\ptmiss < 25\GeV$ and $\mT < 25\GeV$ to suppress prompt muons from \PW boson decays.
 Its closure test in simulation leaves these requirements out (Section~6.1.3 of that reference).
 This note also uses only nonprompt muons from simulation, so it needs no such suppression.
-The fake-rate map, the comparisons of Section~\ref{sec:binned}, the input selection of Section~\ref{sec:inputs}, and the network are made without the \ptmiss and \mT requirements.
+The fake rate map, the comparisons of Section~\ref{sec:binned}, the input selection of Section~\ref{sec:inputs}, and the network are made without the \ptmiss and \mT requirements.
 
 The measurement region holds 5\,931\,309 simulated nonprompt loose muons.
 
@@ -435,9 +435,9 @@ Reference~\cite{AN-25-154} tags \PQb jets with the medium working point of the D
 For 2024, the b-tagging group provides working points only for the UParT algorithm.
 The events with three tight muons, at least one of them nonprompt, give the observed yield, and the events with at least one loose-but-not-tight muon receive the fake factors (Section~\ref{sec:trilepton}).
 
-\section{The binned fake-rate method and its limits}\label{sec:binned}
+\section{The binned fake rate method and its limits}\label{sec:binned}
 
-\subsection{Fake rate, fake factor, and the background estimate}\label{sec:ffdef}
+\subsection{Fake rate method}\label{sec:ffdef}
 
 Consider the nonprompt muons that pass the loose selection in some region of phase space.
 The fake rate $f$ is the fraction of them that also passes the tight selection,
@@ -497,7 +497,7 @@ A fake factor that describes the application region gives $R = 1$.
 The numerator and the denominator use disjoint sets of muons, so their statistical uncertainties are independent and are added in quadrature.
 The uncertainty of $R$ does not include the statistical uncertainty of $F$ itself.
 
-\subsection{The fake-rate map in cone-corrected \texorpdfstring{\pt and $|\eta|$}{pT and |eta|}}\label{sec:map}
+\subsection{Fake rate map in cone-corrected \texorpdfstring{\pt and $|\eta|$}{pT and |eta|}}\label{sec:map}
 
 The binned method measures $f$ in cells of \ptcorr and $|\eta|$, in the measurement region of Section~\ref{sec:measreg}.
 The cell edges are 10, 12, 14, 17, 20, 30, 50, and 100\GeV in \ptcorr and 0, 0.9, 1.6, and 2.4 in $|\eta|$, which gives 21 cells.
