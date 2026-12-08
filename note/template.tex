@@ -71,10 +71,11 @@ pdfkeywords={CMS, muon, fake rate, ML}}
 
 \section{Introduction}\label{sec:intro}
 
-Many CMS analyses with muons in the final state have a background from nonprompt muons.
+Common CMS analyses with muons in the final state suffer from the nonprompt muon backgrounds.
 These muons come from semileptonic decays of \PQb and \PQc hadrons, from decays in flight of pions and kaons, and from hadrons that reach the muon system.
-Simulation does not model well how often such muons pass the identification and isolation requirements.
-Analyses therefore estimate this background with a data-driven method, the tight-to-loose method~\cite{AN-10-261}.
+Since the probability of nonprompt muon is passing the tight criteria is low, huge number of simulation events are needed but the computational power is not enough.
+Also, simulation does not model the jet such as hadronization which requires the parameter of tuned sample well.
+Therefore, analyses estimate this background with a data-driven method, the tight-to-loose method~\cite{AN-10-261}.
 
 The method uses two muon selections.
 The tight and loose selections are the ones that the analysis of Ref.~\cite{AN-25-154} uses.
@@ -84,7 +85,7 @@ It is measured in a region enriched in QCD multijet events, where almost all muo
 In the application region, each muon that passes the loose but not the tight selection gets the weight $F = f/(1-f)$, which is called the fake factor.
 The sum of these weights estimates the number of nonprompt muons that pass the tight selection.
 
-Current analyses, such as the search in Ref.~\cite{AN-25-154}, store the fake rate as a map binned in two variables.
+Many analyses, such as the search in Ref.~\cite{AN-25-154}, store the fake rate as a map binned in two variables.
 These variables are the cone-corrected transverse momentum $\ptcorr$ and the absolute pseudorapidity $|\eta|$ of the muon.
 The map assumes that the fake rate depends on no other variable.
 Any other dependence is averaged over the muons of the measurement region, which come from QCD multijet events.
@@ -96,7 +97,7 @@ The flavour composition of nonprompt muons in top quark pair (\ttbar) events dif
 Second, the tight selection tightens two requirements of the loose selection: the mini-isolation and the three-dimensional impact-parameter significance SIP$_\text{3D}$.
 At the same $\ptcorr$ and $|\eta|$, nonprompt muons pass the SIP$_\text{3D}$ requirement at a different rate in \ttbar events than in QCD multijet events (Section~\ref{sec:sip3d}).
 
-The closure test in simulation measures the combined effect.
+The closure test in simulation shows the combined effect.
 A map measured in simulated QCD multijet events overpredicts the number of events with a nonprompt muon in simulated three-muon \ttbar events by 12.3\% (Section~\ref{sec:binnedclosure}).
 Analyses cover such a non-closure with a systematic uncertainty.
 When nonprompt muons are a main background, this uncertainty can limit the sensitivity of the analysis.
@@ -544,7 +545,7 @@ The vertical bars give the statistical uncertainty.}
 \label{fig:frflavour}
 \end{figure}
 
-\subsection{The \texorpdfstring{SIP$_\text{3D}$}{SIP3D} difference between QCD multijet and \texorpdfstring{\ttbar}{ttbar} events}\label{sec:sip3d}
+\subsection{Sample bias}\label{sec:sip3d}
 
 The tight selection tightens two requirements of the loose selection.
 It lowers the bound on $I_\text{mini}$ from 0.4 to 0.1 and the bound on $|\text{SIP}_\text{3D}|$ from 5 to 3.
