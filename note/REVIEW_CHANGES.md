@@ -5,6 +5,7 @@
 | before the comments | `f1807d3` | 45 |
 | Phase 1, deletions | `d50191c` | 38 |
 | Phase 2, section order | `22e1f11` | 39 |
+| Phase 3, small fixes | `a954301` | 39 |
 
 Section, figure, and table numbers below are those of the built PDF. Every `\label` that still exists is unchanged.
 
@@ -39,6 +40,21 @@ Section, figure, and table numbers below are those of the built PDF. Every `\lab
   | `sec:syst` | Effect on the non-closure uncertainty | Non-closure uncertainty |
   | `app:inputs` | Input variables in QCD multijet and top quark pair events | Candidate input variables |
 
+## Phase 3: small fixes (`a954301`)
+
+13. **The electron identification is called MVA, not BDT** (Section 3.1 and Table 2). Section 3.1 names "a multivariate analysis (MVA) discriminant, a boosted decision tree". The Table 2 caption reads "The MVA requirement" and its rows "MVA score". The analyzer cuts on the MVA trained without isolation, `isMVANoIsoWP90() || MvaNoIso() > mvaCut` (`analyzer/siunkim_Analyzers/src/fake.cc:151`). The flavour BDT of Section 6 and the "MVA" class of Appendix A are unchanged.
+14. **"Share" is now "Fraction"** in Tables 5 and 6 and in the text. The column header is "Fraction". The captions say that it is a percentage: "The fraction gives, for each flavour, the percentage of the observed tight nonprompt muons" (Table 5) and "... of the observed events" (Table 6). Table 5 has a column padding of 4 pt, so its seven columns fit the text width. Sections 8.3, 8.4, and 8.5 and the caption of Figure 13 also say "fraction".
+
+    Reply to the reviewer: the caption already defined the share as the fraction of the observed tight nonprompt muons, in percent. The column is now called "Fraction", the caption says that it gives the percentage for each flavour, and the text uses the same word.
+15. **Section 2.1 states the format, the luminosity, and the pileup weights.** Its last sentence became three:
+
+    > The QCD multijet samples are central and the tt̄ samples private NanoAODv15 productions (Table 1).
+    > The simulated events are normalized to 108.95 fb⁻¹, the 2024 integrated luminosity in the trigger table of the analysis framework.
+    > The distribution of the number of true pileup interactions is reweighted with the weights `Collisions24_BCDEFGHI_goldenJSON` of the LUM physics object group to that of the 2024 data in the golden JSON, which the analysis framework holds as `Cert_Collisions2024_378981_386951_Golden.json`.
+
+    Sources: the footnotes of Table 1; `"lumi": 108950` (pb⁻¹) for every path in `data/Run3_v15_Run2_v15/2024/Trigger/HLT_Path.json` of the framework; the LUM key and the `golden_json` entry of `data/Run3_v15_Run2_v15/2024/Correction/era_config.yml`; the correction `Collisions24_BCDEFGHI_goldenJSON`, with the input `NumTrueInteractions`, in the LUM POG file `puWeights_BCDEFGHI.json.gz` (campaign `Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15`, `latest`). The note does not say that 108.95 fb⁻¹ is the luminosity of the golden JSON.
+16. **New Section 3.4, "Identification of b jets"** (`sec:btag`). Missing transverse momentum moves from 3.4 to 3.5. The new section states that b jets are tagged among the selected jets of Section 3.3 with the medium working point of UParT, a threshold of 0.1272 on the b jet discriminant, which corresponds to a light-jet misidentification rate of 1%. The two sentences on DeepJet in AN-25-154 and on UParT moved here from Section 4.2, whose selection item now points to Section 3.4. Sources: `JetFlavTagger::ParT` with `JetFlavTaggerWP::Medium` (`analyzer/siunkim_Analyzers/src/closnff.cc:24`), `ParT` → `"UParTAK4"` (`DataFormats/include/JetTaggingParameter.h:131` of the framework), and `UParTAK4_wp_values` with its description in the BTV POG file `btagging.json.gz` (same campaign, `latest`), which holds only UParTAK4 corrections. UParT cites four references, as another paper does (its references 49 to 52): `BTV-16-002` (already in `template.bib`), CMS-DP-2024-066, CMS-DP-2022-050, and the Particle Transformer paper, arXiv:2202.03772 (`Qu:2022mxj`). The last three are new in `template.bib`. The titles, numbers, and years of the two DP notes come from that paper's reference list; CDS (bot check) and INSPIRE (no record) could not be read to confirm them. The key, authors, and title of `Qu:2022mxj` come from INSPIRE, and its editors, series, and pages 18281–18292 from the same reference list and the journal reference on the arXiv page. Left out of AN-25-154 Section 3.4: the 80% b jet efficiency (a DeepJet number, none given for UParT), a description of the algorithm (no source opened), and the b tagging scale factors.
+
 ## Old and new numbers
 
 Only the numbers that changed. "—" means removed.
@@ -46,6 +62,8 @@ Only the numbers that changed. "—" means removed.
 | item | label | `f1807d3` | now |
 |---|---|---|---|
 | Skimming | `sec:skim` | 2.2 | — |
+| Identification of b jets | `sec:btag` | — | 3.4 (new) |
+| Missing transverse momentum | `sec:met` | 3.4 | 3.5 |
 | Application region | `sec:appreg` | 4.2 | — (in 4.1) |
 | Analysis region | `sec:anareg` | 4.3 | 4.2 |
 | Closure of the binned map in tt̄ | `sec:binnedclosure` | 5.5 | — |
