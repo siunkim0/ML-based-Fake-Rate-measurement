@@ -40,11 +40,11 @@
 % 3. For PASs: **DO NOT use CMS tex macros.**...in the abstract: CDS MathJax processor used on the abstract doesn't understand them _and_ will only look within $$. The abstracts for papers are hand formatted so macros are okay.
 \abstract{
 This note presents a method to measure the muon fake rate using machine learning with new variables.
-One of the method to estimate the nonprompt lepton backgrounds is the fake rate method, used in B2G-24-023, B2G-25-013. The fake rate is measured in QCD multijet events and binned in the cone-corrected transverse momentum and the pseudorapidity of the muon.
+One of the methods to estimate the nonprompt lepton backgrounds is the fake rate method, used in B2G-24-023 and B2G-25-013. The fake rate is measured in QCD multijet events and binned in the cone-corrected transverse momentum and the pseudorapidity of the muon.
 It also depends on the flavour of the jet that produces the muon, which the binning does not describe.
-The event topology is different between QCD multijet and top quark pair events.
+The event topology differs between QCD multijet and top quark pair events, but the two-dimensional binning does not account for this sample bias.
 This note replaces the binned fake rate with a neural fake factor, which can use more inputs than the binned fake rate without being limited by the statistics in each bin.
-The neural fake factor has been demonstrated on ATLAS Open Data, and CMS uses machine learning fake factors for jets misidentified as hadronic tau lepton decays (CMS-TAU-25-001).
+The neural fake factor has been demonstrated on ATLAS Open Data, and CMS uses machine learning fake factors for jets misidentified as hadronic tau lepton decays (TAU-25-001).
 The inputs are chosen with criteria that use no closure result, and the selection adds the summed mass of the secondary vertices in the source jet and the number of constituents of the source jet to the two binning variables.
 The validation of this method is done by closure test in the three-muon analysis region of top quark pair events.
 }
