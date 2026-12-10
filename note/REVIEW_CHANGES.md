@@ -7,8 +7,9 @@
 | Phase 2, section order | `22e1f11` | 39 |
 | Phase 3, small fixes | `a954301` | 39 |
 | Phase 4, training result and closure uncertainties | `28bb34d` | 41 |
+| Phase 5, prose rewrites (items 21, 24, 25) | `5c1a08e` | 41 |
 
-Section, figure, and table numbers below are those of the built PDF. Every `\label` that still exists is unchanged.
+Section, figure, table, and equation numbers below are those of the built PDF. Every `\label` that still exists is unchanged.
 
 ## Phase 1: deletions (`d50191c`)
 
@@ -69,6 +70,16 @@ Section, figure, and table numbers below are those of the built PDF. Every `\lab
 
 19a. **Every closure caption states its uncertainties.** Figures 17 to 20 (`fig:closurenn_qcd`, `fig:closurenn_tt`, `fig:closure3mu`, `fig:closure3mu_b`): "The uncertainties are statistical only: the vertical bars give that of the observed number and the hatched band that of the expected number, and the uncertainty of the fake factor is not included." Tables 5 and 6: "The uncertainties are statistical only: those of the observed and the expected numbers are added in quadrature, and the uncertainty of the fake factor is not included." The two sentences differ because the code does. In the figures the points carry the error of the observed number and the band at 1 that of the expected number, each on its own (`neuralff/plotter.py`, `StackedCanvas`). The ratio in a table adds the two relative errors in quadrature (`ratio_with_err` of `closure_root.py`). Each error is the square root of the sum of the squared weights of its own muons, with w·F for the expected number (the `ww ** 2` histograms of `closure_root.py`). The three-muon captions now say "The points, histogram, and lower panels are as in Fig. ..." before the sentence.
 
+## Phase 5: prose rewrites (`5c1a08e`)
+
+Items 21, 24, and 25. No new number enters the note.
+
+21. **Sections 5 and 6 describe only the fake-rate measurement.** The closure test and its ratio R move from 5.1 to the start of 8.1: the sentence on the one- and three-muon tests, the definition of R (`eq:closure`, now Eq. 15, before Eq. 10), and the uncertainty of R. In 8.1 the sentence "computed as in Section 5.1" is replaced by the two moved sentences on the uncertainty, and "They do not include the uncertainty of the fake factor itself" is merged with the moved "The uncertainty of R does not include the statistical uncertainty of F itself". In 5.3, the flavour fractions of the tight muons from Table 5 (64, 20, 87, 7%) are gone; the sentence now says that in tt̄ events a larger fraction of the loose nonprompt muons comes from b jets and a smaller fraction from c jets, and cites Figure 13, whose legends give the fractions (b 67.4%, c 25.5% in QCD; b 91.4%, c 7.3% in tt̄). Between `sec:binned` and `sec:nff` no closure ratio, `eq:closure`, or `tab:flavclosure` is left. The two sentences of the Section 6 introduction that say the input selection uses no closure ratio stay.
+
+24. **The summary lists the remaining biases as open steps and says that the uncertainty method is not settled.** The paragraph "Two biases of the network remain" is merged into the list of open steps, which now starts with three items: the flavour dependence (the cancellation in the inclusive ratio of the three-muon events), the c-jet bias already present in the QCD sample, and the pT^corr dependence in single-muon tt̄ events. A fourth new item asks for the method that assigns an uncertainty to the neural fake factor and points to Section 8.5 for what it has to cover. The line before the list says that this method is not settled. The c-jet bias is quoted as the body's 1.328 ± 0.014 (Table 5) instead of "33%". Every number left in the summary appears in the body with the same value. The open step on the training seeds stays.
+
+25. **New abstract, without numbers and without citations.** It names B2G-25-013 (AN-25-154) and B2G-24-023 (arXiv:2611.04904, Section 5.1: misidentification rate measured in QCD multijet events, closure test on tt̄ simulation) as analyses that measure the fake rate in QCD multijet events and apply it to top quark pair events. It says that the neural fake factor has been demonstrated on ATLAS Open Data (arXiv:2511.06972, authors from JSI Ljubljana, the University of Ljubljana, and Lund University), and that CMS uses machine-learning fake factors for jets misidentified as hadronic tau decays (CMS-TAU-25-001, AN-25-134). The closure result is said in words: the neural fake factor closes better than the binned fake rate in simulated tt̄ events, with one muon and in the three-muon region. The only digits in the abstract are those of the identifiers.
+
 ## Old and new numbers
 
 Only the numbers that changed. "—" means removed.
@@ -105,10 +116,14 @@ Only the numbers that changed. "—" means removed.
 | Flavour closure, three-muon | `tab:flavclosure3mu` | Table 7 | Table 6 |
 | Map in the four inputs | `tab:map4d` | Table 8 | — |
 | Candidate variables | `tab:inputs` | Table 9 | Table 7 |
+| Cone-corrected pT | `eq:conept` | Eq. 3 | Eq. 2 |
+| Estimate | `eq:estimate` | Eq. 7 | Eq. 6 |
+| Several leptons | `eq:multilepton` | Eq. 9 | Eq. 8 |
+| Closure ratio | `eq:closure` | Eq. 11 (Section 5.1) | Eq. 15 (Section 8.1) |
 
 ## Not done yet
 
-- Later phases: the rewrite of the Introduction and the Abstract, of Section 5.4 ("Sample bias"), and of the closure section.
+- Later phases: the rewrite of the Introduction, of Section 5.4 ("Sample bias"), and of the closure section.
 - The spread of the closure over training seeds (the TODO in Section 8.1) was taken out of Phase 4 and is not measured.
 - `note/make_figures.sh` still uses the old figure numbers, and its Figure 4 block makes a figure that the note no longer shows.
 - The figure files of the removed figures stay in `note/figures/`.
