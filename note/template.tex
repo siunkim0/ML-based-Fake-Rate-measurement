@@ -131,8 +131,8 @@ They need their own input selection, and this note does not cover them yet.
 Section~\ref{sec:samples} lists the simulated samples.
 Section~\ref{sec:objects} describes the reconstruction and selection of the electrons, muons, jets, and \ptmiss, and Section~\ref{sec:selection} defines the event regions.
 Section~\ref{sec:binned} describes the binned method and its limits.
-Section~\ref{sec:nff} describes the neural fake factor, and Section~\ref{sec:inputs} describes the input selection.
-Section~\ref{sec:closure} presents the closure tests in QCD multijet and \ttbar events, and Section~\ref{sec:results} discusses the results.
+Section~\ref{sec:inputs} describes the input selection, and Section~\ref{sec:nff} describes the neural fake factor.
+Section~\ref{sec:closure} presents the closure tests in QCD multijet and \ttbar events and their effect on the non-closure uncertainty.
 Section~\ref{sec:summary} gives the summary and the open steps.
 
 \section{Simulated samples}\label{sec:samples}
@@ -406,7 +406,7 @@ Reference~\cite{AN-25-154} tags \PQb jets with the medium working point of the D
 For 2024, the b-tagging group provides working points only for the UParT algorithm.
 The events with three tight muons, at least one of them nonprompt, give the observed yield, and the events with at least one loose-but-not-tight muon receive the fake factors (Section~\ref{sec:trilepton}).
 
-\section{The binned fake rate method and its limits}\label{sec:binned}
+\section{The binned fake rate method}\label{sec:binned}
 
 \subsection{Fake rate method}\label{sec:ffdef}
 
@@ -544,6 +544,246 @@ The vertical bars give the statistical uncertainty of the mean.}
 \label{fig:sip3d}
 \end{figure}
 
+\section{Input selection}\label{sec:inputs}
+
+\subsection{Feature selection rules}\label{sec:rules}
+
+The closure test in \ttbar events (Section~\ref{sec:closure}) measures how well the fake factor transfers from QCD multijet events.
+This note chooses the inputs with criteria that are independent of the closure result: they are computed from simulated muons and use neither the neural fake factor nor any closure ratio.
+The first score measures how well the distributions of SIP$_\text{3D}$ and of $I_\text{mini}$, the two variables that the tight selection tightens, agree between QCD multijet and \ttbar events once the muons are binned in the variable (Section~\ref{sec:cvm}), and a variable must pass a requirement on both.
+The second measures how much information a variable carries on the flavour of the source jet (Section~\ref{sec:flavgain}), and it ranks the variables.
+Its gain is computed with a flavour BDT trained on QCD multijet events and with one trained on \ttbar events, and the first admissible variable in each of the two rankings is selected.
+An input that is added to those already selected must improve the flavour classification in QCD multijet events (Section~\ref{sec:selected}).
+Before the ranking, three kinds of variables are excluded (Section~\ref{sec:excluded}).
+
+The candidates are 74 variables of the muon, of its source jet, of the secondary vertices in the source jet, and of the event (Appendix~\ref{app:inputs}).
+The inputs \ptcorr and $|\eta|$ of the binned map are kept in any case, so that the network has the information of the map.
+Both scores use the muons of the measurement and application regions (Section~\ref{sec:measreg}).
+
+\subsection{Excluded inputs}\label{sec:excluded}
+
+Three kinds of variables are excluded before any ranking.
+
+The first kind is the variables that enter the tight selection, and the variables close to them.
+The label of the classifier is whether a muon passes $|\text{SIP}_\text{3D}| < 3$ and $I_\text{mini} < 0.1$.
+An input that determines the label drives $f$ to 0 or 1, and then $F = f/(1-f)$ diverges.
+The excluded variables are SIP$_\text{3D}$ and $I_\text{mini}$ themselves, the other isolation variables of the muon, and its other impact-parameter variables.
+The isolation variables are the relative particle-flow isolation in cones of $\Delta R = 0.3$ and 0.4 and its charged part, the relative tracker isolation, the isolation relative to the source jet, the muon energy fraction of the source jet, the fraction of the source-jet \pt carried by muons, the ratio of the muon \pt to the source-jet \pt, and the muon momentum transverse to the source jet.
+The impact-parameter variables are the three-dimensional, transverse, and longitudinal impact parameters, with their uncertainties and significances.
+The muon \pt is also excluded, because together with \ptcorr it gives $I_\text{mini}$ through Eq.~(\ref{eq:conept}).
+
+The second kind is the outputs of multivariate discriminants.
+The DeepJet tagger uses the impact parameters of the tracks in the jet, and the muon track is one of them.
+Its scores would bring the SIP$_\text{3D}$ information back into the inputs.
+The inputs of the other discriminants are not under the control of this selection either, so the note excludes all of them.
+These are the DeepJet \PQb, CvB, CvL, and quark-gluon scores and the soft-muon and low-\pt muon MVA scores.
+
+The third kind is the event-level variables: \ptmiss, \mT, the numbers of jets, the scalar \pt sum of the jets, the properties of the away jet, the pileup density, and the numbers of vertices.
+Their relation to $f$ depends on the process.
+In QCD multijet events, a large \ptmiss comes from a mismeasured jet, whereas in semileptonic \ttbar events it comes from the neutrino of the \PW boson decay.
+After these exclusions, only variables of the muon, of its source jet, and of the secondary vertices in the source jet remain.
+
+\subsection{Transfer score}\label{sec:cvm}
+
+The transfer score of a candidate variable $X$ asks whether QCD multijet and \ttbar events have the same SIP$_\text{3D}$ distribution at fixed $X$, and a second transfer score asks the same for $I_\text{mini}$.
+All loose nonprompt muons are divided into bins of $X$: 100 bins for \ptcorr and for the \sumsv, and one bin per value for an integer variable.
+The muons for which $X$ is not defined form bins of their own: the jet-less muons for a variable of the source jet, and for a variable of the secondary vertices other than their number also the muons whose source jet has no secondary vertex.
+In each bin $i$, the SIP$_\text{3D}$ or $I_\text{mini}$ distributions of the two processes are compared with the Cram\'er--von Mises distance
+\begin{equation}
+C_i = \Bigl\{ \sum_j \bigl[P^\text{QCD}_i(s_j) - P^{\ttbar}_i(s_j)\bigr]^2 \, \tfrac{1}{2}\bigl[p^\text{QCD}_i(s_j) + p^{\ttbar}_i(s_j)\bigr] \Bigr\}^{1/2},
+\end{equation}
+where $s_j$ runs over 500 bins of SIP$_\text{3D}$ between 0 and 5 or over 400 bins of $I_\text{mini}$ between 0 and 0.4, $p_i$ is the normalized distribution in bin $i$, and $P_i$ is its cumulative sum.
+For two samples drawn from the same distribution, the expected value of $C_i^2$ is $(1/N^\text{QCD}_i + 1/N^{\ttbar}_i)/6$, where $N_i$ is the effective number of muons, $(\sum w)^2/\sum w^2$.
+This contribution of the statistical fluctuations is subtracted,
+\begin{equation}
+\hat{C}_i = \sqrt{\max\Bigl[C_i^2 - \tfrac{1}{6}\bigl(1/N^\text{QCD}_i + 1/N^{\ttbar}_i\bigr),\, 0\Bigr]},
+\end{equation}
+and bins with $N_i < 10$ in either process are skipped.
+The transfer score is $1/\langle\hat{C}\rangle$, where $\langle\hat{C}\rangle$ is the average of $\hat{C}_i$ over the bins, weighted by $N^\text{QCD}_i + N^{\ttbar}_i$.
+A large score means that the distributions of the two processes agree within the bins of $X$.
+Figures~\ref{fig:transferrank} and~\ref{fig:transferrank_iso} show the transfer scores of all variables for SIP$_\text{3D}$ and for $I_\text{mini}$.
+
+Without any binning, all loose nonprompt muons give $\hat{C} = 0.051$ for SIP$_\text{3D}$, which is a score of 19.6, and $\hat{C} = 0.107$ for $I_\text{mini}$, which is a score of 9.3.
+For SIP$_\text{3D}$, most variables leave the score near this value, and the median over the 74 variables is 19.40.
+Binning in \ptcorr lowers the SIP$_\text{3D}$ score to 16.6, which is consistent with Fig.~\ref{fig:sip3d}: at fixed \ptcorr the two processes differ.
+For $I_\text{mini}$, the highest scores belong to the uncorrected \pt of the source jet (77.1), to \ptcorr (69.0), which is computed from $I_\text{mini}$ (Eq.~\ref{eq:conept}), and to the \pt of the source jet (60.3).
+
+A variable passes the transfer requirement if its scores exceed 19.6 for SIP$_\text{3D}$ and 9.3 for $I_\text{mini}$, so that both distributions of the two processes agree better within its bins than without binning.
+Of the 74 variables, 31 pass for SIP$_\text{3D}$, 64 for $I_\text{mini}$, and 27 for both.
+The exclusions of Section~\ref{sec:excluded} leave 15 of them: the \sumsv, 11 other variables of the secondary vertices, the number of constituents and the mass of the source jet, and the muon $\phi$.
+Every admissible variable that passes for SIP$_\text{3D}$ also passes for $I_\text{mini}$.
+For the variables of the secondary vertices, much of the score comes from the separation of the muons with a secondary vertex from the others (Section~\ref{sec:selected}).
+The requirement is a necessary condition. It alone does not make a variable an input, because it uses no information on the flavour.
+An excess below 0.1 is no evidence of transfer either: the muon $\phi$ and the pileup variables, which are not related to the jet of the muon, have scores between 19.59 and 19.66 for SIP$_\text{3D}$ and between 9.32 and 9.36 for $I_\text{mini}$.
+The inputs \ptcorr and $\eta$ have SIP$_\text{3D}$ scores of 16.6 and 19.3 and do not pass, but they are kept in any case (Section~\ref{sec:rules}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/transfer_rank}
+\caption{Transfer score $1/\langle\hat{C}\rangle$ for SIP$_\text{3D}$ of the 74 candidate variables, in decreasing order.
+The colours give the kind of variable.
+The dashed line is the score of all loose nonprompt muons without binning, which a variable must exceed.
+Table~\ref{tab:inputs} defines the variables; $f$ is a fraction of the jet energy, $I$ a relative isolation, $L$ the flight distance of the secondary vertex, and $\sigma$ an uncertainty.}
+\label{fig:transferrank}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/transfer_rank_iso}
+\caption{Transfer score $1/\langle\hat{C}\rangle$ for $I_\text{mini}$ of the 74 candidate variables, in decreasing order.
+The colours, the dashed line, and the variables are as in Fig.~\ref{fig:transferrank}.}
+\label{fig:transferrank_iso}
+\end{figure}
+
+\subsection{Flavour score}\label{sec:flavgain}
+
+A boosted decision tree (BDT) classifies the flavour of the source jet of nonprompt muons into \PQb, \PQc, light-quark, and gluon jets.
+It uses all 74 candidate variables, including the excluded ones, so that the score of each admissible variable is measured in the presence of all others.
+
+The BDT is trained with XGBoost on the QCD multijet measurement region.
+Only muons from \PQb, \PQc, light-quark, and gluon jets enter, which gives 5\,748\,821 muons: 3\,870\,432 from \PQb jets, 1\,560\,333 from \PQc jets, 165\,223 from light-quark jets, and 152\,833 from gluon jets.
+The event weights are clipped at their 99.9\% quantile, and the four classes are weighted to the same total.
+The muons are split by event into 64\% for training, 16\% for validation, and 20\% for testing.
+The trees have a depth of at most 6, and each tree uses 80\% of the muons and 80\% of the variables.
+The learning rate is 0.05, and it is halved each time the validation loss has not improved for 20 trees, down to 0.005.
+The training stops when the validation loss has not improved for 60 trees, and the BDT at the best iteration, out of at most 1000, is kept.
+The best iteration is 410.
+Its one-versus-rest areas under the receiver operating characteristic curve on the test sample are 0.8806 for \PQb, 0.8064 for \PQc, 0.7793 for light-quark, and 0.7878 for gluon jets.
+Figure~\ref{fig:confusion} shows the confusion matrix on the test sample, where each muon is assigned to the flavour with the largest BDT score.
+The fraction assigned to the true flavour is 62.8\% for \PQb, 61.7\% for \PQc, 47.5\% for light-quark, and 47.8\% for gluon jets, against 25\% for a random assignment.
+Light-quark and gluon jets are most often confused with each other, and 5.3\% and 6.2\% of them are assigned to \PQb jets.
+On the training sample, the same fractions are 63.5\%, 63.4\%, 61.1\%, and 63.3\%.
+The fractions of \PQb and \PQc jets agree within 2 percentage points between the two samples, so the separation of \PQb and \PQc jets holds on muons the BDT did not see.
+Those of light-quark and gluon jets are 14 and 16 points lower on the test sample, so the BDT is overtrained in these two classes, which have the fewest muons.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.60\textwidth]{figures/bdt_confusion}
+\caption{Confusion matrix of the flavour BDT, which uses all 74 candidate variables, on the test sample of QCD multijet events.
+Each row gives, in percent, the fractions of the muons from one true flavour that are assigned to each flavour.
+The statistical uncertainties are at most 0.7 percentage points.}
+\label{fig:confusion}
+\end{figure}
+
+The flavour score of a variable is its gain in this BDT, which is the average improvement of the loss over all splits on the variable.
+Figure~\ref{fig:gainrank} shows the gain of all variables.
+A second BDT, trained in the same way on 1\,338\,037 muons from \ttbar events, has its best iteration at 247, and Fig.~\ref{fig:gainrank_tt} shows its gain.
+Section~\ref{sec:selected} uses both gains: the first BDT is trained on the sample in which the fake factor is measured, and the second on the sample to which it is applied.
+Figures~\ref{fig:gainrank_pass} and~\ref{fig:gainrank_tt_pass} show the two gains for the 15 variables that Section~\ref{sec:excluded} does not exclude and that pass the transfer requirement of Section~\ref{sec:cvm}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/bdt_gain_rank}
+\caption{Flavour score of the 74 candidate variables, which is their gain in the flavour BDT trained on QCD multijet events, in decreasing order.
+The colours and the variables are as in Fig.~\ref{fig:transferrank}.}
+\label{fig:gainrank}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/bdt_gain_rank_tt}
+\caption{Gain of the 74 candidate variables in the flavour BDT trained on \ttbar events, in decreasing order.
+The colours and the variables are as in Fig.~\ref{fig:transferrank}.}
+\label{fig:gainrank_tt}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.71\textwidth]{figures/bdt_gain_rank_pass}
+\caption{Gain in the flavour BDT trained on QCD multijet events, as in Fig.~\ref{fig:gainrank}, for the 15 variables that Section~\ref{sec:excluded} does not exclude and that pass the transfer requirement.}
+\label{fig:gainrank_pass}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.71\textwidth]{figures/bdt_gain_rank_tt_pass}
+\caption{Gain in the flavour BDT trained on \ttbar events, as in Fig.~\ref{fig:gainrank_tt}, for the 15 variables that Section~\ref{sec:excluded} does not exclude and that pass the transfer requirement.}
+\label{fig:gainrank_tt_pass}
+\end{figure}
+
+\subsection{Selected inputs}\label{sec:selected}
+
+A variable is selected in three steps: it is not excluded (Section~\ref{sec:excluded}), its transfer scores are above 19.6 for SIP$_\text{3D}$ and 9.3 for $I_\text{mini}$ (Section~\ref{sec:cvm}), and it has the largest gain in a flavour BDT (Section~\ref{sec:flavgain}) among the variables that remain.
+The last step is applied to the flavour BDT trained on QCD multijet events and to the one trained on \ttbar events.
+
+With the BDT trained on QCD multijet events (Fig.~\ref{fig:gainrank}), four variables have a larger gain than the \sumsv: in order of decreasing gain, the DeepJet \PQb score, the soft-muon MVA score, the DeepJet CvB score, and the DeepJet CvL score.
+All four are excluded, and the CvB score, with a SIP$_\text{3D}$ transfer score of 17.2, also fails the transfer requirement.
+The next variable is the \sumsv, with a gain of 471.9.
+Its transfer scores are 29.3 for SIP$_\text{3D}$ and 10.9 for $I_\text{mini}$, above 19.6 and 9.3, so the \sumsv passes the transfer requirement.
+The three groups of muons alone, those with a secondary vertex, those with a source jet but without a secondary vertex, and the jet-less muons, give 29.2 and 11.1 without bins of the \sumsv.
+The pass therefore comes from the separation of the muons with a secondary vertex from the other two groups.
+Among the muons with a secondary vertex alone, the bins of the \sumsv change the SIP$_\text{3D}$ score from 71.5 to 72.7, by $1.2 \pm 2.3$, where the uncertainty is statistical, and they lower the $I_\text{mini}$ score from 8.9 to 8.6.
+Computed on these muons alone, the \sumsv would therefore not pass the $I_\text{mini}$ requirement.
+After the \sumsv, the next admissible variables that pass are the mass of the most significant secondary vertex, with a gain of 149.0, and the number of constituents of the source jet, with 129.8.
+The mass of the most significant secondary vertex describes one of the vertices whose masses enter the \sumsv.
+The other twelve have gains of at most 103.7, below the median of 110.9 over the 74 variables, and the muon $\phi$, which is not related to the flavour of the jet, has 100.0.
+
+With the BDT trained on \ttbar events (Fig.~\ref{fig:gainrank_tt_pass}), the first admissible variable that passes is the number of constituents, with a gain of 127.0.
+The distance between the jet and the secondary vertex follows with 119.3, and the \sumsv is third with 113.8.
+The number of constituents has transfer scores of 19.9 for SIP$_\text{3D}$, 0.3 above the requirement, and 21.1 for $I_\text{mini}$, far above it.
+
+To test whether the number of constituents adds flavour information to the \sumsv, two flavour BDTs are trained on QCD multijet events with the settings of Section~\ref{sec:flavgain}: one with the inputs \ptcorr, $|\eta|$, and the \sumsv, and one with the number of constituents in addition.
+Both are trained on the same muons and evaluated on the same test sample.
+Figure~\ref{fig:confusion_inputs} shows their confusion matrices.
+Averaged over the four flavours, the fraction of muons assigned to their true flavour rises from 38.4\% to 39.9\%, by $1.5 \pm 0.2$ percentage points.
+Two further trainings with other random seeds give differences of 1.3 points each, and the difference is larger than its spread over the seeds.
+The gain comes from light-quark jets, for which the fraction rises from 33.8\% to 43.4\%.
+For \PQc jets, the fraction falls from 20.1\% to 18.6\%, and for \PQb jets it does not change, at 41.0\% and 40.9\%.
+For gluon jets, it falls from 58.7\% to 56.7\%, and over the three trainings its change lies between $-2.0$ and $+0.2$ points.
+The areas under the one-versus-rest receiver operating characteristic curves rise for all four flavours, from 0.703 to 0.709 for \PQb, from 0.583 to 0.586 for \PQc, from 0.633 to 0.651 for light-quark, and from 0.642 to 0.672 for gluon jets.
+The number of constituents is therefore selected as the second input beyond \ptcorr and $|\eta|$.
+
+In the BDT trained on \ttbar events, the gain of $\Delta R(\text{SV}, \text{Jet})$, the distance between the most significant secondary vertex and the jet axis, is 119.3, only 6\% below the 127.0 of the number of constituents.
+This ranking alone therefore does not decide between the two variables, and the same test is made with $\Delta R(\text{SV}, \text{Jet})$ in place of the number of constituents.
+Figure~\ref{fig:confusion_drsv} shows the confusion matrices.
+In the three trainings, the fraction of muons assigned to their true flavour, averaged over the four flavours, rises by $0.13 \pm 0.08$, $0.34 \pm 0.09$, and $0.29 \pm 0.09$ percentage points, against 1.5, 1.3, and 1.3 points with the number of constituents.
+The variable moves muons from \PQb jets to \PQc and gluon jets.
+For \PQb jets, the fraction falls from 41.0\% to 39.5\%, for \PQc jets it rises from 20.1\% to 21.0\%, for gluon jets it rises from 58.7\% to 59.8\%, and for light-quark jets it stays at 33.8\%.
+The other two trainings show the same pattern.
+The area under the receiver operating characteristic curve rises from 0.583 to 0.595 for \PQc jets and by about 0.001 for the other flavours.
+The variable is defined only for muons whose source jet has a secondary vertex, which carry 31\% of the weight of the QCD multijet muons.
+On average, the rise in the fraction of correctly assigned muons is a fifth of that with the number of constituents, 0.25 against 1.37 points, so the number of constituents is selected and $\Delta R(\text{SV}, \text{Jet})$ is not.
+The inputs of the neural fake factor in this note are \ptcorr, $|\eta|$, the \sumsv, and the number of constituents of the source jet.
+The other 13 admissible variables that pass the transfer requirement are not used.
+Each additional input is another variable whose description in data has to be validated before the network is applied to data, so this note keeps the inputs that the two rankings select and leaves larger input sets to a later study (Section~\ref{sec:summary}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/bdt_confusion_sv1_sv3}
+\caption{Confusion matrices of two flavour BDTs on the test sample of QCD multijet events, with the inputs \ptcorr, $|\eta|$, and the \sumsv (left) and with these inputs and the number of constituents of the source jet (right).
+Each row gives, in percent, the fractions of the muons from one true flavour that are assigned to each flavour.
+The statistical uncertainties are at most 0.7 percentage points.}
+\label{fig:confusion_inputs}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/bdt_confusion_sv1_drsv}
+\caption{Confusion matrices of two flavour BDTs on the test sample of QCD multijet events, with the inputs \ptcorr, $|\eta|$, and the \sumsv (left, as in Fig.~\ref{fig:confusion_inputs}) and with these inputs and $\Delta R(\text{SV}, \text{Jet})$ (right).
+Each row gives, in percent, the fractions of the muons from one true flavour that are assigned to each flavour.
+The statistical uncertainties are at most 0.7 percentage points.}
+\label{fig:confusion_drsv}
+\end{figure}
+
+Figure~\ref{fig:inputs} shows the distributions of the four inputs for each flavour of the source jet, in QCD multijet and in \ttbar events.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.315\textwidth]{figures/dist_qcd_ptcorr}
+\includegraphics[width=0.315\textwidth]{figures/dist_tt_ptcorr} \\
+\includegraphics[width=0.315\textwidth]{figures/dist_qcd_eta}
+\includegraphics[width=0.315\textwidth]{figures/dist_tt_eta} \\
+\includegraphics[width=0.315\textwidth]{figures/dist_qcd_svmass}
+\includegraphics[width=0.315\textwidth]{figures/dist_tt_svmass} \\
+\includegraphics[width=0.315\textwidth]{figures/dist_qcd_nconst}
+\includegraphics[width=0.315\textwidth]{figures/dist_tt_nconst}
+\caption{Distributions of the four inputs of the network for loose nonprompt muons in QCD multijet events (\cmsLeft) and \ttbar events (\cmsRight): \ptcorr (top), $\eta$ (second row), the \sumsv (third row), and the number of constituents (bottom).
+Each flavour of the source jet is normalized to unit area, and the legend gives its share.
+Only muons from \PQb, \PQc, light-quark, and gluon jets enter, in the measurement and application regions without the \ptmiss and \mT requirements.
+The \sumsv distributions contain only the muons with a secondary vertex.}
+\label{fig:inputs}
+\end{figure}
+
 \section{The neural fake factor}\label{sec:nff}
 
 \subsection{The classifier output as a density ratio}\label{sec:ratio}
@@ -630,7 +870,7 @@ The binned map has $f < 0.5$ in every cell except those of the lowest \ptcorr bi
 In our study with Run~2 samples, $\lambda = 0.01$ raised the average fake rate on the QCD multijet test sample by 8\% for both input sets that were compared, whereas $\lambda = 0$ gave the true value within 0.2\%.
 The QCD multijet samples have only positive generator weights, so every muon enters the loss with a positive weight.
 
-\subsection{Training sample, data split, and model selection}\label{sec:training}
+\subsection{Training}\label{sec:training}
 
 The network is trained on the loose nonprompt muons of the QCD multijet measurement region (Section~\ref{sec:measreg}), which number 5\,931\,309.
 All flavours of the source jet enter, including pileup jets and jet-less muons.
@@ -648,227 +888,6 @@ The area under the receiver operating characteristic curve for separating tight 
 The training is deterministic for a fixed seed: a second training of this network reproduced every printed loss and area to the last digit.
 % TODO: figure of the training and validation loss versus epoch (deck_figs.py fig_history draws it in deck style).
 
-\section{Input selection}\label{sec:inputs}
-
-\subsection{Feature selection rules}\label{sec:rules}
-
-The closure test in \ttbar events (Section~\ref{sec:closure}) measures how well the fake factor transfers from QCD multijet events.
-This note chooses the inputs with criteria that are independent of the closure result: they are computed from simulated muons and use neither the neural fake factor nor any closure ratio.
-The first score measures how well the distributions of SIP$_\text{3D}$ and of $I_\text{mini}$, the two variables that the tight selection tightens, agree between QCD multijet and \ttbar events once the muons are binned in the variable (Section~\ref{sec:cvm}), and a variable must pass a requirement on both.
-The second measures how much information a variable carries on the flavour of the source jet (Section~\ref{sec:flavgain}), and it ranks the variables.
-Its gain is computed with a flavour BDT trained on QCD multijet events and with one trained on \ttbar events, and the first admissible variable in each of the two rankings is selected.
-An input that is added to those already selected must improve the flavour classification in QCD multijet events (Section~\ref{sec:selected}).
-Before the ranking, three kinds of variables are excluded (Section~\ref{sec:excluded}).
-
-The candidates are 74 variables of the muon, of its source jet, of the secondary vertices in the source jet, and of the event (Appendix~\ref{app:inputs}).
-The inputs \ptcorr and $|\eta|$ of the binned map are kept in any case, so that the network has the information of the map.
-Both scores use the muons of the measurement and application regions (Section~\ref{sec:measreg}).
-
-\subsection{Excluded inputs: tight-selection proxies, jet taggers, and event variables}\label{sec:excluded}
-
-Three kinds of variables are excluded before any ranking.
-
-The first kind is the variables that enter the tight selection, and the variables close to them.
-The label of the classifier is whether a muon passes $|\text{SIP}_\text{3D}| < 3$ and $I_\text{mini} < 0.1$.
-An input that determines the label drives $f$ to 0 or 1, and then $F = f/(1-f)$ diverges.
-The excluded variables are SIP$_\text{3D}$ and $I_\text{mini}$ themselves, the other isolation variables of the muon, and its other impact-parameter variables.
-The isolation variables are the relative particle-flow isolation in cones of $\Delta R = 0.3$ and 0.4 and its charged part, the relative tracker isolation, the isolation relative to the source jet, the muon energy fraction of the source jet, the fraction of the source-jet \pt carried by muons, the ratio of the muon \pt to the source-jet \pt, and the muon momentum transverse to the source jet.
-The impact-parameter variables are the three-dimensional, transverse, and longitudinal impact parameters, with their uncertainties and significances.
-The muon \pt is also excluded, because together with \ptcorr it gives $I_\text{mini}$ through Eq.~(\ref{eq:conept}).
-
-The second kind is the outputs of multivariate discriminants.
-The DeepJet tagger uses the impact parameters of the tracks in the jet, and the muon track is one of them.
-Its scores would bring the SIP$_\text{3D}$ information back into the inputs.
-The inputs of the other discriminants are not under the control of this selection either, so the note excludes all of them.
-These are the DeepJet \PQb, CvB, CvL, and quark-gluon scores and the soft-muon and low-\pt muon MVA scores.
-
-The third kind is the event-level variables: \ptmiss, \mT, the numbers of jets, the scalar \pt sum of the jets, the properties of the away jet, the pileup density, and the numbers of vertices.
-Their relation to $f$ depends on the process.
-In QCD multijet events, a large \ptmiss comes from a mismeasured jet, whereas in semileptonic \ttbar events it comes from the neutrino of the \PW boson decay.
-After these exclusions, only variables of the muon, of its source jet, and of the secondary vertices in the source jet remain.
-
-\subsection{Transfer: QCD-to-\texorpdfstring{\ttbar}{ttbar} distance of the \texorpdfstring{SIP$_\text{3D}$ and $I_\text{mini}$}{SIP3D and Imini} distributions}\label{sec:cvm}
-
-The transfer score of a candidate variable $X$ asks whether QCD multijet and \ttbar events have the same SIP$_\text{3D}$ distribution at fixed $X$, and a second transfer score asks the same for $I_\text{mini}$.
-All loose nonprompt muons are divided into bins of $X$: 100 bins for \ptcorr and for the \sumsv, and one bin per value for an integer variable.
-The muons for which $X$ is not defined form bins of their own: the jet-less muons for a variable of the source jet, and for a variable of the secondary vertices other than their number also the muons whose source jet has no secondary vertex.
-In each bin $i$, the SIP$_\text{3D}$ or $I_\text{mini}$ distributions of the two processes are compared with the Cram\'er--von Mises distance
-\begin{equation}
-C_i = \Bigl\{ \sum_j \bigl[P^\text{QCD}_i(s_j) - P^{\ttbar}_i(s_j)\bigr]^2 \, \tfrac{1}{2}\bigl[p^\text{QCD}_i(s_j) + p^{\ttbar}_i(s_j)\bigr] \Bigr\}^{1/2},
-\end{equation}
-where $s_j$ runs over 500 bins of SIP$_\text{3D}$ between 0 and 5 or over 400 bins of $I_\text{mini}$ between 0 and 0.4, $p_i$ is the normalized distribution in bin $i$, and $P_i$ is its cumulative sum.
-For two samples drawn from the same distribution, the expected value of $C_i^2$ is $(1/N^\text{QCD}_i + 1/N^{\ttbar}_i)/6$, where $N_i$ is the effective number of muons, $(\sum w)^2/\sum w^2$.
-This contribution of the statistical fluctuations is subtracted,
-\begin{equation}
-\hat{C}_i = \sqrt{\max\Bigl[C_i^2 - \tfrac{1}{6}\bigl(1/N^\text{QCD}_i + 1/N^{\ttbar}_i\bigr),\, 0\Bigr]},
-\end{equation}
-and bins with $N_i < 10$ in either process are skipped.
-The transfer score is $1/\langle\hat{C}\rangle$, where $\langle\hat{C}\rangle$ is the average of $\hat{C}_i$ over the bins, weighted by $N^\text{QCD}_i + N^{\ttbar}_i$.
-A large score means that the distributions of the two processes agree within the bins of $X$.
-Figures~\ref{fig:transferrank} and~\ref{fig:transferrank_iso} show the transfer scores of all variables for SIP$_\text{3D}$ and for $I_\text{mini}$.
-
-Without any binning, all loose nonprompt muons give $\hat{C} = 0.051$ for SIP$_\text{3D}$, which is a score of 19.6, and $\hat{C} = 0.107$ for $I_\text{mini}$, which is a score of 9.3.
-For SIP$_\text{3D}$, most variables leave the score near this value, and the median over the 74 variables is 19.40.
-Binning in \ptcorr lowers the SIP$_\text{3D}$ score to 16.6, which is consistent with Fig.~\ref{fig:sip3d}: at fixed \ptcorr the two processes differ.
-For $I_\text{mini}$, the highest scores belong to the uncorrected \pt of the source jet (77.1), to \ptcorr (69.0), which is computed from $I_\text{mini}$ (Eq.~\ref{eq:conept}), and to the \pt of the source jet (60.3).
-
-A variable passes the transfer requirement if its scores exceed 19.6 for SIP$_\text{3D}$ and 9.3 for $I_\text{mini}$, so that both distributions of the two processes agree better within its bins than without binning.
-Of the 74 variables, 31 pass for SIP$_\text{3D}$, 64 for $I_\text{mini}$, and 27 for both.
-The exclusions of Section~\ref{sec:excluded} leave 15 of them: the \sumsv, 11 other variables of the secondary vertices, the number of constituents and the mass of the source jet, and the muon $\phi$.
-Every admissible variable that passes for SIP$_\text{3D}$ also passes for $I_\text{mini}$.
-For the variables of the secondary vertices, much of the score comes from the separation of the muons with a secondary vertex from the others (Section~\ref{sec:selected}).
-The requirement is a necessary condition. It alone does not make a variable an input, because it uses no information on the flavour.
-An excess below 0.1 is no evidence of transfer either: the muon $\phi$ and the pileup variables, which are not related to the jet of the muon, have scores between 19.59 and 19.66 for SIP$_\text{3D}$ and between 9.32 and 9.36 for $I_\text{mini}$.
-The inputs \ptcorr and $\eta$ have SIP$_\text{3D}$ scores of 16.6 and 19.3 and do not pass, but they are kept in any case (Section~\ref{sec:rules}).
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/transfer_rank}
-\caption{Transfer score $1/\langle\hat{C}\rangle$ for SIP$_\text{3D}$ of the 74 candidate variables, in decreasing order.
-The colours give the kind of variable.
-The dashed line is the score of all loose nonprompt muons without binning, which a variable must exceed.
-Table~\ref{tab:inputs} defines the variables; $f$ is a fraction of the jet energy, $I$ a relative isolation, $L$ the flight distance of the secondary vertex, and $\sigma$ an uncertainty.}
-\label{fig:transferrank}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/transfer_rank_iso}
-\caption{Transfer score $1/\langle\hat{C}\rangle$ for $I_\text{mini}$ of the 74 candidate variables, in decreasing order.
-The colours, the dashed line, and the variables are as in Fig.~\ref{fig:transferrank}.}
-\label{fig:transferrank_iso}
-\end{figure}
-
-\subsection{Flavour information: gain in a four-class flavour BDT}\label{sec:flavgain}
-
-A boosted decision tree (BDT) classifies the flavour of the source jet of nonprompt muons into \PQb, \PQc, light-quark, and gluon jets.
-It uses all 74 candidate variables, including the excluded ones, so that the score of each admissible variable is measured in the presence of all others.
-
-The BDT is trained with XGBoost on the QCD multijet measurement region.
-Only muons from \PQb, \PQc, light-quark, and gluon jets enter, which gives 5\,748\,821 muons: 3\,870\,432 from \PQb jets, 1\,560\,333 from \PQc jets, 165\,223 from light-quark jets, and 152\,833 from gluon jets.
-The event weights are clipped at their 99.9\% quantile, and the four classes are weighted to the same total.
-The muons are split by event into 64\% for training, 16\% for validation, and 20\% for testing.
-The trees have a depth of at most 6, and each tree uses 80\% of the muons and 80\% of the variables.
-The learning rate is 0.05, and it is halved each time the validation loss has not improved for 20 trees, down to 0.005.
-The training stops when the validation loss has not improved for 60 trees, and the BDT at the best iteration, out of at most 1000, is kept.
-The best iteration is 410.
-Its one-versus-rest areas under the receiver operating characteristic curve on the test sample are 0.8806 for \PQb, 0.8064 for \PQc, 0.7793 for light-quark, and 0.7878 for gluon jets.
-Figure~\ref{fig:confusion} shows the confusion matrix on the test sample, where each muon is assigned to the flavour with the largest BDT score.
-The fraction assigned to the true flavour is 62.8\% for \PQb, 61.7\% for \PQc, 47.5\% for light-quark, and 47.8\% for gluon jets, against 25\% for a random assignment.
-Light-quark and gluon jets are most often confused with each other, and 5.3\% and 6.2\% of them are assigned to \PQb jets.
-On the training sample, the same fractions are 63.5\%, 63.4\%, 61.1\%, and 63.3\%.
-The fractions of \PQb and \PQc jets agree within 2 percentage points between the two samples, so the separation of \PQb and \PQc jets holds on muons the BDT did not see.
-Those of light-quark and gluon jets are 14 and 16 points lower on the test sample, so the BDT is overtrained in these two classes, which have the fewest muons.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.60\textwidth]{figures/bdt_confusion}
-\caption{Confusion matrix of the flavour BDT, which uses all 74 candidate variables, on the test sample of QCD multijet events.
-Each row gives, in percent, the fractions of the muons from one true flavour that are assigned to each flavour.
-The statistical uncertainties are at most 0.7 percentage points.}
-\label{fig:confusion}
-\end{figure}
-
-The flavour score of a variable is its gain in this BDT, which is the average improvement of the loss over all splits on the variable.
-Figure~\ref{fig:gainrank} shows the gain of all variables.
-A second BDT, trained in the same way on 1\,338\,037 muons from \ttbar events, has its best iteration at 247, and Fig.~\ref{fig:gainrank_tt} shows its gain.
-Section~\ref{sec:selected} uses both gains: the first BDT is trained on the sample in which the fake factor is measured, and the second on the sample to which it is applied.
-Figures~\ref{fig:gainrank_pass} and~\ref{fig:gainrank_tt_pass} show the two gains for the 15 variables that Section~\ref{sec:excluded} does not exclude and that pass the transfer requirement of Section~\ref{sec:cvm}.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/bdt_gain_rank}
-\caption{Flavour score of the 74 candidate variables, which is their gain in the flavour BDT trained on QCD multijet events, in decreasing order.
-The colours and the variables are as in Fig.~\ref{fig:transferrank}.}
-\label{fig:gainrank}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/bdt_gain_rank_tt}
-\caption{Gain of the 74 candidate variables in the flavour BDT trained on \ttbar events, in decreasing order.
-The colours and the variables are as in Fig.~\ref{fig:transferrank}.}
-\label{fig:gainrank_tt}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.71\textwidth]{figures/bdt_gain_rank_pass}
-\caption{Gain in the flavour BDT trained on QCD multijet events, as in Fig.~\ref{fig:gainrank}, for the 15 variables that Section~\ref{sec:excluded} does not exclude and that pass the transfer requirement.}
-\label{fig:gainrank_pass}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.71\textwidth]{figures/bdt_gain_rank_tt_pass}
-\caption{Gain in the flavour BDT trained on \ttbar events, as in Fig.~\ref{fig:gainrank_tt}, for the 15 variables that Section~\ref{sec:excluded} does not exclude and that pass the transfer requirement.}
-\label{fig:gainrank_tt_pass}
-\end{figure}
-
-\subsection{The selected inputs}\label{sec:selected}
-
-A variable is selected in three steps: it is not excluded (Section~\ref{sec:excluded}), its transfer scores are above 19.6 for SIP$_\text{3D}$ and 9.3 for $I_\text{mini}$ (Section~\ref{sec:cvm}), and it has the largest gain in a flavour BDT (Section~\ref{sec:flavgain}) among the variables that remain.
-The last step is applied to the flavour BDT trained on QCD multijet events and to the one trained on \ttbar events.
-
-With the BDT trained on QCD multijet events (Fig.~\ref{fig:gainrank}), four variables have a larger gain than the \sumsv: in order of decreasing gain, the DeepJet \PQb score, the soft-muon MVA score, the DeepJet CvB score, and the DeepJet CvL score.
-All four are excluded, and the CvB score, with a SIP$_\text{3D}$ transfer score of 17.2, also fails the transfer requirement.
-The next variable is the \sumsv, with a gain of 471.9.
-Its transfer scores are 29.3 for SIP$_\text{3D}$ and 10.9 for $I_\text{mini}$, above 19.6 and 9.3, so the \sumsv passes the transfer requirement.
-The three groups of muons alone, those with a secondary vertex, those with a source jet but without a secondary vertex, and the jet-less muons, give 29.2 and 11.1 without bins of the \sumsv.
-The pass therefore comes from the separation of the muons with a secondary vertex from the other two groups.
-Among the muons with a secondary vertex alone, the bins of the \sumsv change the SIP$_\text{3D}$ score from 71.5 to 72.7, by $1.2 \pm 2.3$, where the uncertainty is statistical, and they lower the $I_\text{mini}$ score from 8.9 to 8.6.
-Computed on these muons alone, the \sumsv would therefore not pass the $I_\text{mini}$ requirement.
-After the \sumsv, the next admissible variables that pass are the mass of the most significant secondary vertex, with a gain of 149.0, and the number of constituents of the source jet, with 129.8.
-The mass of the most significant secondary vertex describes one of the vertices whose masses enter the \sumsv.
-The other twelve have gains of at most 103.7, below the median of 110.9 over the 74 variables, and the muon $\phi$, which is not related to the flavour of the jet, has 100.0.
-
-With the BDT trained on \ttbar events (Fig.~\ref{fig:gainrank_tt_pass}), the first admissible variable that passes is the number of constituents, with a gain of 127.0.
-The distance between the jet and the secondary vertex follows with 119.3, and the \sumsv is third with 113.8.
-The number of constituents has transfer scores of 19.9 for SIP$_\text{3D}$, 0.3 above the requirement, and 21.1 for $I_\text{mini}$, far above it.
-
-To test whether the number of constituents adds flavour information to the \sumsv, two flavour BDTs are trained on QCD multijet events with the settings of Section~\ref{sec:flavgain}: one with the inputs \ptcorr, $|\eta|$, and the \sumsv, and one with the number of constituents in addition.
-Both are trained on the same muons and evaluated on the same test sample.
-Figure~\ref{fig:confusion_inputs} shows their confusion matrices.
-Averaged over the four flavours, the fraction of muons assigned to their true flavour rises from 38.4\% to 39.9\%, by $1.5 \pm 0.2$ percentage points.
-Two further trainings with other random seeds give differences of 1.3 points each, and the difference is larger than its spread over the seeds.
-The gain comes from light-quark jets, for which the fraction rises from 33.8\% to 43.4\%.
-For \PQc jets, the fraction falls from 20.1\% to 18.6\%, and for \PQb jets it does not change, at 41.0\% and 40.9\%.
-For gluon jets, it falls from 58.7\% to 56.7\%, and over the three trainings its change lies between $-2.0$ and $+0.2$ points.
-The areas under the one-versus-rest receiver operating characteristic curves rise for all four flavours, from 0.703 to 0.709 for \PQb, from 0.583 to 0.586 for \PQc, from 0.633 to 0.651 for light-quark, and from 0.642 to 0.672 for gluon jets.
-The number of constituents is therefore selected as the second input beyond \ptcorr and $|\eta|$.
-
-In the BDT trained on \ttbar events, the gain of $\Delta R(\text{SV}, \text{Jet})$, the distance between the most significant secondary vertex and the jet axis, is 119.3, only 6\% below the 127.0 of the number of constituents.
-This ranking alone therefore does not decide between the two variables, and the same test is made with $\Delta R(\text{SV}, \text{Jet})$ in place of the number of constituents.
-Figure~\ref{fig:confusion_drsv} shows the confusion matrices.
-In the three trainings, the fraction of muons assigned to their true flavour, averaged over the four flavours, rises by $0.13 \pm 0.08$, $0.34 \pm 0.09$, and $0.29 \pm 0.09$ percentage points, against 1.5, 1.3, and 1.3 points with the number of constituents.
-The variable moves muons from \PQb jets to \PQc and gluon jets.
-For \PQb jets, the fraction falls from 41.0\% to 39.5\%, for \PQc jets it rises from 20.1\% to 21.0\%, for gluon jets it rises from 58.7\% to 59.8\%, and for light-quark jets it stays at 33.8\%.
-The other two trainings show the same pattern.
-The area under the receiver operating characteristic curve rises from 0.583 to 0.595 for \PQc jets and by about 0.001 for the other flavours.
-The variable is defined only for muons whose source jet has a secondary vertex, which carry 31\% of the weight of the QCD multijet muons.
-On average, the rise in the fraction of correctly assigned muons is a fifth of that with the number of constituents, 0.25 against 1.37 points, so the number of constituents is selected and $\Delta R(\text{SV}, \text{Jet})$ is not.
-The inputs of the neural fake factor in this note are \ptcorr, $|\eta|$, the \sumsv, and the number of constituents of the source jet.
-The other 13 admissible variables that pass the transfer requirement are not used.
-Each additional input is another variable whose description in data has to be validated before the network is applied to data, so this note keeps the inputs that the two rankings select and leaves larger input sets to a later study (Section~\ref{sec:summary}).
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/bdt_confusion_sv1_sv3}
-\caption{Confusion matrices of two flavour BDTs on the test sample of QCD multijet events, with the inputs \ptcorr, $|\eta|$, and the \sumsv (left) and with these inputs and the number of constituents of the source jet (right).
-Each row gives, in percent, the fractions of the muons from one true flavour that are assigned to each flavour.
-The statistical uncertainties are at most 0.7 percentage points.}
-\label{fig:confusion_inputs}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/bdt_confusion_sv1_drsv}
-\caption{Confusion matrices of two flavour BDTs on the test sample of QCD multijet events, with the inputs \ptcorr, $|\eta|$, and the \sumsv (left, as in Fig.~\ref{fig:confusion_inputs}) and with these inputs and $\Delta R(\text{SV}, \text{Jet})$ (right).
-Each row gives, in percent, the fractions of the muons from one true flavour that are assigned to each flavour.
-The statistical uncertainties are at most 0.7 percentage points.}
-\label{fig:confusion_drsv}
-\end{figure}
-
 \section{Closure tests}\label{sec:closure}
 
 \subsection{Method and statistical treatment}\label{sec:closuremethod}
@@ -878,6 +897,11 @@ The expected number sums the fake factor over the loose-but-not-tight nonprompt 
 With the binned map, a muon receives the fake factor of its cell (Section~\ref{sec:map}).
 With the network, it receives $F = f/(1-f)$ with $f = \sigma(q)$, limited as in Section~\ref{sec:ratio}.
 The observed number sums the weights of the tight nonprompt muons.
+
+The binned map of Section~\ref{sec:binned} is validated with the same tests as the network, and each test applies both estimators to the same muons.
+Figures~\ref{fig:closurenn_qcd} and~\ref{fig:closurenn_tt} show the binned map in the upper row and the network in the lower row, and Figs.~\ref{fig:closure3mu} and~\ref{fig:closure3mu_b} show the binned map at the top and the network at the bottom.
+Tables~\ref{tab:flavclosure} and~\ref{tab:flavclosure3mu} give one column for each estimator.
+The results of the binned map are therefore not shown separately.
 
 The test uses two samples, and Section~\ref{sec:trilepton} adds a third.
 The first is the test sample of the QCD multijet measurement region (Section~\ref{sec:training}), with 1\,482\,827 loose nonprompt muons that the network did not see in training.
@@ -889,7 +913,7 @@ The uncertainties are statistical only and are computed as in Section~\ref{sec:f
 They do not include the uncertainty of the fake factor itself, which is the statistical uncertainty of the map or the variation of the network between trainings.
 % TODO: spread of R over training seeds for the sv3 network, 2024 (Run 2 / Run 3 sv3 in tt: rms 0.003 / 0.005, handover section 2b item 9).
 
-\subsection{Self-closure in QCD multijet events}\label{sec:qcdclosure}
+\subsection{QCD multijet events}\label{sec:qcdclosure}
 
 On the test sample, the network gives $R = 1.001 \pm 0.005$, and the binned map gives $R = 1.002 \pm 0.005$.
 Both agree with unity within the statistical uncertainty.
@@ -1069,22 +1093,7 @@ The points, histogram, and bands are as in Fig.~\ref{fig:closure3mu}.}
 \label{fig:closure3mu_b}
 \end{figure}
 
-\section{Results}\label{sec:results}
-
-\subsection{Remaining biases}\label{sec:remaining}
-
-The first remaining bias concerns \PQc jets (Table~\ref{tab:flavclosure}).
-The network overpredicts their tight muons by 31\% in \ttbar events and by 33\% in QCD multijet events.
-The bias is therefore present already in the sample the network is trained on, and it does not come from the transfer.
-Neither estimator knows the flavour of the source jet, and the flavour-sensitive inputs of the network, the \sumsv and the number of constituents, do not remove the bias.
-In \ttbar events, \PQb jets are underpredicted, at 0.978, and light-quark jets stay underpredicted, at 0.874, while jet-less muons become overpredicted, at 1.218.
-These biases partly offset each other in the inclusive ratio, so a sample with another flavour composition can have a different inclusive closure.
-
-The second remaining bias is the dependence of the closure of the network on \ptcorr in \ttbar events (Section~\ref{sec:ttclosure}).
-The ratio is 0.88 at $10 < \ptcorr < 12\GeV$ and between 1.01 and 1.07 from 14 to 100\GeV.
-These deviations have opposite signs, so the inclusive ratio of 1.011 does not show them.
-
-\subsection{Effect on the non-closure uncertainty}\label{sec:syst}
+\subsection{Non-closure uncertainty}\label{sec:syst}
 
 An analysis that applies a fake factor measured in QCD multijet events to \ttbar events covers the non-closure with a systematic uncertainty.
 With the binned map, the non-closure in three-muon \ttbar events is 12.3\%.
@@ -1112,10 +1121,14 @@ The remaining variables had to make the SIP$_\text{3D}$ and the $I_\text{mini}$ 
 The selection adds the \sumsv, the summed mass of the secondary vertices in the source jet, and the number of constituents of the source jet to \ptcorr and $|\eta|$.
 
 With these four inputs, the ratio of the expected to the observed number of events in three-muon \ttbar events is $1.008 \pm 0.013$ for the network, against $1.123 \pm 0.012$ for the binned map.
+Two biases of the network remain, one with the flavour of the source jet and one with \ptcorr, and the open steps below address them.
 The inclusive ratio of the network is partly a cancellation between flavours.
 It is $0.983 \pm 0.013$ for \PQb jets, which give 93\% of the events, and $1.24 \pm 0.12$ for \PQc jets and $1.27 \pm 0.10$ for jet-less muons.
+A sample with another flavour composition can therefore have a different inclusive closure.
 The network also overpredicts muons from \PQc jets by 33\% in the QCD multijet events it is trained on.
+This bias is thus already present in the training sample, and the flavour-sensitive inputs, the \sumsv and the number of constituents, do not remove it.
 In single-muon \ttbar events, whose statistical uncertainties are four times smaller, the network removes most of the \ptcorr dependence of the non-closure, but it leaves an overprediction of 14\% in the lowest \ptcorr bin and an underprediction of up to 7\% between 14 and 100\GeV.
+These deviations have opposite signs, so the inclusive ratio does not show them.
 
 The following steps are open:
 \begin{itemize}
@@ -1132,7 +1145,7 @@ The following steps are open:
 \bibliography{auto_generated}   % will be created by the tdr script.
 % **DO NOT PUT \end{document} at the end
 \appendix
-\section{Input variables in QCD multijet and top quark pair events}\label{app:inputs}
+\section{Candidate input variables}\label{app:inputs}
 
 Table~\ref{tab:inputs} lists the 74 candidate variables of Section~\ref{sec:inputs}, which are the variables of the flavour BDT of Section~\ref{sec:flavgain}.
 They have the names of Figs.~\ref{fig:transferrank}, \ref{fig:transferrank_iso}, and~\ref{fig:gainrank}.
@@ -1146,8 +1159,6 @@ The class ``\pt'' marks the muon \pt, which gives $I_\text{mini}$ together with 
 The class ``MVA'' marks the outputs of multivariate discriminants, and ``event'' marks the event-level variables.
 The last three columns give the flavour score of Section~\ref{sec:flavgain} and the transfer scores for SIP$_\text{3D}$ and $I_\text{mini}$ of Section~\ref{sec:cvm}.
 All scores use the signed $\eta$ of the muon, while the network uses $|\eta|$.
-
-Figure~\ref{fig:inputs} shows the distributions of the four inputs for each flavour of the source jet, in QCD multijet and in \ttbar events.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.235\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}lrrr}
@@ -1245,22 +1256,5 @@ $\rho$ & Pileup energy density & event & 98.3 & 19.6 & 9.3 \\
 $N_\text{PU}^\text{true}$ & True number of pileup interactions (simulation only) & event & 113.4 & 19.7 & 9.4 \\
 \end{longtable}
 }
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.315\textwidth]{figures/dist_qcd_ptcorr}
-\includegraphics[width=0.315\textwidth]{figures/dist_tt_ptcorr} \\
-\includegraphics[width=0.315\textwidth]{figures/dist_qcd_eta}
-\includegraphics[width=0.315\textwidth]{figures/dist_tt_eta} \\
-\includegraphics[width=0.315\textwidth]{figures/dist_qcd_svmass}
-\includegraphics[width=0.315\textwidth]{figures/dist_tt_svmass} \\
-\includegraphics[width=0.315\textwidth]{figures/dist_qcd_nconst}
-\includegraphics[width=0.315\textwidth]{figures/dist_tt_nconst}
-\caption{Distributions of the four inputs of the network for loose nonprompt muons in QCD multijet events (\cmsLeft) and \ttbar events (\cmsRight): \ptcorr (top), $\eta$ (second row), the \sumsv (third row), and the number of constituents (bottom).
-Each flavour of the source jet is normalized to unit area, and the legend gives its share.
-Only muons from \PQb, \PQc, light-quark, and gluon jets enter, in the measurement and application regions without the \ptmiss and \mT requirements.
-The \sumsv distributions contain only the muons with a secondary vertex.}
-\label{fig:inputs}
-\end{figure}
 
 %%% DO NOT ADD \end{document}!
