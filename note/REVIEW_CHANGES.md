@@ -6,6 +6,7 @@
 | Phase 1, deletions | `d50191c` | 38 |
 | Phase 2, section order | `22e1f11` | 39 |
 | Phase 3, small fixes | `a954301` | 39 |
+| Phase 4, training result and closure uncertainties | `28bb34d` | 41 |
 
 Section, figure, and table numbers below are those of the built PDF. Every `\label` that still exists is unchanged.
 
@@ -55,6 +56,19 @@ Section, figure, and table numbers below are those of the built PDF. Every `\lab
     Sources: the footnotes of Table 1; `"lumi": 108950` (pb⁻¹) for every path in `data/Run3_v15_Run2_v15/2024/Trigger/HLT_Path.json` of the framework; the LUM key and the `golden_json` entry of `data/Run3_v15_Run2_v15/2024/Correction/era_config.yml`; the correction `Collisions24_BCDEFGHI_goldenJSON`, with the input `NumTrueInteractions`, in the LUM POG file `puWeights_BCDEFGHI.json.gz` (campaign `Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15`, `latest`). The note does not say that 108.95 fb⁻¹ is the luminosity of the golden JSON.
 16. **New Section 3.4, "Identification of b jets"** (`sec:btag`). Missing transverse momentum moves from 3.4 to 3.5. The new section states that b jets are tagged among the selected jets of Section 3.3 with the medium working point of UParT, a threshold of 0.1272 on the b jet discriminant, which corresponds to a light-jet misidentification rate of 1%. The two sentences on DeepJet in AN-25-154 and on UParT moved here from Section 4.2, whose selection item now points to Section 3.4. Sources: `JetFlavTagger::ParT` with `JetFlavTaggerWP::Medium` (`analyzer/siunkim_Analyzers/src/closnff.cc:24`), `ParT` → `"UParTAK4"` (`DataFormats/include/JetTaggingParameter.h:131` of the framework), and `UParTAK4_wp_values` with its description in the BTV POG file `btagging.json.gz` (same campaign, `latest`), which holds only UParTAK4 corrections. UParT cites four references, as another paper does (its references 49 to 52): `BTV-16-002` (already in `template.bib`), CMS-DP-2024-066, CMS-DP-2022-050, and the Particle Transformer paper, arXiv:2202.03772 (`Qu:2022mxj`). The last three are new in `template.bib`. The titles, numbers, and years of the two DP notes come from that paper's reference list; CDS (bot check) and INSPIRE (no record) could not be read to confirm them. The key, authors, and title of `Qu:2022mxj` come from INSPIRE, and its editors, series, and pages 18281–18292 from the same reference list and the journal reference on the arXiv page. Left out of AN-25-154 Section 3.4: the 80% b jet efficiency (a DeepJet number, none given for UParT), a description of the algorithm (no source opened), and the b tagging scale factors.
 
+## Phase 4: training result and closure uncertainties (`28bb34d`)
+
+17. **New Section 7.5, "Training result"** (`sec:trainres`), with three new figures. It opens with one paragraph that points to the settings in Section 6.5, Table 4, and Sections 7.3 and 7.4, and takes over the last paragraph of 7.4 (best epoch 50, validation loss 0.5667, stop after epoch 65, reproducibility). The TODO on the loss figure is gone.
+    - Figure 14 (`fig:trainres_loss`): training and validation loss per epoch, with the best epoch marked. The caption says how the training loss is averaged (`neuralff/train.py`): the losses of the minibatches, weighted with the sum of the event weights of each, with the network as the optimizer updates it during the epoch. The validation loss uses the network at the end of the epoch. The training loss lies above the validation loss in every epoch up to epoch 5 and in none after epoch 26 (the `history` of the meta.json).
+    - Figure 15 (`fig:trainres_roc`): ROC curves on the training and test samples, with the event weights (`weighted_auc` of `train.py`, which uses |w|).
+    - Figure 16 (`fig:trainres_output`): f for tight and loose-not-tight muons, training sample (lines) against test sample (points), each normalized to unit area.
+    - Numbers, all with the kept network: loss 0.5649 ± 0.0006 (training) and 0.5659 ± 0.0008 (test); AUC 0.7128 ± 0.0009 and 0.7119 ± 0.0010, with the AUC errors from 30 bootstrap resamplings. The differences are 1.0 and 0.7 times their combined statistical uncertainty. The f distributions of the two samples give χ² = 40.2 in 46 bins (tight) and 40.8 in 45 bins (loose-not-tight). The text says that this shows no overtraining beyond about 0.001 in the loss and the area; it does not say that there is none.
+    - Gate: the test loss and AUC recomputed on `FakeFactor(nff_qcd24wp_sv3.pt).splits["test"]`, 0.565929 and 0.711855, equal those of the meta.json (0.565929 and 0.7119) to the printed digits.
+    - Sources: `nff_qcd24wp_sv3.pt` and `.meta.json` in `$NEURALFR_INPUTS/neuralff/data/models/` and the QCD parquet `fakeflavor/data/ntuples_nff24wpks/QCD_MuEnriched.parquet`, all three checked against `SHA256SUMS`.
+    - Code: `neuralff/closure_root.py` `--trainres-dump` (venv) and `--trainres-draw` (container), and the block `trainres_loss.png trainres_roc.png trainres_output.png` of `note/make_figures.sh`, which redraws the three PNGs byte for byte from the frozen model and parquet.
+
+19a. **Every closure caption states its uncertainties.** Figures 17 to 20 (`fig:closurenn_qcd`, `fig:closurenn_tt`, `fig:closure3mu`, `fig:closure3mu_b`): "The uncertainties are statistical only: the vertical bars give that of the observed number and the hatched band that of the expected number, and the uncertainty of the fake factor is not included." Tables 5 and 6: "The uncertainties are statistical only: those of the observed and the expected numbers are added in quadrature, and the uncertainty of the fake factor is not included." The two sentences differ because the code does. In the figures the points carry the error of the observed number and the band at 1 that of the expected number, each on its own (`neuralff/plotter.py`, `StackedCanvas`). The ratio in a table adds the two relative errors in quadrature (`ratio_with_err` of `closure_root.py`). Each error is the square root of the sum of the squared weights of its own muons, with w·F for the expected number (the `ww ** 2` histograms of `closure_root.py`). The three-muon captions now say "The points, histogram, and lower panels are as in Fig. ..." before the sentence.
+
 ## Old and new numbers
 
 Only the numbers that changed. "—" means removed.
@@ -71,6 +85,7 @@ Only the numbers that changed. "—" means removed.
 | The neural fake factor | `sec:nff` | 6 (6.1–6.4) | 7 (7.1–7.4) |
 | Binned map in the four inputs | `sec:map4d` | 8.5 | — |
 | Results / Remaining biases | `sec:results`, `sec:remaining` | 9, 9.1 | — (in the summary) |
+| Training result | `sec:trainres` | — | 7.5 (new) |
 | Non-closure uncertainty | `sec:syst` | 9.2 | 8.5 |
 | Summary and outlook | `sec:summary` | 10 | 9 |
 | Jet-less muons | `app:jetless` | Appendix B | — |
@@ -81,8 +96,10 @@ Only the numbers that changed. "—" means removed.
 | Flavour gain rankings | `fig:gainrank`, `fig:gainrank_tt`, `fig:gainrank_pass`, `fig:gainrank_tt_pass` | Figures 8–11 | Figures 7–10 |
 | Confusion, inputs and ΔR(SV, Jet) | `fig:confusion_inputs`, `fig:confusion_drsv` | Figures 12, 13 | Figures 11, 12 |
 | Input distributions | `fig:inputs` | Figure 19 | Figure 13 |
+| Loss per epoch, ROC, network output | `fig:trainres_loss`, `fig:trainres_roc`, `fig:trainres_output` | — | Figures 14, 15, 16 (new) |
+| Closure, QCD multijet and single-muon tt̄ | `fig:closurenn_qcd`, `fig:closurenn_tt` | Figures 14, 15 | Figures 17, 18 |
 | Closure versus MET and number of jets | `fig:closurenn_tt_ev` | Figure 16 | — |
-| Three-muon closure | `fig:closure3mu`, `fig:closure3mu_b` | Figures 17, 18 | Figures 16, 17 |
+| Three-muon closure | `fig:closure3mu`, `fig:closure3mu_b` | Figures 17, 18 | Figures 19, 20 |
 | Jet-less fractions | `fig:jetless_pt`, `fig:jetless_sip3d` | Figures 20, 21 | — |
 | χ² in three-muon events | `tab:chi2_3mu` | Table 6 | — |
 | Flavour closure, three-muon | `tab:flavclosure3mu` | Table 7 | Table 6 |
@@ -91,6 +108,7 @@ Only the numbers that changed. "—" means removed.
 
 ## Not done yet
 
-- Later phases: a figure of the training result, the rewrite of the Introduction and the Abstract, and the rewrite of Section 5.4 ("Sample bias").
+- Later phases: the rewrite of the Introduction and the Abstract, of Section 5.4 ("Sample bias"), and of the closure section.
+- The spread of the closure over training seeds (the TODO in Section 8.1) was taken out of Phase 4 and is not measured.
 - `note/make_figures.sh` still uses the old figure numbers, and its Figure 4 block makes a figure that the note no longer shows.
 - The figure files of the removed figures stay in `note/figures/`.
