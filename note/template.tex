@@ -39,13 +39,14 @@
 % 2. **DO NOT use %**                  to comment out sections of the abstract: the extractor will still grab those lines (and they won't be comments any longer!).
 % 3. For PASs: **DO NOT use CMS tex macros.**...in the abstract: CDS MathJax processor used on the abstract doesn't understand them _and_ will only look within $$. The abstracts for papers are hand formatted so macros are okay.
 \abstract{
-Searches in top quark decays, such as B2G-25-013 and B2G-24-023, measure the fake rate of nonprompt leptons in QCD multijet events and apply it to top quark pair events.
-The muon fake rate is binned in the cone-corrected transverse momentum and the pseudorapidity of the muon.
-It also depends on the flavour of the jet that produces the muon, which the binning does not describe, and at the same values of the binning variables the impact-parameter significance of the muons differs between QCD multijet and top quark pair events.
-This note replaces the binned fake rate with a neural fake factor, a classifier of tight against loose-but-not-tight muons whose output gives the fake factor of each muon and which can use more inputs than the cells of a binned fake rate can hold.
-The neural fake factor has been demonstrated on ATLAS Open Data, and CMS uses machine-learning fake factors for jets misidentified as hadronic tau lepton decays, in CMS-TAU-25-001 and AN-25-134.
+This note presents a method to measure the muon fake rate using machine learning with new variables.
+One of the method to estimate the nonprompt lepton backgrounds is the fake rate method, used in B2G-24-023, B2G-25-013. The fake rate is measured in QCD multijet events and binned in the cone-corrected transverse momentum and the pseudorapidity of the muon.
+It also depends on the flavour of the jet that produces the muon, which the binning does not describe.
+The event topology is different between QCD multijet and top quark pair events.
+This note replaces the binned fake rate with a neural fake factor, which can use more inputs than the binned fake rate without being limited by the statistics in each bin.
+The neural fake factor has been demonstrated on TAU-25-001.
 The inputs are chosen with criteria that use no closure result, and the selection adds the summed mass of the secondary vertices in the source jet and the number of constituents of the source jet to the two binning variables.
-In simulated top quark pair events, the neural fake factor gives a better closure than the binned fake rate, both in events with one muon and in the three-muon analysis region.
+The validation of this method is done by closure test in the three-muon analysis region of top quark pair events.
 }
 
 % >> PDF Metadata
@@ -82,7 +83,7 @@ The tight and loose selections are the ones that the analysis of Ref.~\cite{AN-2
 The tight selection tightens the isolation and impact-parameter requirements of the loose selection.
 The fake rate $f$ is the probability that a nonprompt muon that passes the loose selection also passes the tight selection.
 It is measured in a region enriched in QCD multijet events, where almost all muons are nonprompt.
-In the application region, each muon that passes the loose but not the tight selection gets the weight $F = f/(1-f)$, which is called the fake factor.
+Each muon that passes the loose but not the tight selection gets the weight $F = f/(1-f)$, which is called the fake factor.
 The sum of these weights estimates the number of nonprompt muons that pass the tight selection.
 
 Many analyses, such as the search in Ref.~\cite{AN-25-154}, store the fake rate as a map binned in two variables.
@@ -145,7 +146,7 @@ This note uses no collision data.
 
 The Monte Carlo (MC) simulated samples are listed in Table~\ref{tab:samples}.
 The QCD multijet samples, which require a generated muon, give the measurement region of the binned map and the training sample of the neural fake factor.
-The semileptonic \ttbar sample gives the application region of the closure test, and the dileptonic \ttbar sample gives the analysis region (Section~\ref{sec:anareg}).
+The semileptonic \ttbar sample gives the region of the closure test, and the dileptonic \ttbar sample gives the analysis region (Section~\ref{sec:anareg}).
 % TODO: confirm the MuEnriched filter threshold in McM; the 5 GeV comes from the Run3Summer23 sample name (MuEnrichedPt5).
 The expected and observed yields of a closure test come from the same sample, so their ratio depends on neither the integrated luminosity nor the \ttbar cross section.
 The relative cross sections of the QCD multijet samples do matter, because they set the mixture of $\hat{p}_\mathrm{T}$ bins from which the fake rate is measured and the network is trained.
@@ -357,14 +358,14 @@ The transverse mass of the muon and \ptvecmiss is
 \begin{equation}
 \mT = \sqrt{2 \pt \ptmiss \, \bigl[1 - \cos\Delta\phi(\PGm, \ptvecmiss)\bigr]}.
 \end{equation}
-The measurement and application regions have no requirement on \ptmiss or \mT (Section~\ref{sec:measreg}).
+The measurement region has no requirement on \ptmiss or \mT (Section~\ref{sec:measreg}).
 
 \section{Event selection}\label{sec:selection}
 
-The measurement region and the application region use the objects of Section~\ref{sec:objects} and the same event selection, and differ only in the simulated process.
+The measurement region uses the objects of Section~\ref{sec:objects} and the same event selection, and differ only in the simulated process.
 The analysis region (Section~\ref{sec:anareg}) has its own selection.
 
-\subsection{Measurement and application regions}\label{sec:measreg}
+\subsection{Measurement region}\label{sec:measreg}
 
 The events must pass one of two single-muon triggers.
 The Mu8 trigger, \texttt{HLT\_Mu8\_TrkIsoVVL}, requires a muon with $\pt > 8\GeV$.
@@ -390,7 +391,7 @@ The fake rate map, the comparisons of Section~\ref{sec:binned}, the input select
 
 The measurement region holds 5\,931\,309 simulated nonprompt loose muons.
 
-The application region is the same selection applied to the semileptonic \ttbar sample, and it holds 1\,361\,812 simulated nonprompt loose muons.
+The single-muon top quark pair region is the same selection applied to the semileptonic \ttbar sample, and it holds 1\,361\,812 simulated nonprompt loose muons.
 These events are called single-muon \ttbar events in this note.
 The tight muons among them give the observed yield, and the loose-but-not-tight muons receive the fake factor (Section~\ref{sec:closure}).
 
@@ -516,7 +517,7 @@ It lowers the bound on $I_\text{mini}$ from 0.4 to 0.1 and the bound on $|\text{
 The binned map describes how $f$ depends on these requirements only through \ptcorr and $|\eta|$.
 
 The lower row of Fig.~\ref{fig:sip3d} compares the mean SIP$_\text{3D}$ of loose nonprompt muons in QCD multijet and \ttbar events, as a function of \ptcorr and of $\eta$.
-It uses the muons of the measurement and application regions (Section~\ref{sec:measreg}).
+It uses the muons of the measurement region (Section~\ref{sec:measreg}).
 The mean is larger in \ttbar events in every \ptcorr bin below 140\GeV, where most of the muons are, and in every $\eta$ bin.
 With a larger SIP$_\text{3D}$, fewer loose muons pass $|\text{SIP}_\text{3D}| < 3$.
 The fake rate in \ttbar events is then lower than the one a map from QCD multijet events predicts.
@@ -542,7 +543,7 @@ The vertical bars give the statistical uncertainty of the mean.}
 
 \subsection{Feature selection rules}\label{sec:rules}
 
-The closure test in \ttbar events (Section~\ref{sec:closure}) measures how well the fake factor transfers from QCD multijet events.
+The closure test in \ttbar events (Section~\ref{sec:closure}) shows how well the fake factor transfers from QCD multijet events.
 This note chooses the inputs with criteria that are independent of the closure result: they are computed from simulated muons and use neither the neural fake factor nor any closure ratio.
 The first score measures how well the distributions of SIP$_\text{3D}$ and of $I_\text{mini}$, the two variables that the tight selection tightens, agree between QCD multijet and \ttbar events once the muons are binned in the variable (Section~\ref{sec:cvm}), and a variable must pass a requirement on both.
 The second measures how much information a variable carries on the flavour of the source jet (Section~\ref{sec:flavgain}), and it ranks the variables.
@@ -552,7 +553,7 @@ Before the ranking, three kinds of variables are excluded (Section~\ref{sec:excl
 
 The candidates are 74 variables of the muon, of its source jet, of the secondary vertices in the source jet, and of the event (Appendix~\ref{app:inputs}).
 The inputs \ptcorr and $|\eta|$ of the binned map are kept in any case, so that the network has the information of the map.
-Both scores use the muons of the measurement and application regions (Section~\ref{sec:measreg}).
+Both scores use the muons of the measurement region (Section~\ref{sec:measreg}).
 
 \subsection{Excluded inputs}\label{sec:excluded}
 
@@ -773,7 +774,7 @@ Figure~\ref{fig:inputs} shows the distributions of the four inputs for each flav
 \includegraphics[width=0.315\textwidth]{figures/dist_tt_nconst}
 \caption{Distributions of the four inputs of the network for loose nonprompt muons in QCD multijet events (\cmsLeft) and \ttbar events (\cmsRight): \ptcorr (top), $\eta$ (second row), the \sumsv (third row), and the number of constituents (bottom).
 Each flavour of the source jet is normalized to unit area, and the legend gives its fraction.
-Only muons from \PQb, \PQc, light-quark, and gluon jets enter, in the measurement and application regions without the \ptmiss and \mT requirements.
+Only muons from \PQb, \PQc, light-quark, and gluon jets enter, in the measurement region without the \ptmiss and \mT requirements.
 The \sumsv distributions contain only the muons with a secondary vertex.}
 \label{fig:inputs}
 \end{figure}
