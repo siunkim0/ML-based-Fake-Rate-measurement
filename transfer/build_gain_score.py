@@ -52,7 +52,7 @@ W, H = 13.333, 7.5
 
 
 def cms_label(ax):   # "CMS Simulation" above the top-left corner of the frame, as on the ROOT figures
-    ax.text(0.0, 1.003, r"$\mathbf{CMS}\ \mathit{Simulation}$", transform=ax.transAxes, fontsize=10.5, ha="left", va="bottom")
+    ax.text(0.0, 1.003, r"$\mathbf{CMS}\ \mathit{Simulation\ Preliminary}$", transform=ax.transAxes, fontsize=10.5, ha="left", va="bottom")
 
 # ---- merge: CvM x-name -> branch (SIP3DX_VARS) -> BDT gain -------------------------------------------
 src = open(f"{TOOLS}/fakesel_overlay.py").read()
@@ -437,7 +437,7 @@ def root_figs():
                 text(LM + (1 - LM - 0.03) * ref / (vmax * XM), 0.065 * f - 0.016, f"{ref:.1f}", 0.034, 42, 23, ROOT.kGray + 3, ndc=True)
             h.Draw("AXIS SAME"); pad.RedrawAxis()
             if k == 0:
-                text(LM, 1 - 0.034 * f, "CMS #scale[0.76]{#font[52]{Simulation}}", 0.045, 62, 11, ndc=True)
+                text(LM, 1 - 0.034 * f, "CMS #scale[0.76]{#font[52]{Simulation Preliminary}}", 0.045, 62, 11, ndc=True)
             if k == ncol - 1:
                 text(0.97, 1 - 0.034 * f, "2024 (13.6 TeV)", 0.036, 42, 31, ndc=True)
                 grp = [g for g in COL if only is None or any(r["group"] == g for r in part)]
@@ -496,7 +496,7 @@ def root_figs():
     for b, dx, dy, al in (("jet_deepjet_b", 0, 3.2, 21), ("mu_softMva", 0, 3.2, 21), ("jet_deepjet_cvb", 35, -0.4, 12), ("jet_deepjet_cvl", 35, 0, 12),
                           ("mu_pfiso04", 35, 2.9, 12), ("mu_ip3d", 35, 0, 12), ("sv_masssum", -30, 3.4, 21), ("mu_pt", 35, 0.4, 12), ("jet_deepjet_qg", 35, -0.8, 12)):
         r = by[b]; vname(r["gain_qcd"] + dx, r["ys"] + dy, b, 0.030, al // 10, 62 if b in SELECTED else 42)   # the selected inputs in bold
-    text(0.095, 0.95, "CMS #scale[0.76]{#font[52]{Simulation}}", 0.050, 62, 11, ndc=True); text(0.975, 0.95, "2024 (13.6 TeV)", 0.038, 42, 31, ndc=True)
+    text(0.095, 0.95, "CMS #scale[0.76]{#font[52]{Simulation Preliminary}}", 0.050, 62, 11, ndc=True); text(0.975, 0.95, "2024 (13.6 TeV)", 0.038, 42, 31, ndc=True)
     lg = ROOT.TLegend(0.33, 0.130, 0.97, 0.180); lg.SetNColumns(5); lg.SetBorderSize(0); lg.SetFillStyle(0); lg.SetTextFont(42); lg.SetTextSize(0.027); lg.SetColumnSeparation(0.02)
     for g in COL:
         m = ROOT.TGraph(1); m.SetMarkerStyle(20); m.SetMarkerSize(1.3); m.SetMarkerColor(col[g]); keep.append(m); lg.AddEntry(m, blk[g], "p")
@@ -526,8 +526,8 @@ def root_figs():
     ROOT.gStyle.SetNumberContours(100)
     lab = {"b": "b", "c": "c", "uds": "Light quark", "g": "Gluon"}
 
-    def confusion(cm, name, sub=None):
-        """the matrix of <cm> (a confusion.json) on the current pad"""
+    def confusion(cm, name, sub=None, cms=True, lumi=True):
+        """the matrix of <cm> (a confusion.json) on the current pad; in a pair the CMS label goes on the left pad and the lumi on the right one"""
         p = ROOT.gPad; p.SetLeftMargin(0.235); p.SetRightMargin(0.145); p.SetTopMargin(0.150 if sub else 0.065); p.SetBottomMargin(0.115); p.SetTicks(0, 0)
         h = ROOT.TH2F(name, "", 4, 0, 4, 4, 0, 4); keep.append(h)
         for i in range(4):
@@ -546,7 +546,10 @@ def root_figs():
                 v = 100 * cm["pred_given_true"][i][j]
                 text(j + 0.5, 3.5 - i, f"{v:.1f}", 0.052, 62 if i == j else 42, 22, ROOT.kWhite if v > 40 else ROOT.kBlack)
         top = 0.945 if sub else 0.948
-        text(0.235, top, "CMS #scale[0.76]{#font[52]{Simulation}}", 0.050, 62, 11, ndc=True); text(0.855, top, "2024 (13.6 TeV)", 0.040, 42, 31, ndc=True)
+        if cms:
+            text(0.235, top, "CMS #scale[0.76]{#font[52]{Simulation Preliminary}}", 0.050, 62, 11, ndc=True)
+        if lumi:
+            text(0.855, top, "2024 (13.6 TeV)", 0.040, 42, 31, ndc=True)
         if sub:
             text(0.235, 0.880, sub, 0.036, 42, 11, ndc=True)
 
@@ -562,7 +565,7 @@ def root_figs():
     if all(os.path.exists(f) for f, _ in pair):
         c = ROOT.TCanvas("c_confusion_pair", "", 1900, 840); keep.append(c); c.Divide(2, 1, 0.001, 0.001)
         for k, (f, t) in enumerate(pair):
-            c.cd(k + 1); confusion(json.load(open(f)), f"confusion_{k}", sub=t)
+            c.cd(k + 1); confusion(json.load(open(f)), f"confusion_{k}", sub=t, cms=(k == 0), lumi=(k == 1))
         save(c, f"confusion_sv1_{P2}")
 
 

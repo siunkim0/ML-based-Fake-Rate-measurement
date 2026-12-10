@@ -2558,7 +2558,7 @@ def draw_cms(args) -> None:
             # longer entries need the legend box moved left.
             elabel = "Expected"
             if getattr(args, "simulation", False):
-                cfg["cmsText"] = "CMS #scale[0.76]{#font[52]{Simulation}}"
+                cfg["cmsText"] = "CMS #scale[0.76]{#font[52]{Simulation Preliminary}}"
                 cfg["cmsTextFont"] = 62
                 cfg["extraText"] = ""
                 cfg["dataLabel"] = "MC, Observed"
@@ -3360,7 +3360,7 @@ def trainres_draw(args) -> None:
     outdir.mkdir(parents=True, exist_ok=True)
     CMS.SetEnergy(13.6)
     CMS.SetExtraText("")
-    CMS.SetCmsText("CMS #scale[0.76]{#font[52]{Simulation}}")
+    CMS.SetCmsText("CMS #scale[0.76]{#font[52]{Simulation Preliminary}}")
     CMS.SetCmsTextFont(62)
     CMS.cmsstyle.cms_lumi = "2024"
     blue, red = ROOT.TColor.GetColor("#5790fc"), ROOT.TColor.GetColor("#e42536")
@@ -3417,14 +3417,14 @@ def trainres_draw(args) -> None:
     filled = np.nonzero(sum(d[f"f_{n}_{s}"] for n in ("tight", "lnt")
                             for s in TRAINRES_SPLITS))[0]
     xmax = float(edges[min(filled[-1] + 2, len(edges) - 1)])
-    ymax = 1.6 * max(float(d[f"f_{n}_{s}"].max()) for n in ("tight", "lnt")
+    ymax = 1.8 * max(float(d[f"f_{n}_{s}"].max()) for n in ("tight", "lnt")
                      for s in TRAINRES_SPLITS)
     width = float(edges[1] - edges[0])
     c = CMS.cmsCanvas("trainres_output", 0., xmax, 0., ymax, "Network output #it{f}",
                       "Fraction / %g" % width, square=True, iPos=11,
                       extraSpace=0.02)
     CMS.GetcmsCanvasHist(c).GetYaxis().SetNdivisions(505)
-    leg = CMS.cmsLeg(0.36, 0.64, 0.88, 0.88, textSize=0.032)
+    leg = CMS.cmsLeg(0.36, 0.58, 0.88, 0.82, textSize=0.032)
     for name, col, text in (("tight", red, "Tight"), ("lnt", blue, "Loose-not-tight")):
         h = {}
         for s in TRAINRES_SPLITS:
@@ -3552,7 +3552,7 @@ def main() -> None:
                    help="--channel 3mu_z / 3mu_zraw: require dR(FR muon, each other muon) > this "
                         "(default 0 = off; closnff has no lepton-lepton dR cut)")
     p.add_argument("--simulation", action="store_true",
-                   help="--draw-cms: 'CMS Simulation' on one line with no 'Work in "
+                   help="--draw-cms: 'CMS Simulation Preliminary' on one line with no 'Work in "
                         "progress', and the legend reads 'MC, Observed' / 'MC, Expected'")
     p.add_argument("--prescaled", action="store_true",
                    help="--draw-cms: '<era>, Prescaled' in place of '<era>, <lumi> fb^-1' (Mu8 / Mu17 selections)")

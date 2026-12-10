@@ -344,7 +344,7 @@ def map2d_draw():
     c = TCanvas("frmap_c", "", 900, 600)
     c.SetLeftMargin(0.12); c.SetRightMargin(0.14); c.SetTopMargin(0.08); c.SetBottomMargin(0.13)
     h.Draw("COLZ TEXT")
-    cms_ = TLatex(); cms_.SetTextSize(0.045); cms_.SetTextFont(62); cms_.DrawLatexNDC(0.12, 0.93, "CMS #scale[0.76]{#font[52]{Simulation}}")
+    cms_ = TLatex(); cms_.SetTextSize(0.045); cms_.SetTextFont(62); cms_.DrawLatexNDC(0.12, 0.93, "CMS #scale[0.76]{#font[52]{Simulation Preliminary}}")
     lab_ = TLatex(); lab_.SetTextSize(0.033); lab_.SetTextFont(42); lab_.SetTextAlign(31)
     lab_.DrawLatexNDC(0.86, 0.93, "2024 (v15), QCD MuEnriched, binned fake rate")
     out = os.path.join(os.path.dirname(NN_OUT), "FR_binned.png")
@@ -378,7 +378,7 @@ def map1d_draw():
         lg.AddEntry(g, f"{ee[j]:.1f} < |#eta| < {ee[j + 1]:.1f}", "lp")
         keep.append(g)
     lg.Draw()
-    cms_ = TLatex(); cms_.SetTextSize(0.045); cms_.SetTextFont(62); cms_.DrawLatexNDC(0.12, 0.93, "CMS #scale[0.76]{#font[52]{Simulation}}")
+    cms_ = TLatex(); cms_.SetTextSize(0.045); cms_.SetTextFont(62); cms_.DrawLatexNDC(0.12, 0.93, "CMS #scale[0.76]{#font[52]{Simulation Preliminary}}")
     lab_ = TLatex(); lab_.SetTextSize(0.033); lab_.SetTextFont(42); lab_.SetTextAlign(31)
     lab_.DrawLatexNDC(0.913, 0.93, "2024, QCD MuEnriched")
     c.RedrawAxis()
@@ -656,7 +656,7 @@ def draw_one(iy, tag_suffix, eta_text):
     for _, g in graphs:
         g.Draw("P same")
     legend.Draw()
-    cms.DrawLatexNDC(0.12, 0.93, "CMS #scale[0.76]{#font[52]{Simulation}}")
+    cms.DrawLatexNDC(0.12, 0.93, "CMS #scale[0.76]{#font[52]{Simulation Preliminary}}")
     schemeName = "gen-jet" if scheme == "genflav" else "reco-jet"
     if os.environ.get('FLAVCOL') == "flavor_dr":
         schemeName = "reco-jet (dR<0.4)"

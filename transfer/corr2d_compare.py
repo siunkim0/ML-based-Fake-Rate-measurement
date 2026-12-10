@@ -263,7 +263,7 @@ if TREE2D:
             leg.Draw()
             lat = ROOT.TLatex(); lat.SetTextFont(42); lat.SetTextSize(0.03); lat.SetTextAlign(31)
             lat.DrawLatexNDC(0.95, 0.91, LUMISTR)
-            lat.SetTextAlign(11); lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.17, 0.85, "CMS #scale[0.76]{#font[52]{Simulation}}")
+            lat.SetTextAlign(11); lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.17, 0.85, "CMS #scale[0.76]{#font[52]{Simulation Preliminary}}")
             if TREEFLAV:
                 lat.SetTextFont(42); lat.SetTextSize(0.029); lat.DrawLatexNDC(0.17, 0.75, f"{TREEFLAV}-flavour fake #mu")
             _out = f"{'Norm' if TREENORM else 'Events'}_{xn}.png"
@@ -395,7 +395,7 @@ if SVDR:
         lat.SetTextAlign(31)
         lat.DrawLatexNDC(1.0 - cvs.GetRightMargin(), 0.91, LUMISTR)
         lat.SetTextAlign(11)
-        lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.17, 0.85, "CMS #scale[0.76]{#font[52]{Simulation}}")
+        lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.17, 0.85, "CMS #scale[0.76]{#font[52]{Simulation Preliminary}}")
         lat.SetTextFont(42); lat.SetTextSize(0.028)
         lat.DrawLatexNDC(0.17, 0.75, SVNOTE + (f", {FLAVNAME[CURFL]}-jet" if CURFL else ""))
         for i_, n in enumerate(names):
@@ -630,7 +630,7 @@ if os.environ.get('SVSIP', '0') not in ('0', '', 'false', 'False'):
         lat = ROOT.TLatex(); lat.SetTextFont(42); lat.SetTextSize(0.032); lat.SetTextAlign(31)
         lat.DrawLatexNDC(1.0 - cvs.GetRightMargin(), 0.91, LUMISTR)
         lat.SetTextAlign(11)
-        lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.16, 0.85, "CMS #scale[0.76]{#font[52]{Simulation}}")
+        lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.16, 0.85, "CMS #scale[0.76]{#font[52]{Simulation Preliminary}}")
         lat.SetTextFont(42); lat.SetTextSize(0.028)
         lat.DrawLatexNDC(0.16, 0.75, "fake #mu, Sel region" + (f", {fl}-jet" if fl else ", inclusive"))
         cvs.SaveAs(out); cvs.Close()
@@ -662,7 +662,7 @@ if _on('PVPROF') or _on('PVDIST'):
         lat = ROOT.TLatex(); lat.SetTextFont(42); lat.SetTextSize(0.032); lat.SetTextAlign(31)
         lat.DrawLatexNDC(1.0 - cvs.GetRightMargin(), 0.91, LUMISTR)
         lat.SetTextAlign(11)
-        lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(x0, 0.85, "CMS #scale[0.76]{#font[52]{Simulation}}")
+        lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(x0, 0.85, "CMS #scale[0.76]{#font[52]{Simulation Preliminary}}")
         lat.SetTextFont(42); lat.SetTextSize(0.028); lat.DrawLatexNDC(x0, 0.75, note)
 
 if _on('PVPROF'):
@@ -799,7 +799,7 @@ if _on('PVDIST'):
         lat = ROOT.TLatex(); lat.SetTextFont(42); lat.SetTextSize(0.033); lat.SetTextAlign(31); _keep.append(lat)
         lat.DrawLatexNDC(1.0 - cvs.GetRightMargin(), 0.91, LUMISTR)
         lat.SetTextAlign(11)
-        lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.20, 0.85, "CMS #scale[0.76]{#font[52]{Simulation}}")
+        lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.20, 0.85, "CMS #scale[0.76]{#font[52]{Simulation Preliminary}}")
         lat.SetTextFont(42); lat.SetTextSize(0.03)
         for i, n in enumerate(notes): lat.DrawLatexNDC(0.20, 0.75 - 0.04 * i, n)
 
@@ -891,7 +891,7 @@ if os.environ.get('YIELD', '0') not in ('0', '', 'false', 'False'):
         lat.SetTextAlign(31)
         lat.DrawLatexNDC(1.0 - cvs.GetRightMargin(), 0.91, LUMISTR)
         lat.SetTextAlign(11)
-        lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.18, 0.85, "CMS #scale[0.76]{#font[52]{Simulation}}")
+        lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.18, 0.85, "CMS #scale[0.76]{#font[52]{Simulation Preliminary}}")
         lat.SetTextFont(42); lat.SetTextSize(0.028)
         lat.DrawLatexNDC(0.18, 0.75, f"fake #mu, Sel region, {RUNLABEL}" + (f", {FLAV}-jet" if FLAV else ""))
         out = os.path.join(OUTDIR, f"Yield_{xname}_{RUNLABEL.replace('+', '_')}{OUTSFX}{'_norm' if YNORM else ''}{'' if YLOG else '_lin'}.png")
@@ -996,7 +996,7 @@ for yname, yTitle in YVARS.items():
         lat.SetTextAlign(31)
         lat.DrawLatexNDC(1.0 - cvs.GetRightMargin(), 0.91, LUMISTR)
         lat.SetTextAlign(11)
-        lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.16, 0.85, "CMS #scale[0.76]{#font[52]{Simulation}}")
+        lat.SetTextFont(62); lat.SetTextSize(0.04); lat.DrawLatexNDC(0.16, 0.85, "CMS #scale[0.76]{#font[52]{Simulation Preliminary}}")
         if TREE2D and TREEFLAV:
             lat.SetTextFont(42); lat.SetTextSize(0.029)
             lat.DrawLatexNDC(0.16, 0.75, f"{TREEFLAV}-flavour fake #mu")
