@@ -44,7 +44,7 @@ One of the method to estimate the nonprompt lepton backgrounds is the fake rate 
 It also depends on the flavour of the jet that produces the muon, which the binning does not describe.
 The event topology is different between QCD multijet and top quark pair events.
 This note replaces the binned fake rate with a neural fake factor, which can use more inputs than the binned fake rate without being limited by the statistics in each bin.
-The neural fake factor has been demonstrated on TAU-25-001.
+The neural fake factor has been demonstrated on ATLAS Open Data, and CMS uses machine learning fake factors for jets misidentified as hadronic tau lepton decays (CMS-TAU-25-001).
 The inputs are chosen with criteria that use no closure result, and the selection adds the summed mass of the secondary vertices in the source jet and the number of constituents of the source jet to the two binning variables.
 The validation of this method is done by closure test in the three-muon analysis region of top quark pair events.
 }
@@ -362,7 +362,7 @@ The measurement region has no requirement on \ptmiss or \mT (Section~\ref{sec:me
 
 \section{Event selection}\label{sec:selection}
 
-The measurement region uses the objects of Section~\ref{sec:objects} and the same event selection, and differ only in the simulated process.
+The measurement region and the single-muon \ttbar events (Section~\ref{sec:measreg}) use the objects of Section~\ref{sec:objects} and the same event selection, and differ only in the simulated process.
 The analysis region (Section~\ref{sec:anareg}) has its own selection.
 
 \subsection{Measurement region}\label{sec:measreg}
@@ -391,8 +391,7 @@ The fake rate map, the comparisons of Section~\ref{sec:binned}, the input select
 
 The measurement region holds 5\,931\,309 simulated nonprompt loose muons.
 
-The single-muon top quark pair region is the same selection applied to the semileptonic \ttbar sample, and it holds 1\,361\,812 simulated nonprompt loose muons.
-These events are called single-muon \ttbar events in this note.
+The same selection applied to the semileptonic \ttbar sample gives the single-muon \ttbar events, with 1\,361\,812 simulated nonprompt loose muons.
 The tight muons among them give the observed yield, and the loose-but-not-tight muons receive the fake factor (Section~\ref{sec:closure}).
 
 \subsection{Analysis region in top quark pair events}\label{sec:anareg}
@@ -430,7 +429,7 @@ The number of tight muons therefore follows from the number of loose-but-not-tig
 N_\mathrm{T} = F\,(N_\mathrm{L} - N_\mathrm{T}), \qquad F = \frac{f}{1-f},
 \end{equation}
 where $F$ is the fake factor.
-When $f$ depends on properties $\vec{x}$ of the muon, the estimate becomes a sum over the loose-but-not-tight muons $i$ of the application region, each with its event weight $w_i$:
+When $f$ depends on properties $\vec{x}$ of the muon, the estimate becomes a sum over the loose-but-not-tight muons $i$ of the sample to which it is applied, each with its event weight $w_i$:
 \begin{equation}
 N_\mathrm{T}^\text{exp} = \sum_{i \in \text{LNT}} w_i \, F(\vec{x}_i).
 \label{eq:estimate}
@@ -469,7 +468,7 @@ The weight contains the leptons only through their fake factors, so a neural fak
 The binned method measures $f$ in cells of \ptcorr and $|\eta|$, in the measurement region of Section~\ref{sec:measreg}.
 The cell edges are 10, 12, 14, 17, 20, 30, 50, and 100\GeV in \ptcorr and 0, 0.9, 1.6, and 2.4 in $|\eta|$, which gives 21 cells.
 A muon with $\ptcorr > 100\GeV$ takes the fake rate of the last \ptcorr bin.
-Each loose-but-not-tight muon of the application region receives the fake factor $F = f/(1-f)$ of its cell.
+Each loose-but-not-tight muon to which the map is applied receives the fake factor $F = f/(1-f)$ of its cell.
 This note calls this estimator the binned map.
 
 Figure~\ref{fig:frmap} shows the map.
@@ -934,7 +933,7 @@ R = \frac{N_\mathrm{T}^\text{exp}}{N_\mathrm{T}^\text{obs}} = \frac{\sum_{i \in 
 \label{eq:closure}
 \end{equation}
 where the denominator sums over the tight nonprompt muons.
-A fake factor that describes the application region gives $R = 1$.
+A fake factor that describes the tested sample gives $R = 1$.
 The expected number sums the fake factor over the loose-but-not-tight nonprompt muons.
 With the binned map, a muon receives the fake factor of its cell (Section~\ref{sec:map}).
 With the network, it receives $F = f/(1-f)$ with $f = \sigma(q)$, limited as in Section~\ref{sec:ratio}.
