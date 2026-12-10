@@ -149,7 +149,9 @@ The semileptonic \ttbar sample gives the application region of the closure test,
 % TODO: confirm the MuEnriched filter threshold in McM; the 5 GeV comes from the Run3Summer23 sample name (MuEnrichedPt5).
 The expected and observed yields of a closure test come from the same sample, so their ratio depends on neither the integrated luminosity nor the \ttbar cross section.
 The relative cross sections of the QCD multijet samples do matter, because they set the mixture of $\hat{p}_\mathrm{T}$ bins from which the fake rate is measured and the network is trained.
-The simulated events are normalized to the 2024 integrated luminosity of 108.95\fbinv and reweighted to the pileup distribution of 2024 data with the official pileup weights.
+The QCD multijet samples are central and the \ttbar samples private NanoAODv15 productions (Table~\ref{tab:samples}).
+The simulated events are normalized to 108.95\fbinv, the 2024 integrated luminosity in the trigger table of the analysis framework.
+The distribution of the number of true pileup interactions is reweighted with the weights \texttt{Collisions24\_\allowbreak BCDEFGHI\_\allowbreak goldenJSON} of the LUM physics object group to that of the 2024 data in the golden JSON, which the analysis framework holds as \texttt{Cert\_\allowbreak Collisions2024\_\allowbreak 378981\_\allowbreak 386951\_\allowbreak Golden.json}.
 
 \begin{table}[htbp]
 \centering
@@ -197,7 +199,7 @@ The objects follow the muon fake rate measurement of Ref.~\cite{AN-25-154}, and 
 
 Electrons are reconstructed from a track in the silicon tracker matched to a supercluster of energy deposits in the ECAL~\cite{EGM-17-001}.
 The track is fitted with the Gaussian-sum filter algorithm, which accounts for the energy that the electron loses by bremsstrahlung.
-Electrons are identified with a BDT discriminant that combines cluster-shape, track-quality, and track-cluster matching variables, and the fractional momentum loss of the track between the innermost and outermost tracker layers~\cite{EGM-17-001}.
+Electrons are identified with a multivariate analysis (MVA) discriminant, a boosted decision tree that combines cluster-shape, track-quality, and track-cluster matching variables, and the fractional momentum loss of the track between the innermost and outermost tracker layers~\cite{EGM-17-001}.
 The discriminant is trained with and without isolation variables, and this note uses the Run~3 version trained without them.
 
 This note uses electrons only to reject events.
@@ -214,7 +216,7 @@ The requirement on $\Delta\eta_\text{in}$ is therefore applied to $\eta_\text{SC
 \begin{table}[htbp]
 \centering
 \topcaption{Veto electron selection.
-The BDT requirement is passed by an electron that passes the 90\% efficiency working point of the discriminant or that has a score above the value given for its region.
+The MVA requirement is passed by an electron that passes the 90\% efficiency working point of the discriminant or that has a score above the value given for its region.
 The regions are defined by the supercluster pseudorapidity: the inner barrel has $|\eta_\text{SC}| < 0.8$, the outer barrel $0.8 \le |\eta_\text{SC}| < 1.444$, and the endcap $|\eta_\text{SC}| \ge 1.566$.
 Electrons in the transition region $1.444 \le |\eta_\text{SC}| < 1.566$ are not veto electrons.}
 \label{tab:vetoele}
@@ -231,8 +233,8 @@ Missing inner hits & $\le 1$ & $\le 1$ \\
 $|d_z|$ & $< 0.1\cm$ & $< 0.1\cm$ \\
 $\text{SIP}_\text{3D}$ & $< 6$ & $< 6$ \\
 $I_\text{mini}$ & $< 0.4$ & $< 0.4$ \\
-BDT score, inner / outer barrel & $> 0.8$ / $> 0.5$ & \NA \\
-BDT score & \NA & $> -0.8$ \\
+MVA score, inner / outer barrel & $> 0.8$ / $> 0.5$ & \NA \\
+MVA score & \NA & $> -0.8$ \\
 \hline
 \end{tabular}
 \end{table}
@@ -339,6 +341,13 @@ Otherwise the parton flavour of the jet decides between a light-quark (u, d, or 
 A source jet with no matching generator-level jet is a pileup jet.
 A muon is jet-less when it has no source jet, or when its source jet has neither a heavy-hadron nor a parton match.
 
+\subsection{Identification of b jets}\label{sec:btag}
+
+Jets that originate from \PQb quarks are identified among the selected jets of Section~\ref{sec:jets} with the UParT algorithm~\cite{BTV-16-002,CMS-DP-2024-066,CMS-DP-2022-050,Qu:2022mxj}.
+A jet is tagged when its \PQb jet discriminant is above 0.1272, the medium working point, which corresponds to a light-jet misidentification rate of 1\%.
+Reference~\cite{AN-25-154} tags \PQb jets with the medium working point of the DeepJet algorithm.
+For 2024, the b-tagging group provides working points only for the UParT algorithm.
+
 \subsection{Missing transverse momentum}\label{sec:met}
 
 The missing transverse momentum vector \ptvecmiss is the negative vector \pt sum of the PUPPI-weighted PF candidates of the event~\cite{JME-17-001}, and its magnitude is \ptmiss.
@@ -399,11 +408,9 @@ The event selection is the following:
 \item the event has exactly three loose muons, with $\pt > 20$, 10, and 10\GeV;
 \item the event has no electron that passes the veto selection (Section~\ref{sec:electrons});
 \item the charges of the three muons sum to $\pm 1$, and both pairs of muons of opposite charge have a mass above 12\GeV, computed with \ptcorr;
-\item the event has at least two jets, and at least one of them is tagged as a \PQb jet with the medium working point of the UParT algorithm.
+\item the event has at least two jets, and at least one of them is tagged as a \PQb jet (Section~\ref{sec:btag}).
 \end{itemize}
 
-Reference~\cite{AN-25-154} tags \PQb jets with the medium working point of the DeepJet algorithm.
-For 2024, the b-tagging group provides working points only for the UParT algorithm.
 The events with three tight muons, at least one of them nonprompt, give the observed yield, and the events with at least one loose-but-not-tight muon receive the fake factors (Section~\ref{sec:trilepton}).
 
 \section{The binned fake rate method}\label{sec:binned}
@@ -778,7 +785,7 @@ Figure~\ref{fig:inputs} shows the distributions of the four inputs for each flav
 \includegraphics[width=0.315\textwidth]{figures/dist_qcd_nconst}
 \includegraphics[width=0.315\textwidth]{figures/dist_tt_nconst}
 \caption{Distributions of the four inputs of the network for loose nonprompt muons in QCD multijet events (\cmsLeft) and \ttbar events (\cmsRight): \ptcorr (top), $\eta$ (second row), the \sumsv (third row), and the number of constituents (bottom).
-Each flavour of the source jet is normalized to unit area, and the legend gives its share.
+Each flavour of the source jet is normalized to unit area, and the legend gives its fraction.
 Only muons from \PQb, \PQc, light-quark, and gluon jets enter, in the measurement and application regions without the \ptmiss and \mT requirements.
 The \sumsv distributions contain only the muons with a secondary vertex.}
 \label{fig:inputs}
@@ -967,14 +974,14 @@ The hatched band and the vertical bars give the statistical uncertainty.}
 \end{figure}
 
 Table~\ref{tab:flavclosure} splits the closure ratio by the flavour of the source jet of the muon, in single-muon \ttbar events and, for comparison, on the test sample of the QCD multijet measurement region.
-The share of each flavour is its fraction of the observed tight nonprompt muons.
+The fraction of a flavour is its percentage of the observed tight nonprompt muons.
 
 In \ttbar events, \PQb jets give 87\% of the tight nonprompt muons.
 The network lowers their closure ratio from 1.135 to 0.978, and this drives the change of the inclusive ratio.
 For \PQc jets, which give 7\%, the ratio rises from 1.220 to 1.307.
 Light-quark jets stay underpredicted, at 0.874 with the network, and gluon jets move from 0.665 to 0.995.
 Jet-less muons move from 0.845 to 1.218.
-The sum over the flavours of the share times $|R - 1|$ falls from 14.5\% for the binned map to 5.1\% for the network.
+The sum over the flavours of the fraction times $|R - 1|$ falls from 14.5\% for the binned map to 5.1\% for the network.
 The inclusive ratio of 1.011 is therefore partly a cancellation: \PQb jets lower it by 1.9\%, and \PQc jets and jet-less muons raise it by 2.2\% and 0.8\%.
 
 In QCD multijet events, the inclusive closure of both estimators hides biases of opposite sign.
@@ -982,19 +989,20 @@ In QCD multijet events, the inclusive closure of both estimators hides biases of
 Neither estimator knows the flavour of the source jet.
 At given inputs, each one predicts the fake factor averaged over the flavours of the QCD multijet sample, so a flavour whose fake factor differs from that average is mispredicted in QCD multijet events too.
 The overprediction of \PQc jets in \ttbar events is therefore present already in the sample the estimators are measured on.
-The sum of the share times $|R - 1|$ is 9.7\% for the binned map and 13.3\% for the network in QCD multijet events.
+The sum of the fraction times $|R - 1|$ is 9.7\% for the binned map and 13.3\% for the network in QCD multijet events.
 The sum is larger for the network than for the map in the sample it is trained on.
 
 \begin{table}[htbp]
 \centering
 \topcaption{Closure ratio $R$ by flavour of the source jet, for the binned map and the network, on the test sample of the QCD multijet measurement region and in single-muon \ttbar events.
-The share is the fraction of the observed tight nonprompt muons, in percent.
+The fraction gives, for each flavour, the percentage of the observed tight nonprompt muons.
 The uncertainties are statistical.}
 \label{tab:flavclosure}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrccrcc}
 \hline
 & \multicolumn{3}{c}{QCD multijet, test sample} & \multicolumn{3}{c}{Single-muon \ttbar} \\
-Flavour & Share & Binned map & Network & Share & Binned map & Network \\
+Flavour & Fraction & Binned map & Network & Fraction & Binned map & Network \\
 \hline
 \PQb & 64.3 & $0.977 \pm 0.006$ & $0.915 \pm 0.006$ & 86.6 & $1.135 \pm 0.003$ & $0.978 \pm 0.003$ \\
 \PQc & 20.3 & $1.244 \pm 0.012$ & $1.328 \pm 0.014$ & 7.3 & $1.220 \pm 0.012$ & $1.307 \pm 0.013$ \\
@@ -1034,7 +1042,7 @@ Table~\ref{tab:flavclosure3mu} splits the closure ratio of the three-muon events
 An event has a flavour when exactly one of its three muons is nonprompt.
 \PQb jets give 93\% of the observed events, and the network lowers their ratio from $1.126 \pm 0.013$ to $0.983 \pm 0.013$, close to the 1.135 and 0.978 of the single-muon events.
 As there, the network overpredicts \PQc jets and jet-less muons, at $1.24 \pm 0.12$ and $1.27 \pm 0.10$, and the other flavours give less than 1\% of the observed events each.
-The sum over the six flavours of the share times $|R - 1|$ falls from 12.6\% for the binned map to 3.2\% for the network.
+The sum over the six flavours of the fraction times $|R - 1|$ falls from 12.6\% for the binned map to 3.2\% for the network.
 Events in which all three muons are prompt are not in the observed number, but they enter the expected number when a prompt muon fails the tight selection.
 They add 0.6\% of the observed number to the expected number of the binned map and 0.9\% to that of the network, so without them the ratios are 1.117 and 0.999.
 Events with more than one nonprompt muon give 0.03\% of the observed number.
@@ -1042,13 +1050,13 @@ Events with more than one nonprompt muon give 0.03\% of the observed number.
 \begin{table}[htbp]
 \centering
 \topcaption{Closure ratio $R$ in three-muon \ttbar events by flavour of the source jet of the nonprompt muon, for the binned map and the network.
-The share is the fraction of the observed events, in percent.
+The fraction gives, for each flavour, the percentage of the observed events.
 Events in which not exactly one muon is nonprompt have no flavour and enter only the last row.
 The uncertainties are statistical.}
 \label{tab:flavclosure3mu}
 \begin{tabular}{lrcc}
 \hline
-Flavour & Share & Binned map & Network \\
+Flavour & Fraction & Binned map & Network \\
 \hline
 \PQb & 93.4 & $1.126 \pm 0.013$ & $0.983 \pm 0.013$ \\
 \PQc & 1.5 & $1.242 \pm 0.110$ & $1.239 \pm 0.122$ \\
@@ -1098,7 +1106,7 @@ The points, histogram, and bands are as in Fig.~\ref{fig:closure3mu}.}
 An analysis that applies a fake factor measured in QCD multijet events to \ttbar events covers the non-closure with a systematic uncertainty.
 With the binned map, the non-closure in three-muon \ttbar events is 12.3\%.
 With the network, it is 0.8\%, smaller than its statistical uncertainty of 1.3\%.
-Summed over the flavours of the source jet of the nonprompt muon, the share times $|R - 1|$ falls from 12.6\% for the binned map to 3.2\% for the network.
+Summed over the flavours of the source jet of the nonprompt muon, the fraction times $|R - 1|$ falls from 12.6\% for the binned map to 3.2\% for the network.
 An uncertainty for the network has to cover the differences between the flavours as well as the inclusive 0.8\%, and the dependence on \ptcorr that the single-muon \ttbar events show (Section~\ref{sec:ttclosure}).
 
 These numbers do not yet contain every source of uncertainty of the method.
