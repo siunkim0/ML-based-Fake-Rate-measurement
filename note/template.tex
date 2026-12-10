@@ -889,11 +889,50 @@ After each epoch, the loss is evaluated on the validation sample.
 The learning rate is halved when this loss has not improved for 5 epochs.
 The training stops when it has not improved for 15 epochs, and the network of the epoch with the lowest validation loss is kept.
 
+\subsection{Training result}\label{sec:trainres}
+
+This section shows the training of the network with the inputs of Section~\ref{sec:selected}, the architecture and settings of Table~\ref{tab:nff}, the loss of Section~\ref{sec:loss}, and the samples and the stopping rule of Section~\ref{sec:training}.
+
 Counting epochs from zero, the network of this note reaches its lowest validation loss, 0.5667, at epoch 50, and the training stops after epoch 65.
-The loss on the test sample is 0.5659.
-The area under the receiver operating characteristic curve for separating tight from loose-but-not-tight muons in the test sample, with the event weights, is 0.712.
+Figure~\ref{fig:trainres_loss} shows the loss on the training and the validation samples in each epoch.
+The training loss of an epoch is the average of the losses of its minibatches, each computed with the network as the optimizer updates it during the epoch, while the validation loss is computed with the network at the end of the epoch.
+The training loss therefore lies above the validation loss in the first epochs, in which the network improves most within an epoch: in every epoch up to epoch 5, and in none after epoch 26.
+
+With the network that is kept, the loss is 0.5649 on the training sample and 0.5659 on the test sample.
+The area under the receiver operating characteristic (ROC) curve for separating tight from loose-but-not-tight muons, with the event weights, is 0.7128 on the training sample and 0.7119 on the test sample (Fig.~\ref{fig:trainres_roc}).
+The statistical uncertainties of the losses, from the spread of the weighted losses of the muons, are 0.0006 and 0.0008, and those of the areas, from 30 bootstrap resamplings of each sample, are 0.0009 and 0.0010.
+The differences between the two samples, 0.0010 in the loss and 0.0009 in the area, are 1.0 and 0.7 times their combined statistical uncertainty.
+Figure~\ref{fig:trainres_output} shows the output $f$ for tight and for loose-but-not-tight muons, and the distributions of the two samples agree within their statistical uncertainties, with a $\chi^2$ of 40.2 in 46 bins for tight and 40.8 in 45 bins for loose-but-not-tight muons.
+These comparisons show no overtraining beyond the statistical precision of the samples, about 0.001 in the loss and in the area.
 The training is deterministic for a fixed seed: a second training of this network reproduced every printed loss and area to the last digit.
-% TODO: figure of the training and validation loss versus epoch (deck_figs.py fig_history draws it in deck style).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.5\textwidth]{figures/trainres_loss}
+\caption{Loss of the network on the training sample (solid blue line) and on the validation sample (dashed red line) in each epoch, counted from zero.
+The vertical line marks epoch 50, which has the lowest validation loss and whose network is kept.
+The training loss of an epoch is the average of the losses of its minibatches, weighted with the sum of the event weights of each minibatch, and each minibatch loss is computed with the network as the optimizer updates it during the epoch.
+The validation loss is computed with the network at the end of the epoch.}
+\label{fig:trainres_loss}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.5\textwidth]{figures/trainres_roc}
+\caption{ROC curves of the network for separating tight from loose-but-not-tight nonprompt muons in the training sample (solid blue line) and in the test sample (dashed red line) of QCD multijet events.
+A point gives the fractions of the tight and of the loose-but-not-tight muons, weighted with the event weights, whose output $f$ lies above a threshold.
+The legend gives the area under each curve, and the dotted line is the diagonal.}
+\label{fig:trainres_roc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.5\textwidth]{figures/trainres_output}
+\caption{Output $f$ of the network for tight (red) and for loose-but-not-tight (blue) nonprompt muons in the training sample (lines) and in the test sample (points) of QCD multijet events.
+Each distribution is weighted with the event weights and normalized to unit area.
+The vertical bars give the statistical uncertainty of the test sample.}
+\label{fig:trainres_output}
+\end{figure}
 
 \section{Closure tests}\label{sec:closure}
 
@@ -941,7 +980,7 @@ For the network, the ratio stays between 0.98 and 1.04 in the \ptcorr bins below
 \caption{Closure test of the binned map (upper row) and of the network (lower row) on the test sample of the QCD multijet measurement region, as a function of \ptcorr (\cmsLeft) and of $\eta$ (\cmsRight) of the muon.
 The points give the observed number of tight nonprompt muons, and the filled histogram gives the expected number.
 The lower panels show the ratio of the observed to the expected number.
-The hatched band and the vertical bars give the statistical uncertainty.}
+The uncertainties are statistical only: the vertical bars give that of the observed number and the hatched band that of the expected number, and the uncertainty of the fake factor is not included.}
 \label{fig:closurenn_qcd}
 \end{figure}
 
@@ -969,7 +1008,7 @@ It leaves an overprediction of 14\% in the lowest \ptcorr bin and an underpredic
 \caption{Closure test of the binned map (upper row) and of the network (lower row) in single-muon \ttbar events, as a function of \ptcorr (\cmsLeft) and of $\eta$ (\cmsRight) of the muon.
 The points give the observed number of tight nonprompt muons, and the filled histogram gives the expected number.
 The lower panels show the ratio of the observed to the expected number.
-The hatched band and the vertical bars give the statistical uncertainty.}
+The uncertainties are statistical only: the vertical bars give that of the observed number and the hatched band that of the expected number, and the uncertainty of the fake factor is not included.}
 \label{fig:closurenn_tt}
 \end{figure}
 
@@ -996,7 +1035,7 @@ The sum is larger for the network than for the map in the sample it is trained o
 \centering
 \topcaption{Closure ratio $R$ by flavour of the source jet, for the binned map and the network, on the test sample of the QCD multijet measurement region and in single-muon \ttbar events.
 The fraction gives, for each flavour, the percentage of the observed tight nonprompt muons.
-The uncertainties are statistical.}
+The uncertainties are statistical only: those of the observed and the expected numbers are added in quadrature, and the uncertainty of the fake factor is not included.}
 \label{tab:flavclosure}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrccrcc}
@@ -1052,7 +1091,7 @@ Events with more than one nonprompt muon give 0.03\% of the observed number.
 \topcaption{Closure ratio $R$ in three-muon \ttbar events by flavour of the source jet of the nonprompt muon, for the binned map and the network.
 The fraction gives, for each flavour, the percentage of the observed events.
 Events in which not exactly one muon is nonprompt have no flavour and enter only the last row.
-The uncertainties are statistical.}
+The uncertainties are statistical only: those of the observed and the expected numbers are added in quadrature, and the uncertainty of the fake factor is not included.}
 \label{tab:flavclosure3mu}
 \begin{tabular}{lrcc}
 \hline
@@ -1082,7 +1121,8 @@ All & 100 & $1.123 \pm 0.012$ & $1.008 \pm 0.013$ \\
 The variables are the lower (left) and the higher (middle) mass of the two pairs of muons of opposite charge, and the mass of the pair closest to the \PZ boson mass (right).
 The observed number is the number of events with three tight muons, of which at least one is nonprompt.
 Some points in the sparse bins above 150\GeV lie above the range of the lower panels: one of the binned map, at 167.5\GeV in the mass of the pair closest to the \PZ boson mass ($1.5 \pm 0.9$), and points of the network in the lower mass and in the mass of the pair closest to the \PZ boson mass (at most 1.9, with uncertainties between 0.5 and 1.1).
-The points, histogram, and bands are as in Fig.~\ref{fig:closurenn_tt}.}
+The points, histogram, and lower panels are as in Fig.~\ref{fig:closurenn_tt}.
+The uncertainties are statistical only: the vertical bars give that of the observed number and the hatched band that of the expected number, and the uncertainty of the fake factor is not included.}
 \label{fig:closure3mu}
 \end{figure}
 
@@ -1097,7 +1137,8 @@ The points, histogram, and bands are as in Fig.~\ref{fig:closurenn_tt}.}
 \caption{Closure test in three-muon \ttbar events with the binned map (top) and with the network (bottom).
 The variables are the three-muon mass (left), and \ptcorr (middle) and $\eta$ (right) of the muon outside the pair closest to the \PZ boson mass, which the axis labels call $\PGm^\text{fake}$.
 The points at 172.5\GeV in \ptcorr lie above the range of the lower panels ($1.6 \pm 0.4$ for the binned map and $2.3 \pm 0.6$ for the network), and so do those of the network at 177.5\GeV ($1.8 \pm 0.6$) and 197.5\GeV ($2.1 \pm 1.0$).
-The points, histogram, and bands are as in Fig.~\ref{fig:closure3mu}.}
+The points, histogram, and lower panels are as in Fig.~\ref{fig:closure3mu}.
+The uncertainties are statistical only: the vertical bars give that of the observed number and the hatched band that of the expected number, and the uncertainty of the fake factor is not included.}
 \label{fig:closure3mu_b}
 \end{figure}
 

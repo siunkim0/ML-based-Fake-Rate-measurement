@@ -2,7 +2,8 @@
 # Reproduce the figures of the analysis note from this repository, and compare them with note/figures/.
 #
 #   bash note/make_figures.sh             every figure
-#   bash note/make_figures.sh 4 14 15 16  only these figure numbers (1 to 21, as in the note)
+#   bash note/make_figures.sh 4 14 15 16  only these figure numbers (1 to 21, as in the note before the reviewer phases)
+#   bash note/make_figures.sh trainres_roc.png  the figures added since then are selected by their file name in note/figures
 #   INSTALL=1 bash note/make_figures.sh  also copy the new figures into note/figures/
 #
 # The new figures go to note/build/figures/. The comparison is byte by byte for a PNG and pixel by pixel for a PDF.
@@ -22,7 +23,7 @@ OUT=$ROOT/note/build/figures
 LOG=$OUT/log
 mkdir -p "$LOG"
 
-[ $# -eq 0 ] && set -- 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21
+[ $# -eq 0 ] && set -- 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 trainres_loss.png trainres_roc.png trainres_output.png
 want() { local f n; for f in "$@"; do for n in $FIGS; do [ "$f" = "$n" ] && return 0; done; done; return 1; }
 FIGS="$*"
 
@@ -147,6 +148,18 @@ if want 4 17 18; then
 			keep ${N}_eta.png ${P}_nonprompt_eta.png
 		fi
 	done
+fi
+
+if want trainres_loss.png trainres_roc.png trainres_output.png; then
+	echo "Training result: loss per epoch, ROC and output f of the network nff_qcd24wp_sv3 on its training and test samples"
+	M=$(frozen neuralff/data/models/nff_qcd24wp_sv3.pt); frozen neuralff/data/models/nff_qcd24wp_sv3.meta.json > /dev/null
+	Q=$(frozen fakeflavor/data/ntuples_nff24wpks/QCD_MuEnriched.parquet)
+	TR=neuralff/plots/idcase/run2024_trainres_sv3
+	# the dump stops unless the test loss and AUC equal those of the meta.json
+	venv trainres_dump env CUDA_VISIBLE_DEVICES= "$PYTHON" -m neuralff.closure_root --trainres-dump --models "$(dirname "$M")" \
+		--source qcd24wp --arms sv3 --source-ntuples "$Q" --npz $TR/2024.npz
+	root trainres_draw "$ROOT" python -m neuralff.closure_root --trainres-draw --npz $TR/2024.npz --out $TR/2024
+	for N in loss roc output; do keep trainres_$N.png $TR/2024/trainres_$N.png; done
 fi
 
 if want 5 7 8 9 10 11 12; then

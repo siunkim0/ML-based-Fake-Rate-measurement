@@ -19,7 +19,7 @@ neuralff/train.py	/data6/Users/snuintern2/BDT/neuralff/train.py	3a628e2	clean	69
 neuralff/fakefactor.py	/data6/Users/snuintern2/BDT/neuralff/fakefactor.py	3a628e2	clean	99ef94b77f3ce0ecfde616a689e21821ffbbd5615c22de2f1581fb7aa07b13b9
 neuralff/compare.py	/data6/Users/snuintern2/BDT/neuralff/compare.py	3a628e2	clean	07d18a1fdcdfd5ccb6a52f48783de6e731aff3300024cb9ea2f7dadaf92fcdac
 neuralff/transfer.py	/data6/Users/snuintern2/BDT/neuralff/transfer.py	3a628e2	clean	d2830d62bc0411306de7575f3055c705f675ee66cbf169c3bf914c777a8954ff
-neuralff/closure_root.py	/data6/Users/snuintern2/BDT/neuralff/closure_root.py	3a628e2	modified	8b07a80bbd84bd8308a435255ca84a5683e4728a9eb5d9d06dd2606f850d00ec
+neuralff/closure_root.py	/data6/Users/snuintern2/BDT/neuralff/closure_root.py	3a628e2	modified	e87e74b9d55436892fd86d883a5cc2ab843694aab00e15dc0bf67b15eb045468
 neuralff/plotter.py	/data6/Users/snuintern2/BDT/neuralff/plotter.py	3a628e2	modified	67800b6d7ca1ed42eb9510dd1af47456cfc377cbf646560c71b8e840a0169e51
 neuralff/Plotter.py	/data6/Users/snuintern2/BDT/neuralff/Plotter.py	3a628e2	clean	9e980d56b831bbaa7309fb11fd26183fd435a8ab6697cacbede8a9ba564d28b0
 neuralff/deck_figs.py	/data6/Users/snuintern2/BDT/neuralff/deck_figs.py	3a628e2	clean	d499c70beef79c2af0cb7bc80f6950b11348eb6296b3f750b2c88744bb897fce
