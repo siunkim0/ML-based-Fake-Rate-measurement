@@ -852,7 +852,6 @@ With the network that is kept, the loss is 0.5649 on the training sample and 0.5
 The area under the receiver operating characteristic (ROC) curve for separating tight from loose-but-not-tight muons, with the event weights, is 0.7128 on the training sample and 0.7119 on the test sample (Fig.~\ref{fig:trainres_roc}).
 The statistical uncertainties of the losses, from the spread of the weighted losses of the muons, are 0.0006 and 0.0008, and those of the areas, from 30 bootstrap resamplings of each sample, are 0.0009 and 0.0010.
 The differences between the two samples, 0.0010 in the loss and 0.0009 in the area, are 1.0 and 0.7 times their combined statistical uncertainty.
-Figure~\ref{fig:trainres_output} shows the output $f$ for tight and for loose-but-not-tight muons, and the distributions of the two samples agree within their statistical uncertainties, with a $\chi^2$ of 40.2 in 46 bins for tight and 40.8 in 45 bins for loose-but-not-tight muons.
 These comparisons show no overtraining beyond the statistical precision of the samples, about 0.001 in the loss and in the area.
 The training is deterministic for a fixed seed: a second training of this network reproduced every printed loss and area to the last digit.
 
@@ -873,15 +872,6 @@ The validation loss is computed with the network at the end of the epoch.}
 A point gives the fractions of the tight and of the loose-but-not-tight muons, weighted with the event weights, whose output $f$ lies above a threshold.
 The legend gives the area under each curve, and the dotted line is the diagonal.}
 \label{fig:trainres_roc}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.5\textwidth]{figures/trainres_output}
-\caption{Output $f$ of the network for tight (red) and for loose-but-not-tight (blue) nonprompt muons in the training sample (lines) and in the test sample (points) of QCD multijet events.
-Each distribution is weighted with the event weights and normalized to unit area.
-The vertical bars give the statistical uncertainty of the test sample.}
-\label{fig:trainres_output}
 \end{figure}
 
 \section{Closure tests}\label{sec:closure}
