@@ -83,13 +83,13 @@ The flavour composition of nonprompt muons differs between the measurement regio
 The parametrisation is also no longer valid in a signal region whose event topology differs from that of QCD multijet events, such as a region of top quark pair (\ttbar) events (Section~\ref{sec:sip3d}).
 
 As machine learning (ML) techniques advance, ML offers another way to estimate these backgrounds which can use more variables than fixed bins can hold.
-Reference~\cite{NeuralFF} estimates the background from nonprompt and misidentified leptons with a neural network and demonstrates the method on ATLAS Open Data.
-The CMS paper (\mbox{TAU-25-001})~\cite{MUFFIN} presents an ML method for the background from jets misidentified as hadronic \PGt lepton decays.
+ML fake factors already exist for nonprompt and misidentified leptons, demonstrated on ATLAS Open Data~\cite{NeuralFF}, and for jets misidentified as hadronic \PGt lepton decays in CMS~\cite{MUFFIN}.
 This note applies ML to the measurement of the muon fake rate.
 
 The method of this note replaces the binned fake rate with the neural fake factor~\cite{NeuralFF}.
-... this allows to use more input variables without statistical problem that account for jet flavour and different event topology ... 
-... it can be applied to analysis that has nonprompt lepton backgrounds ...
+This allows the use of more input variables without the statistical limitation of fixed bins.
+The inputs are chosen to account for the flavour of the source jet and for the different event topology of the signal region (Section~\ref{sec:inputs}).
+The neural fake factor enters the background estimate in the same way as a binned fake rate, so it can be applied to analyses with nonprompt lepton backgrounds, including events with several leptons (Section~\ref{sec:ffdef}).
 The method is validated with closure tests in simulated QCD multijet and \ttbar events, including the three-muon analysis region of \ttbar events, where the neural fake factor reduces the non-closure of the binned fake rate (Section~\ref{sec:closure}).
 
 The study uses simulated 2024 events at $\sqrt{s} = 13.6\TeV$, reconstructed in the NanoAODv15 format.
