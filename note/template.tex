@@ -70,22 +70,36 @@ pdfkeywords={CMS, muon, fake rate, ML}}
 
 \section{Introduction}\label{sec:intro}
 
-Common CMS analyses with muons in the final state suffer from the nonprompt muon backgrounds.
+Common CMS analyses with muons in the final state suffer from nonprompt muon backgrounds.
 These muons come from semileptonic decays of \PQb and \PQc hadrons, from decays in flight of pions and kaons, and from hadrons that reach the muon system.
 Few nonprompt muons pass the tight selection, so estimating these backgrounds from simulation would need more simulated events than available computing resources can produce.
 Simulation also describes the hadronization of jets only through tuned parameters, so it does not model well how often nonprompt muons pass the tight selection.
-Therefore, analyses estimate this background with a data-driven method, the fake rate method~\cite{AN-10-261}.
+Therefore, analyses estimate these backgrounds with a data-driven method, the fake rate method~\cite{AN-10-261}.
 
-This method allows to estimate the nonprompt lepton backgrounds, so many analyses~\cite{TOP-21-011,TOP-22-013,TOP-22-002,B2G-24-023} use this method to estimate their nonprompt lepton backgrounds. But, the fake rate method normally parametrise the fake rate in fixed binning with limited number of kinematic variables. 
-Therefore, any other dependence is averaged over the muons of the measurement region, which come from QCD multijet events. 
-Moreover, the need to define multiple parametrisations and correction steps can lead to complex workflow...
-%check TAU paper introduction 3rd paragraph
+Many analyses~\cite{TOP-21-011,TOP-22-013,TOP-22-002,B2G-24-023} use this method to estimate their nonprompt lepton backgrounds.
+However, the fake rate method parametrises the fake rate in fixed bins of a limited number of kinematic variables, and sparsely populated bins limit its statistical precision~\cite{MUFFIN}.
+Any other dependence of the fake rate is therefore averaged over the muons of the region where it is measured.
+Where this average does not describe the muons of the signal region, an analysis needs non-closure or extrapolation corrections, each with its own systematic uncertainty.
+Moreover, defining several parametrisations and correction steps makes the workflow complex and hard to maintain, reproduce, and validate~\cite{MUFFIN}.
 
-This limited parametrisation does not account for jet flavour, and is no longer valid for signal region that has different event topology. ... don't focus on SIP3D and miniiso.
+This limited parametrisation does not account for the flavour of the source jet, the jet that produces the muon.
+The flavour composition of nonprompt muons differs between the measurement region and the signal region (Section~\ref{sec:flavour}).
+The parametrisation is also no longer valid in a signal region whose event topology differs from that of QCD multijet events, such as a region of top quark pair (\ttbar) events (Section~\ref{sec:sip3d}).
 
-As ML is advancing and ATLAS Open Data (reference), and CMS TAU-25-001 presents to measure fake rate with ML that provides new oppurtunity to use more variables without statistical limitation. Now here we're presenting and trying to apply the machine learning on muon fake rate measurement.
+As machine learning (ML) techniques advance, ML offers another way to estimate these backgrounds.
+Reference~\cite{NeuralFF} estimates the background from nonprompt and misidentified leptons with a neural network and demonstrates the method on ATLAS Open Data.
+The CMS paper \mbox{CMS-TAU-25-001}~\cite{MUFFIN} presents an ML method for the background from jets misidentified as hadronic \PGt lepton decays.
+ML can use more variables than fixed bins can hold, without the statistical limit of sparsely populated bins~\cite{NeuralFF}.
+This note applies ML to the measurement of the muon fake rate.
 
-Our new method replaces ... it is applicable ... validated with closure test ...
+The method of this note replaces the binned fake rate with the neural fake factor of Ref.~\cite{NeuralFF}.
+A classifier of tight against loose-but-not-tight muons gives each muon its own fake factor, as a continuous function of its inputs (Section~\ref{sec:nff}).
+The inputs are chosen with criteria that are independent of the closure result (Section~\ref{sec:inputs}).
+The first criterion requires that, in bins of a candidate variable, the two variables that the tight selection tightens agree better between the muons of QCD multijet and \ttbar events than without the bins.
+The second ranks the candidates by their information on the flavour of the source jet.
+The selection adds two variables of the source jet, the summed mass of its secondary vertices and its number of constituents, to the two variables of the binned fake rate, the cone-corrected transverse momentum and the absolute pseudorapidity of the muon.
+The neural fake factor enters the background estimate only through the fake factor of each muon, in the same way as the binned fake rate, so it also applies to events with several muons (Section~\ref{sec:ffdef}).
+The method is validated with closure tests in simulated QCD multijet and \ttbar events, including the three-muon analysis region of \ttbar events, where the neural fake factor reduces the non-closure of the binned fake rate (Section~\ref{sec:closure}).
 
 The study uses simulated 2024 events at $\sqrt{s} = 13.6\TeV$, reconstructed in the NanoAODv15 format.
 The network is trained on muon-enriched QCD multijet events and applied to semileptonic \ttbar events.
