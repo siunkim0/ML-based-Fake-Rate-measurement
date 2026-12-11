@@ -39,11 +39,9 @@
 % 2. **DO NOT use %**                  to comment out sections of the abstract: the extractor will still grab those lines (and they won't be comments any longer!).
 % 3. For PASs: **DO NOT use CMS tex macros.**...in the abstract: CDS MathJax processor used on the abstract doesn't understand them _and_ will only look within $$. The abstracts for papers are hand formatted so macros are okay.
 \abstract{
-This note presents a method to measure the muon fake rate using machine learning with new variables.
-The fake rate is measured in QCD multijet events and parametrised in fixed binning with limited number of kinematic variables.
+This note presents a novel method to measure the muon fake rate using machine learning. In many CMS analyses, muon fake rates are parametrized in fixed binning with limited number of kinematic variables.
 This note replaces the binned fake rate with a neural fake factor, which can use more inputs than the binned fake rate without being limited by the statistics in each bin.
-The study uses simulated 2024 events in the NanoAODv15 format.
-The validation of this method is done by closure test in the three-muon analysis region of top quark pair events.
+Comparison study of the binned fake rate method and the neural fake factor method, using simulated QCD-multijet, are presented. The validation of the method is done by closure test in multi-lepton control region using top quark pair events. 
 }
 
 % >> PDF Metadata
@@ -69,7 +67,7 @@ pdfkeywords={CMS, muon, fake rate, ML}}
 
 \section{Introduction}\label{sec:intro}
 
-Common CMS analyses with muons in the final state suffer from nonprompt lepton backgrounds.
+Many CMS analyses with muons in the final state, from precision measurements to the beyond standard model (BSM) searches, suffer from nonprompt lepton backgrounds.
 These muons come from semileptonic decays of \PQb and \PQc hadrons, from decays in flight of pions and kaons, and from hadrons that reach the muon system.
 Few nonprompt muons pass the tight selection, so estimating these backgrounds from simulation would need more simulated events than available computing resources can produce.
 Simulation also describes the hadronization of jets only through tuned parameters, so it does not model well how often nonprompt muons pass the tight selection.
@@ -1091,19 +1089,6 @@ The uncertainties are statistical only: the vertical bars give that of the obser
 \label{fig:closure3mu_b}
 \end{figure}
 
-\subsection{Non-closure uncertainty}\label{sec:syst}
-
-An analysis that applies a fake factor measured in QCD multijet events to \ttbar events covers the non-closure with a systematic uncertainty.
-With the binned map, the non-closure in three-muon \ttbar events is 12.3\%.
-With the network, it is 0.8\%, smaller than its statistical uncertainty of 1.3\%.
-Summed over the flavours of the source jet of the nonprompt muon, the fraction times $|R - 1|$ falls from 12.6\% for the binned map to 3.2\% for the network.
-An uncertainty for the network has to cover the differences between the flavours as well as the inclusive 0.8\%, and the dependence on \ptcorr that the single-muon \ttbar events show (Section~\ref{sec:ttclosure}).
-
-These numbers do not yet contain every source of uncertainty of the method.
-The variation of the network between trainings and the statistical uncertainty of the map are not included (Section~\ref{sec:closuremethod}).
-The study uses simulation only, so the fake factor has not been validated in data.
-It also covers \ttbar events only; Drell--Yan events need their own input selection (Section~\ref{sec:summary}).
-
 \section{Summary and outlook}\label{sec:summary}
 
 This note studies the transfer of the muon fake rate from QCD multijet events, where it is measured, to top quark pair events, where it is applied, in 2024 simulation.
@@ -1128,11 +1113,9 @@ The following steps are open:
 \item reduce the bias of \PQc jets, which the network overpredicts already in the QCD multijet events it is trained on, with a ratio of $1.328 \pm 0.014$, and which the flavour-sensitive inputs, the \sumsv and the number of constituents, do not remove;
 \item understand the dependence of the closure of the network on \ptcorr in single-muon \ttbar events, an overprediction of 14\% in the lowest \ptcorr bin and an underprediction of up to 7\% between 14 and 100\GeV, which have opposite signs and therefore do not show in the inclusive ratio;
 \item settle the method that assigns an uncertainty to the neural fake factor, which has to cover the inclusive non-closure, the differences between the flavours, and the dependence on \ptcorr (Section~\ref{sec:syst});
-\item measure the variation of the network between trainings with different random seeds;
 \item extend the input set, with criteria that are independent of the closure result, to more inputs than the cells of a binned map can hold;
 \item select inputs for Drell--Yan events separately, because their nonprompt muons come mostly from jets from initial-state radiation and from pileup;
-\item validate the fake factor in data, where prompt muons must be subtracted in the measurement region;
-\item repeat the study for the fake rate of nonprompt electrons.
+\item extend the fake factor in data, where prompt muons must be subtracted in the measurement region;
 \end{itemize}
 
 %% **DO NOT REMOVE BIBLIOGRAPHY**
