@@ -43,7 +43,6 @@ This note presents a method to measure the muon fake rate using machine learning
 The fake rate is measured in QCD multijet events and parametrised in fixed binning with limited number of kinematic variables.
 This note replaces the binned fake rate with a neural fake factor, which can use more inputs than the binned fake rate without being limited by the statistics in each bin.
 The study uses simulated 2024 events in the NanoAODv15 format.
-The chosen inputs are the summed mass of the secondary vertices in the source jet and the number of constituents of the source jet to the two binning variables.
 The validation of this method is done by closure test in the three-muon analysis region of top quark pair events.
 }
 
@@ -77,15 +76,15 @@ Simulation also describes the hadronization of jets only through tuned parameter
 Therefore, analyses estimate these backgrounds with a data-driven method, the fake rate method~\cite{AN-10-261}.
 
 Many analyses~\cite{TOP-21-011,TOP-22-013,TOP-22-002,B2G-24-023} use this method to estimate their nonprompt lepton backgrounds.
-However, the fake rate method usually parametrises the fake rate in fixed bins of a limited number of kinematic variables.
-Any other dependence of the fake rate is therefore averaged over the muons of the region where it is measured, which come from QCD multijet events.
+However, the fake rate method parametrises the fake rate in fixed bins of a limited number of kinematic variables.
+Any other dependence of the fake rate is therefore averaged over the muons of the region where it is measured.
 Moreover, the method can need several parametrisations and correction steps, which make the workflow complex~\cite{MUFFIN}.
 
 This limited parametrisation does not account for the flavour of the jet that produces the muon.
-Muons from \PQb jets, \PQc jets, light-quark jets, and gluon jets pass the tight selection at different rates, and the flavour composition of nonprompt muons differs between QCD multijet and top quark pair (\ttbar) events (Section~\ref{sec:flavour}).
+The flavour composition of nonprompt muons differs between measurement region and signal region (Section~\ref{sec:flavour}).
 The parametrisation is also no longer valid in a signal region whose event topology differs from that of QCD multijet events, such as a region of \ttbar events (Section~\ref{sec:sip3d}).
 
-Machine learning now offers another way to estimate these backgrounds.
+As machine learning (ML) techniques advances, the ML offers another way to estimate these backgrounds.
 Reference~\cite{NeuralFF} estimates the background from nonprompt and misidentified leptons with a neural network and demonstrates the method on ATLAS Open Data.
 In CMS, TAU-25-001~\cite{AN-25-134,MUFFIN} presents a machine-learning method for the background from jets misidentified as hadronic \PGt lepton decays.
 Machine learning can use more variables than fixed bins can hold, without their statistical limitation.
