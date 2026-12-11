@@ -40,11 +40,9 @@
 % 3. For PASs: **DO NOT use CMS tex macros.**...in the abstract: CDS MathJax processor used on the abstract doesn't understand them _and_ will only look within $$. The abstracts for papers are hand formatted so macros are okay.
 \abstract{
 This note presents a method to measure the muon fake rate using machine learning with new variables.
-One of the methods to estimate the nonprompt lepton backgrounds is the fake rate method, used in B2G-24-023 and B2G-25-013. The fake rate is measured in QCD multijet events and binned in the cone-corrected transverse momentum and the pseudorapidity of the muon.
-It also depends on the flavour of the jet that produces the muon, which the binning does not describe.
-The event topology differs between QCD multijet and top quark pair events, but the two-dimensional binning does not account for this sample bias.
+The fake rate is measured in QCD multijet events and binned in transverse momentum and pseudorapidity of the muon. 
 This note replaces the binned fake rate with a neural fake factor, which can use more inputs than the binned fake rate without being limited by the statistics in each bin.
-The neural fake factor has been demonstrated on ATLAS Open Data, and CMS uses machine learning fake factors for jets misidentified as hadronic tau lepton decays (TAU-25-001).
+2024 MC NanoAODv15 dataset are used.
 The inputs are chosen with criteria that use no closure result, and the selection adds the summed mass of the secondary vertices in the source jet and the number of constituents of the source jet to the two binning variables.
 The validation of this method is done by closure test in the three-muon analysis region of top quark pair events.
 }
@@ -78,6 +76,10 @@ Few nonprompt muons pass the tight selection, so estimating these backgrounds fr
 Simulation also describes the hadronization of jets only through tuned parameters, so it does not model well how often nonprompt muons pass the tight selection.
 Therefore, analyses estimate this background with a data-driven method, the tight-to-loose method~\cite{AN-10-261}.
 
+Many analyses, such as the search in Ref.~\cite{AN-25-154}, store the fake rate as a map binned in two variables transverse momentum and pseudorapidity of the muon.
+The map assumes that the fake rate depends on no other variable.
+Any other dependence is averaged over the muons of the measurement region, which come from QCD multijet events.
+
 The method uses two muon selections.
 The tight and loose selections are the ones that the analysis of Ref.~\cite{AN-25-154} uses.
 The tight selection tightens the isolation and impact-parameter requirements of the loose selection.
@@ -85,11 +87,6 @@ The fake rate $f$ is the probability that a nonprompt muon that passes the loose
 It is measured in a region enriched in QCD multijet events, where almost all muons are nonprompt.
 Each muon that passes the loose but not the tight selection gets the weight $F = f/(1-f)$, which is called the fake factor.
 The sum of these weights estimates the number of nonprompt muons that pass the tight selection.
-
-Many analyses, such as the search in Ref.~\cite{AN-25-154}, store the fake rate as a map binned in two variables.
-These variables are the cone-corrected transverse momentum $\ptcorr$ and the absolute pseudorapidity $|\eta|$ of the muon.
-The map assumes that the fake rate depends on no other variable.
-Any other dependence is averaged over the muons of the measurement region, which come from QCD multijet events.
 
 Two effects break this assumption.
 First, the fake rate depends on the flavour of the jet that produces the muon (Section~\ref{sec:flavour}).
