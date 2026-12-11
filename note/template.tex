@@ -78,12 +78,11 @@ Therefore, analyses estimate these backgrounds with a data-driven method, the fa
 Many analyses~\cite{TOP-21-011,TOP-22-013,TOP-22-002,B2G-24-023} use this method to estimate their nonprompt lepton backgrounds.
 However, it parametrises the fake rate in fixed bins of a limited number of kinematic variables.
 Any other dependence of the fake rate is therefore averaged over the muons of the region where it is measured.
-This limited parametrisation does not account for the flavour of the source jet, the jet that produces the muon.
-The flavour composition of nonprompt muons differs between the measurement region and the signal region (Section~\ref{sec:flavour}).
-The parametrisation is also no longer valid in a signal region whose event topology differs from the measurement region.
+This limited parametrisation does not account for the flavour of the source jet, the jet that produces the muon, or for the event topology.
+When the measurement region and the signal region differ in flavour composition or in event topology, the binned fake rate biases the estimate in the signal region (Sections~\ref{sec:flavour} and~\ref{sec:sip3d}).
 
 As machine learning (ML) techniques advance, ML offers another way to estimate these backgrounds which can use more variables than fixed bins can hold.
-ML fake factors already exist for nonprompt and misidentified leptons, demonstrated on ATLAS Open Data~\cite{NeuralFF}, and for jets misidentified as hadronic \PGt lepton decays in CMS~\cite{MUFFIN}.
+A neural network estimates the fake factor of nonprompt and misidentified leptons in ATLAS Open Data~\cite{NeuralFF}, and boosted decision trees estimate the background from jets misidentified as hadronic \PGt lepton decays in CMS~\cite{MUFFIN}.
 This note applies ML to the measurement of the muon fake rate.
 
 The method of this note replaces the binned fake rate with the neural fake factor~\cite{NeuralFF}.
