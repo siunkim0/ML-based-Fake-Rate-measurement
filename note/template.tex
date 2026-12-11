@@ -94,7 +94,7 @@ Section~\ref{sec:samples} lists the simulated samples.
 Section~\ref{sec:objects} describes the reconstruction and selection of the electrons, muons, jets, and \ptmiss, and Section~\ref{sec:selection} defines the event regions.
 Section~\ref{sec:binned} describes the binned method and its limits.
 Section~\ref{sec:inputs} describes the input selection, and Section~\ref{sec:nff} describes the neural fake factor.
-Section~\ref{sec:closure} presents the closure tests in QCD multijet and \ttbar events and their effect on the non-closure uncertainty.
+Section~\ref{sec:closure} presents the closure tests in QCD multijet and \ttbar events.
 Section~\ref{sec:summary} gives the summary and the open steps.
 
 \section{Simulated samples}\label{sec:samples}
@@ -1112,7 +1112,7 @@ The following steps are open:
 \item reduce the dependence of the closure on the flavour of the source jet: in three-muon \ttbar events the ratio of the network is $0.983 \pm 0.013$ for \PQb jets, which give 93\% of the events, but $1.24 \pm 0.12$ for \PQc jets and $1.27 \pm 0.10$ for jet-less muons, so the inclusive ratio is partly a cancellation between flavours and a sample with another flavour composition can have a different inclusive closure;
 \item reduce the bias of \PQc jets, which the network overpredicts already in the QCD multijet events it is trained on, with a ratio of $1.328 \pm 0.014$, and which the flavour-sensitive inputs, the \sumsv and the number of constituents, do not remove;
 \item understand the dependence of the closure of the network on \ptcorr in single-muon \ttbar events, an overprediction of 14\% in the lowest \ptcorr bin and an underprediction of up to 7\% between 14 and 100\GeV, which have opposite signs and therefore do not show in the inclusive ratio;
-\item settle the method that assigns an uncertainty to the neural fake factor, which has to cover the inclusive non-closure, the differences between the flavours, and the dependence on \ptcorr (Section~\ref{sec:syst});
+\item settle the method that assigns an uncertainty to the neural fake factor, which has to cover the inclusive non-closure, the differences between the flavours, and the dependence on \ptcorr;
 \item extend the input set, with criteria that are independent of the closure result, to more inputs than the cells of a binned map can hold;
 \item select inputs for Drell--Yan events separately, because their nonprompt muons come mostly from jets from initial-state radiation and from pileup;
 \item extend the fake factor in data, where prompt muons must be subtracted in the measurement region;
