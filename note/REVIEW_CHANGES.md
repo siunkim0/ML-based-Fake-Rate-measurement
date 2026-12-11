@@ -8,8 +8,11 @@
 | Phase 3, small fixes | `a954301` | 39 |
 | Phase 4, training result and closure uncertainties | `28bb34d` | 41 |
 | Phase 5, prose rewrites (items 21, 24, 25) | `5c1a08e` | 41 |
+| Figure labels "CMS Simulation Preliminary" | `1aa5e24` | 41 |
+| Figure 16 (network output) removed | `d3d5693` | 41 |
+| Introduction written from the Overleaf outline | `c0b3f76` | 41 |
 
-Section, figure, table, and equation numbers below are those of the built PDF. Every `\label` that still exists is unchanged.
+Section, figure, table, and equation numbers are those of the built PDF: in a phase section, at the commit of that phase; in the table "Old and new numbers", now. Every `\label` that still exists is unchanged.
 
 ## Phase 1: deletions (`d50191c`)
 
@@ -62,13 +65,13 @@ Section, figure, table, and equation numbers below are those of the built PDF. E
 17. **New Section 7.5, "Training result"** (`sec:trainres`), with three new figures. It opens with one paragraph that points to the settings in Section 6.5, Table 4, and Sections 7.3 and 7.4, and takes over the last paragraph of 7.4 (best epoch 50, validation loss 0.5667, stop after epoch 65, reproducibility). The TODO on the loss figure is gone.
     - Figure 14 (`fig:trainres_loss`): training and validation loss per epoch, with the best epoch marked. The caption says how the training loss is averaged (`neuralff/train.py`): the losses of the minibatches, weighted with the sum of the event weights of each, with the network as the optimizer updates it during the epoch. The validation loss uses the network at the end of the epoch. The training loss lies above the validation loss in every epoch up to epoch 5 and in none after epoch 26 (the `history` of the meta.json).
     - Figure 15 (`fig:trainres_roc`): ROC curves on the training and test samples, with the event weights (`weighted_auc` of `train.py`, which uses |w|).
-    - Figure 16 (`fig:trainres_output`): f for tight and loose-not-tight muons, training sample (lines) against test sample (points), each normalized to unit area.
-    - Numbers, all with the kept network: loss 0.5649 ± 0.0006 (training) and 0.5659 ± 0.0008 (test); AUC 0.7128 ± 0.0009 and 0.7119 ± 0.0010, with the AUC errors from 30 bootstrap resamplings. The differences are 1.0 and 0.7 times their combined statistical uncertainty. The f distributions of the two samples give χ² = 40.2 in 46 bins (tight) and 40.8 in 45 bins (loose-not-tight). The text says that this shows no overtraining beyond about 0.001 in the loss and the area; it does not say that there is none.
+    - Figure 16 (`fig:trainres_output`): f for tight and loose-not-tight muons, training sample (lines) against test sample (points), each normalized to unit area. Removed after Phase 5 (see below).
+    - Numbers, all with the kept network: loss 0.5649 ± 0.0006 (training) and 0.5659 ± 0.0008 (test); AUC 0.7128 ± 0.0009 and 0.7119 ± 0.0010, with the AUC errors from 30 bootstrap resamplings. The differences are 1.0 and 0.7 times their combined statistical uncertainty. The f distributions of the two samples give χ² = 40.2 in 46 bins (tight) and 40.8 in 45 bins (loose-not-tight); this sentence left the note with Figure 16. The text says that this shows no overtraining beyond about 0.001 in the loss and the area; it does not say that there is none.
     - Gate: the test loss and AUC recomputed on `FakeFactor(nff_qcd24wp_sv3.pt).splits["test"]`, 0.565929 and 0.711855, equal those of the meta.json (0.565929 and 0.7119) to the printed digits.
     - Sources: `nff_qcd24wp_sv3.pt` and `.meta.json` in `$NEURALFR_INPUTS/neuralff/data/models/` and the QCD parquet `fakeflavor/data/ntuples_nff24wpks/QCD_MuEnriched.parquet`, all three checked against `SHA256SUMS`.
     - Code: `neuralff/closure_root.py` `--trainres-dump` (venv) and `--trainres-draw` (container), and the block `trainres_loss.png trainres_roc.png trainres_output.png` of `note/make_figures.sh`, which redraws the three PNGs byte for byte from the frozen model and parquet.
 
-19a. **Every closure caption states its uncertainties.** Figures 17 to 20 (`fig:closurenn_qcd`, `fig:closurenn_tt`, `fig:closure3mu`, `fig:closure3mu_b`): "The uncertainties are statistical only: the vertical bars give that of the observed number and the hatched band that of the expected number, and the uncertainty of the fake factor is not included." Tables 5 and 6: "The uncertainties are statistical only: those of the observed and the expected numbers are added in quadrature, and the uncertainty of the fake factor is not included." The two sentences differ because the code does. In the figures the points carry the error of the observed number and the band at 1 that of the expected number, each on its own (`neuralff/plotter.py`, `StackedCanvas`). The ratio in a table adds the two relative errors in quadrature (`ratio_with_err` of `closure_root.py`). Each error is the square root of the sum of the squared weights of its own muons, with w·F for the expected number (the `ww ** 2` histograms of `closure_root.py`). The three-muon captions now say "The points, histogram, and lower panels are as in Fig. ..." before the sentence.
+19a. **Every closure caption states its uncertainties.** Figures 17 to 20, now 16 to 19 (`fig:closurenn_qcd`, `fig:closurenn_tt`, `fig:closure3mu`, `fig:closure3mu_b`): "The uncertainties are statistical only: the vertical bars give that of the observed number and the hatched band that of the expected number, and the uncertainty of the fake factor is not included." Tables 5 and 6: "The uncertainties are statistical only: those of the observed and the expected numbers are added in quadrature, and the uncertainty of the fake factor is not included." The two sentences differ because the code does. In the figures the points carry the error of the observed number and the band at 1 that of the expected number, each on its own (`neuralff/plotter.py`, `StackedCanvas`). The ratio in a table adds the two relative errors in quadrature (`ratio_with_err` of `closure_root.py`). Each error is the square root of the sum of the squared weights of its own muons, with w·F for the expected number (the `ww ** 2` histograms of `closure_root.py`). The three-muon captions now say "The points, histogram, and lower panels are as in Fig. ..." before the sentence.
 
 ## Phase 5: prose rewrites (`5c1a08e`)
 
@@ -79,6 +82,12 @@ Items 21, 24, and 25. No new number enters the note.
 24. **The summary lists the remaining biases as open steps and says that the uncertainty method is not settled.** The paragraph "Two biases of the network remain" is merged into the list of open steps, which now starts with three items: the flavour dependence (the cancellation in the inclusive ratio of the three-muon events), the c-jet bias already present in the QCD sample, and the pT^corr dependence in single-muon tt̄ events. A fourth new item asks for the method that assigns an uncertainty to the neural fake factor and points to Section 8.5 for what it has to cover. The line before the list says that this method is not settled. The c-jet bias is quoted as the body's 1.328 ± 0.014 (Table 5) instead of "33%". Every number left in the summary appears in the body with the same value. The open step on the training seeds stays.
 
 25. **New abstract, without numbers and without citations.** It names B2G-25-013 (AN-25-154) and B2G-24-023 (arXiv:2611.04904, Section 5.1: misidentification rate measured in QCD multijet events, closure test on tt̄ simulation) as analyses that measure the fake rate in QCD multijet events and apply it to top quark pair events. It says that the neural fake factor has been demonstrated on ATLAS Open Data (arXiv:2511.06972, authors from JSI Ljubljana, the University of Ljubljana, and Lund University), and that CMS uses machine-learning fake factors for jets misidentified as hadronic tau decays (CMS-TAU-25-001, AN-25-134). The closure result is said in words: the neural fake factor closes better than the binned fake rate in simulated tt̄ events, with one muon and in the three-muon region. The only digits in the abstract are those of the identifiers.
+
+## After Phase 5
+
+- **Figure labels** (`1aa5e24`). Every figure of the note says "CMS Simulation Preliminary" instead of "CMS Simulation"; the figures show simulation only, so "Simulation" stays. The 23 labels in `closure_root.py`, `corr2d_compare.py`, `fakesel_overlay.py`, `fakerate_flavor.py`, and `build_gain_score.py` changed, and `note/make_figures.sh` redrew the 50 figure files of `note/figures/`. The two-panel confusion matrices (Figures 11 and 12) now put the CMS label on the left panel and the luminosity on the right one, and the legend of the network-output figure moved down. A full `make_figures.sh` run before the change matched all 52 committed figure files.
+- **Figure 16 removed** (`d3d5693`). The network output f on the training and test samples (`fig:trainres_output`) and its sentence in 7.5, with the χ² of 40.2 in 46 bins and 40.8 in 45 bins, are gone. The conclusion on overtraining stays, because it rests on the loss and the area under the ROC curve. The closure figures move from 17–20 to 16–19. `note/figures/trainres_output.png` and its block in `note/make_figures.sh` stay.
+- **Introduction** (`c0b3f76`). The outline committed from Overleaf in `d241b62` is now full text, in its order: why nonprompt muon backgrounds need a data-driven method; the fake rate method and the limits of its binned map, among them the correction steps that arXiv:2610.13634 names; machine-learning fake factors in ATLAS Open Data (arXiv:2511.06972) and in CMS-TAU-25-001 (boosted decision tree reweighting, up to 70% less systematic uncertainty, from its abstract); and the neural fake factor of this note, its input criteria, and its closure. AN-25-134 and MUFFIN are cited again, so the bibliography has 25 entries. The text from "The study uses simulated 2024 events" on is unchanged, and no section, figure, table, or equation number changes.
 
 ## Old and new numbers
 
@@ -107,10 +116,11 @@ Only the numbers that changed. "—" means removed.
 | Flavour gain rankings | `fig:gainrank`, `fig:gainrank_tt`, `fig:gainrank_pass`, `fig:gainrank_tt_pass` | Figures 8–11 | Figures 7–10 |
 | Confusion, inputs and ΔR(SV, Jet) | `fig:confusion_inputs`, `fig:confusion_drsv` | Figures 12, 13 | Figures 11, 12 |
 | Input distributions | `fig:inputs` | Figure 19 | Figure 13 |
-| Loss per epoch, ROC, network output | `fig:trainres_loss`, `fig:trainres_roc`, `fig:trainres_output` | — | Figures 14, 15, 16 (new) |
-| Closure, QCD multijet and single-muon tt̄ | `fig:closurenn_qcd`, `fig:closurenn_tt` | Figures 14, 15 | Figures 17, 18 |
+| Loss per epoch, ROC | `fig:trainres_loss`, `fig:trainres_roc` | — | Figures 14, 15 (new) |
+| Network output, training against test | `fig:trainres_output` | — | — (added in Phase 4, removed after Phase 5) |
+| Closure, QCD multijet and single-muon tt̄ | `fig:closurenn_qcd`, `fig:closurenn_tt` | Figures 14, 15 | Figures 16, 17 |
 | Closure versus MET and number of jets | `fig:closurenn_tt_ev` | Figure 16 | — |
-| Three-muon closure | `fig:closure3mu`, `fig:closure3mu_b` | Figures 17, 18 | Figures 19, 20 |
+| Three-muon closure | `fig:closure3mu`, `fig:closure3mu_b` | Figures 17, 18 | Figures 18, 19 |
 | Jet-less fractions | `fig:jetless_pt`, `fig:jetless_sip3d` | Figures 20, 21 | — |
 | χ² in three-muon events | `tab:chi2_3mu` | Table 6 | — |
 | Flavour closure, three-muon | `tab:flavclosure3mu` | Table 7 | Table 6 |
@@ -123,7 +133,7 @@ Only the numbers that changed. "—" means removed.
 
 ## Not done yet
 
-- Later phases: the rewrite of the Introduction, of Section 5.4 ("Sample bias"), and of the closure section.
+- Later phases: the rewrite of Section 5.4 ("Sample bias") and of the closure section.
 - The spread of the closure over training seeds (the TODO in Section 8.1) was taken out of Phase 4 and is not measured.
 - `note/make_figures.sh` still uses the old figure numbers, and its Figure 4 block makes a figure that the note no longer shows.
-- The figure files of the removed figures stay in `note/figures/`.
+- The figure files of the removed figures stay in `note/figures/`, among them `trainres_output.png`, which `note/make_figures.sh` still draws.
